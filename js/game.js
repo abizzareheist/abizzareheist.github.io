@@ -1176,7 +1176,10 @@ const Menus = {
     // gear
     const gg = section('Gear');
     for (const id of s.owned.gear) {
-      const it = ITEMS[id], isW = it.slot === 'Weapon', eq = isW ? s.eq.weapon === id : s.eq.armor === id;
+      const it = ITEMS[id], isW = it.slot === 'Weapon';
+      // utilities (C4, pipe bombs) go in one of three utility slots, not the armor slot
+      if (it.slot === 'Utility' && typeof Util !== 'undefined') { const us = Util.slotOf(id); tile(gg, id, it.name, us >= 0 ? 'Utility ' + UTIL_LBL[us] : 'Utility', us >= 0, () => showTip(it, Util.tipButtons(id, redraw))); continue; }
+      const eq = isW ? s.eq.weapon === id : s.eq.armor === id;
       tile(gg, id, it.name, eq ? 'Equipped' : it.slot, eq, () => showTip(it, isW ? (eq ? h('span', { class: 'muted' }, 'Equipped in slot 1') : h('button', { class: 'btn gold', onclick: () => { s.eq.weapon = id; Save.write(); Sfx.click(); redraw(); } }, 'Equip in slot 1')) : h('button', { class: 'btn ' + (eq ? '' : 'gold'), onclick: () => { s.eq.armor = eq ? null : id; Save.write(); Sfx.click(); redraw(); } }, eq ? 'Take off' : 'Equip')));
     }
     split._restore();

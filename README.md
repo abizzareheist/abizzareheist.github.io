@@ -11,7 +11,9 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 
 - Keehi Beach, Keehi Lagoon, the fishing pier, Pier 38 (fish market, boats, crane, lighthouse), Waterfront Plaza with its fountain, and the Hale Moana Hotel (lobby, Sky Lounge, Ocean Suite, rooftop pool, and a working elevator).
 - Swim anywhere in the lagoon. Stay inside the buoy line: past it, Crush is waiting.
-- C4 and pipe bombs: buy them in the hub shop or at Kimo's Demolition on Pier 38.
+- C4 and pipe bombs: bought once (hub shop or Kimo's Demolition on Pier 38) and carried in one of three utility slots. Charges refill when you respawn or pick up one you didn't set off.
+- Fight other players: explosions, bullets, fists and every Stand move hit them, in cars or out. Knocked-down players can still be hit, and get up faster when they are.
+- Motorcycles leave you open: five hits knock you off. They are quicker to steal.
 
 ## Controls
 
@@ -23,9 +25,9 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 | E | Use, talk, get in cars, climb ladders |
 | 1 / 2 | Gun / fists |
 | R | Summon your Stand |
-| G | Throw or plant a C4 charge |
+| C | Crouch |
+| G / H / B | Use the utility in that slot (C4: throw it, or plant it on whoever or whatever is in front of you) |
 | X | Set off every C4 charge you have out |
-| B | Throw a pipe bomb |
 | Esc | Pause |
 
 ## Credits

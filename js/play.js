@@ -610,7 +610,7 @@ const Player = {
     }
     if (best) {
       const side = V3(-flat.z, 0, flat.x).multiplyScalar(mv.side * (mv.kind === 'hook' ? 0.6 : 0.15));
-      Combat.damageEnemy(best, mv.dmg * this.dmgMul, { dir: flat.clone().add(side).normalize(), stun: mv.fin ? 0.5 : 0.22, kind: mv.fin ? 'upper' : 'fist' });
+      Combat.damageEnemy(best, mv.dmg * this.dmgMul, { dir: flat.clone().add(side).normalize(), stun: mv.stun || (mv.fin ? 0.5 : 0.22), kind: mv.fin ? 'upper' : 'fist' });
       Sfx.punch(best.pos); if (mv.fin) Sfx.noise({ type: 'lowpass', freq: 260, gain: 0.4, dur: 0.12 });
       const at = mv.kind === 'upper' || mv.kind === 'jab' ? best.headPos().add(V3(0, -0.08, 0)) : best.chestPos().add(V3(0, 0.25, 0));
       FX.particles(at, mv.fin ? 9 : 4, FX.geo.spark, FX.mat('#ffe2a0', true), mv.fin ? 3.5 : 2, 0.22, 4);
@@ -661,6 +661,9 @@ const FIST_CHAIN = [
   { kind: 'hook', side: -1, dur: 0.32, at: 0.42, cd: 0.35, dmg: 15 },
   { kind: 'upper', side: 1, dur: 0.44, at: 0.45, cd: 0.62, dmg: 20, fin: true }
 ];
+/* each hit stuns for exactly as long as it takes the next one in the chain to land, plus a little,
+   so a full chain can't be walked out of or punched through halfway */
+FIST_CHAIN.forEach((m, i) => { const nx = FIST_CHAIN[i + 1]; m.stun = m.fin ? 0.5 : +(m.cd + nx.dur * nx.at + 0.14).toFixed(2); });
 
 /* ---------------- enemies ---------------- */
 const ETYPES = {

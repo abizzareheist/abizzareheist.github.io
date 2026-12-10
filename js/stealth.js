@@ -370,7 +370,7 @@ const Stealth = {
   Game.frame = function (dt) {
     const r = _gf.call(this, dt);
     if (!Heist.active && Crouch._ui) Crouch._ui.cam.classList.remove('on');
-    if (!Heist.active && Game.state !== 'hub' && Game.state !== 'tutorial' && Crouch.on) Crouch.set(false, true);
+    if (!Heist.active && Game.state !== 'hub' && Game.state !== 'tutorial' && Game.state !== 'open' && Crouch.on) Crouch.set(false, true);   // you can crouch in Oahu too
     Crouch.frame(dt);
     return r;
   };
