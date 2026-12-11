@@ -454,7 +454,7 @@ const Player = {
   update(dt) {
     const m = Input.mouse, now = performance.now() / 1000;
     if (this.enabled) {
-      const sens = 0.0021 * (Save.data.settings.sens || 1) * (1 - 0.35 * this.ads);
+      const sens = 0.0021 * (Save.data.settings.sens || 1) * lerp(1, typeof Binds !== 'undefined' ? Binds.adsSens() : 0.65, this.ads);
       this.yaw -= m.dx * sens; this.pitch -= m.dy * sens;
       this.pitch = clamp(this.pitch, -1.5, 1.5);
       this.sway.x = damp(this.sway.x, clamp(-m.dx * 0.0012, -0.06, 0.06), 10, dt);

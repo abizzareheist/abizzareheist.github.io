@@ -316,28 +316,47 @@ function makeSprite(text, opts = {}) {
 
 /* ---------------- input ---------------- */
 const Input = {
-  keys: {}, down: {}, mouse: { dx: 0, dy: 0, l: false, r: false, lDown: false, x: 0, y: 0, clickX: 0, clickY: 0 },
+  keys: {}, down: {}, mouse: { dx: 0, dy: 0, l: false, r: false, lDown: false, x: 0, y: 0, clickX: 0, clickY: 0, rRaw: false },
+  raw: {}, rawDown: {},   // the physical keys, whatever they're bound to (quick-time prompts show real letters)
   locked: false, wantLock: false, onLockChange: null,
+  /* a physical key or button -> the game keys bound to it (keybinds.js); without it, itself */
+  bound(code) { return typeof Binds !== 'undefined' ? Binds.logical(code) : [code]; },
+  /* press or release one game key; the mouse buttons' game keys drive mouse.l / mouse.r */
+  set(c, on) {
+    const m = this.mouse;
+    if (c === 'Mouse0') { if (on) { if (!m.l) m.lDown = true; m.l = true; } else m.l = false; return; }
+    if (c === 'Mouse2') { if (typeof Binds !== 'undefined' && Binds.aimToggle()) { if (on && !this._aimHeld) m.r = !m.r; this._aimHeld = on; } else m.r = on; return; }
+    if (on) { if (!this.keys[c]) this.down[c] = true; this.keys[c] = true; } else this.keys[c] = false;
+  },
   init(canvas) {
     this.canvas = canvas;
     const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); };
     addEventListener('keydown', e => {
       if (typing(e)) return;
-      if (!this.keys[e.code]) this.down[e.code] = true;
-      this.keys[e.code] = true;
+      if (typeof Binds !== 'undefined' && Binds.capture(e)) return;   // the keybind screen is open
+      if (!this.raw[e.code]) this.rawDown[e.code] = true;
+      this.raw[e.code] = true;
+      if (!e.repeat) for (const c of this.bound(e.code)) this.set(c, true);
       if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code) && Game.fps) e.preventDefault();
     });
-    addEventListener('keyup', e => { this.keys[e.code] = false; });
-    addEventListener('blur', () => { this.keys = {}; this.mouse.l = this.mouse.r = false; });
+    addEventListener('keyup', e => { this.raw[e.code] = false; for (const c of this.bound(e.code)) this.set(c, false); });
+    addEventListener('blur', () => { this.keys = {}; this.raw = {}; this.mouse.l = this.mouse.r = this.mouse.rRaw = false; this._aimHeld = false; });
     addEventListener('mousemove', e => {
       this.mouse.x = e.clientX; this.mouse.y = e.clientY;
-      if (this.locked || (this.mouse.r && Game.fps)) { this.mouse.dx += e.movementX || 0; this.mouse.dy += e.movementY || 0; }
+      // dragging with the right button looks around when the pointer isn't locked (always the real right button)
+      if (this.locked || (this.mouse.rRaw && Game.fps)) { this.mouse.dx += e.movementX || 0; this.mouse.dy += e.movementY || 0; }
     });
     canvas.addEventListener('mousedown', e => {
-      if (e.button === 0) { this.mouse.l = true; this.mouse.lDown = true; this.mouse.clickX = e.clientX; this.mouse.clickY = e.clientY; }
-      if (e.button === 2) this.mouse.r = true;
+      if (e.button === 0) { this.mouse.clickX = e.clientX; this.mouse.clickY = e.clientY; }
+      if (e.button === 2) this.mouse.rRaw = true;
+      if (e.button > 2) e.preventDefault();   // side buttons can be bound: don't let them go back a page
+      for (const c of this.bound('Mouse' + e.button)) this.set(c, true);
     });
-    addEventListener('mouseup', e => { if (e.button === 0) this.mouse.l = false; if (e.button === 2) this.mouse.r = false; });
+    addEventListener('mouseup', e => {
+      if (e.button === 2) this.mouse.rRaw = false;
+      if (e.button > 2 && e.target === canvas) e.preventDefault();
+      for (const c of this.bound('Mouse' + e.button)) this.set(c, false);
+    });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
@@ -350,7 +369,8 @@ const Input = {
   unlock() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } },
   pressed(code) { return !!this.down[code]; },
   held(code) { return !!this.keys[code]; },
-  endFrame() { this.down = {}; this.mouse.dx = 0; this.mouse.dy = 0; this.mouse.lDown = false; }
+  rawPressed(code) { return !!this.rawDown[code]; },
+  endFrame() { this.down = {}; this.rawDown = {}; this.mouse.dx = 0; this.mouse.dy = 0; this.mouse.lDown = false; }
 };
 
 /* ---------------- audio (all synthesized) ---------------- */
@@ -524,7 +544,7 @@ const UI = {
       this.el = $('#dlg'); this.nameEl = $('.dlg-name', this.el); this.textEl = $('.dlg-text', this.el); this.hintEl = $('.dlg-hint', this.el);
       this.el.addEventListener('click', e => { e.stopPropagation(); this.advance(); });
       addEventListener('keydown', e => {
-        if (e.code === 'KeyE' && this.visible && !(e.target && e.target.tagName === 'INPUT')) this.advance();
+        if ((typeof Binds !== 'undefined' ? Binds.is(e.code, 'KeyE') : e.code === 'KeyE') && this.visible && !(e.target && e.target.tagName === 'INPUT')) this.advance();
       });
     },
     show(name) { this.visible = true; this.el.hidden = false; this.nameEl.textContent = name || ''; },

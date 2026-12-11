@@ -153,7 +153,7 @@ body.qOn:not(.owOn) #objective{top:calc(24px + var(--qh,0px))}
     this.el = h('div', { id: 'questPanel', hidden: true, title: 'Quest details (J)' });
     this.el.onclick = e => { e.stopPropagation(); Sfx.click(); this.openLog(); };
     document.body.append(this.el);
-    addEventListener('keydown', e => { if (e.code === 'KeyJ' && !e.repeat && Game.fps && !UI.menuOpen && this.visible()) { this.openLog(); } });
+    addEventListener('keydown', e => { if ((typeof Binds !== 'undefined' ? Binds.is(e.code, 'KeyJ') : e.code === 'KeyJ') && !e.repeat && Game.fps && !UI.menuOpen && this.visible()) { this.openLog(); } });
   },
   visible() { return !this.hidden && Game.fps && !!Save.data && (Game.state === 'open' || !!this.story) && (this.story || this.S.track); },
   flash() { if (!this.el) return; this.el.classList.remove('flash'); void this.el.offsetWidth; this.el.classList.add('flash'); },

@@ -195,8 +195,8 @@ const MK = {
   battle() {
     const cd = StandCtl.cd;
     if (Input.mouse.l && (cd.mj || 0) <= 0 && !this.barr && !this.drone) this.jab();
-    if (Input.pressed('Digit1')) { if ((cd.mb || 0) <= 0 && !this.barr && !this.drone) this.startBarrage(); else Sfx.deny(); }
-    if (Input.pressed('Digit2')) { if (this.drone) this.endDrone(); else if ((cd.md || 0) <= 0 && !this.barr) this.startDrone(); else Sfx.deny(); }
+    if (Input.pressed('Ability1')) { if ((cd.mb || 0) <= 0 && !this.barr && !this.drone) this.startBarrage(); else Sfx.deny(); }
+    if (Input.pressed('Ability2')) { if (this.drone) this.endDrone(); else if ((cd.md || 0) <= 0 && !this.barr) this.startDrone(); else Sfx.deny(); }
   },
   tick(dt) {
     if (this.barr) this.tickBarrage(dt);
@@ -321,7 +321,7 @@ const MK = {
   },
   /* ---- casing: copy a camera. The fake footage shorts out the real one for good ---- */
   casing() {
-    if (Input.pressed('Digit3')) { if ((StandCtl.cd.mc || 0) > 0) Sfx.deny(); else this.copyCam(); }
+    if (Input.pressed('Ability3')) { if ((StandCtl.cd.mc || 0) > 0) Sfx.deny(); else this.copyCam(); }
   },
   copyCam() {
     const W = World.cur;
@@ -481,8 +481,8 @@ const SOP = {
     const cd = StandCtl.cd;
     if (this.dash) return;
     if (Input.mouse.l && (cd.sm || 0) <= 0 && !this.busy()) this.shove();
-    if (Input.pressed('Digit1')) { if ((cd.sd || 0) <= 0 && !this.hold) this.startDash(); else Sfx.deny(); }
-    if (Input.pressed('Digit2')) { if ((cd.sh || 0) <= 0 && !this.hold) this.startHold(); else Sfx.deny(); }
+    if (Input.pressed('Ability1')) { if ((cd.sd || 0) <= 0 && !this.hold) this.startDash(); else Sfx.deny(); }
+    if (Input.pressed('Ability2')) { if ((cd.sh || 0) <= 0 && !this.hold) this.startHold(); else Sfx.deny(); }
   },
   tick(dt) {
     if (this.dash) this.tickDash(dt);
@@ -646,7 +646,7 @@ const SOP = {
   },
   /* ---- casing 3: Operator Scout. You stay put and whistle; you see through the lead operator ---- */
   casing() {
-    if (Input.pressed('Digit3')) {
+    if (Input.pressed('Ability3')) {
       if (this.pilot) this.endPilot('manual');
       else if ((StandCtl.cd.sc || 0) > 0) Sfx.deny();
       else this.startPilot();

@@ -352,7 +352,7 @@ FX.explosion = function (p, r = 4) { if (Game.mode === OpenWorld && typeof Destr
 if (typeof Destruct !== 'undefined') Destruct.boom = function (p, r) { return Blast.fx(p, r); };
 
 /* ---------------- utility slots ---------------- */
-const UTIL_KEYS = ['KeyG', 'KeyH', 'KeyB'], UTIL_LBL = ['G', 'H', 'B'], UTIL_IDS = ['c4', 'pipebomb'];
+const UTIL_KEYS = ['Util1', 'Util2', 'Util3'], UTIL_LBL = { get 0() { return Binds.label('Util1'); }, get 1() { return Binds.label('Util2'); }, get 2() { return Binds.label('Util3'); }, length: 3 }, UTIL_IDS = ['c4', 'pipebomb'];
 const Util = {
   left: {},
   slots() { const e = Save.data.eq; if (!Array.isArray(e.util) || e.util.length !== 3) e.util = [null, null, null]; return e.util; },

@@ -545,7 +545,7 @@ const OpenWorld = {
     Player.maxHp = 100; Player.reset(W.spawn, W.yaw); Player.loadout({}); StandCtl.setup();
     Player.stealth = false; Player.canMask = false; Player.setMasked(false);
     HUD.show({ vitals: true, ammo: true, hotbar: true, xhair: true, stand: !!StandCtl.id, objective: true });
-    UI.objective('Oahu · free roam', 'E interact · 1 gun · 2 fists · R Stand · Shift run · Esc pause');
+    UI.objective('Oahu · free roam', Binds.oahuLine());
     setTimeout(() => { if (Game.mode === this) UI.objective(null); }, 12000);
     OWHud.show(W);
     Sfx.ambience('outdoor');
@@ -558,7 +558,7 @@ const OpenWorld = {
     Game.fps = true;
     await UI.fade(false, 700);
     UI.dlg.say('Meryl Mei Qi', "Out through the showroom and you're on Kalihi's streets. Whatever you do out there, don't bring the cops to my door.", { pitch: 290, auto: 3800 }).then(() => UI.dlg.hide());
-    const cpt = $('#clickPlay .muted'); if (cpt) { this._cpText = this._cpText || cpt.textContent; cpt.textContent = 'WASD move · Shift run · Space jump · E use, get in cars · 1 gun · 2 fists · R Stand · Esc pause'; }
+    const cpt = $('#clickPlay .muted'); if (cpt) { this._cpText = this._cpText || cpt.textContent; cpt.textContent = Binds.controlsLine(); }
     await Game.requestControl();
   },
   leave() { this.exit(); Game.enterHub(); },
@@ -686,7 +686,7 @@ const OpenWorld = {
     R.camera.lookAt(c.pos.x + Math.sin(c.yaw) * 1.5, c.y + c.T.h * 0.7 + 0.3, c.pos.z + Math.cos(c.yaw) * 1.5);
     const wantFov = this.fov + Math.min(14, c.speed * 0.35);
     if (Math.abs(R.camera.fov - wantFov) > 0.3) R.setFov(damp(R.camera.fov, wantFov, 3, dt));
-    if (on && Input.pressed('KeyH')) this.honk(c);
+    if (on && Input.pressed('Honk')) this.honk(c);
     if (on && Input.pressed('KeyE') && !this.carIntOpt) this.exitCar();
     // traffic offences only matter if a cop sees them
     if (c.speed > 23) this.crime('speeding');
@@ -1612,8 +1612,8 @@ Menus.cctv = function () {
   UI.openMenu({
     who: 'Camera feeds', sub: 'IKO IKO Boutique · Kalihi', quote: "Meryl's cameras watch the boutique. Walk out the front door and Kalihi is yours: no bystanders to babysit, nobody telling you what to do.", render: (b) => {
       b.append(h('div', { class: 'kv', style: 'grid-template-columns:150px 1fr;max-width:600px' },
-        ...row('WASD · Shift', 'Walk · run'), ...row('1 / 2', 'Gun / fists'), ...row('R', 'Summon or dismiss your Stand (M1 / Q / F)'), ...row('E', 'Get in cars, open trunks, talk, buy, pick pockets'),
-        ...row('In a car', 'W/S drive · A/D steer · Space handbrake · H horn · E get out'), ...row('Aim at people', 'They put their hands up. Aim at any shop clerk to rob the register; hold E at the counter to smash it or the cases')));
+        ...row(Binds.moveKeys() + ' · ' + Binds.label('ShiftLeft'), 'Walk · run'), ...row(Binds.label('Digit1') + ' / ' + Binds.label('Digit2'), 'Gun / fists'), ...row(Binds.label('Mouse2'), 'Aim down sights'), ...row(Binds.label('KeyR'), 'Summon or dismiss your Stand'), ...row(Binds.label('KeyE'), 'Get in cars, open trunks, talk, buy, pick pockets'),
+        ...row('In a car', `${Binds.label('KeyW')}/${Binds.label('KeyS')} drive · ${Binds.label('KeyA')}/${Binds.label('KeyD')} steer · ${Binds.label('Space')} handbrake · ${Binds.label('Honk')} horn · ${Binds.label('KeyE')} get out`), ...row('Aim at people', 'They put their hands up. Aim at any shop clerk to rob the register; hold E at the counter to smash it or the cases')));
       b.append(h('div', { class: 'muted', style: 'font-size:13px;margin-top:12px;max-width:600px;line-height:1.5' },
         'You bring your own loadout, but no masks and no casing moves. Crimes earn wanted stars (up to five). Witnesses call 911: you have five seconds to scare them, knock the phone away or scramble it with Smooth Operators. Break line of sight to start a search. Change outfits at IKO IKO or Owson, swap plates at the body shop, or slip back into IKO IKO unseen to lose the heat.'));
       b.append(h('button', { class: 'btn gold', style: 'margin-top:16px', onclick: () => { Hub.exit(); OpenWorld.enter(); } }, 'Head out into Oahu'));

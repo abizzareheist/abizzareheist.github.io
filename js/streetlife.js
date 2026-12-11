@@ -611,7 +611,7 @@ const StreetLife = {
     if (c.disposed || c.wreck || OW.car || OW.downing || Player.downed || Math.hypot(Player.pos.x - c.pos.x, Player.pos.z - c.pos.z) > c.T.len / 2 + 3) { this.endQte(false, true); return; }
     Q.t += dt;
     let hit = null;
-    for (const k of QTE_KEYS) if (Input.pressed(k)) { hit = k; break; }
+    for (const k of QTE_KEYS) if (Input.rawPressed(k)) { hit = k; break; }
     if (hit) {
       if (hit === Q.keys[Q.i]) {
         Q.caps[Q.i].className = 'kc ok'; Q.i++; Q.t = 0;

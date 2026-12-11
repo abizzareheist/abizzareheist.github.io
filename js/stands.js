@@ -37,8 +37,8 @@ Object.assign(STANDS, {
     desc: 'Four of them. Click to shove. 1 rides with them in a fast dash: whoever they hit loses their face. 2 has them hold on to you for 3 seconds and catch every bullet, then throw each one back. Casing: 3 drives them around for 60 seconds while you whistle. Nobody notices them. They climb walls, carry loot, break glass and hand things off.'
   },
   sp: {
-    name: 'Star Platinum', rarity: 'pinnacle', pal: ['#7262d2', '#d9452b', '#e8b93a'], feat: 'sp9', kit: 'sp', cry: 'STAR PLATINUM!', ability: 'Star Finger', front: true,
-    desc: 'Click to punch. Hold 1 for the ORA barrage; let go and the last punch launches them. Double-tap 1 for the full rush: it can\'t be cancelled, and if the last hit lands, Star Platinum grabs one of them by the neck (you can\'t be hurt until the uppercut). 2 is Knee Surgery. Hold 3 to inhale everything in front of it (up to 5s). 4 is Slam: it stays put and stomps a hidden shockwave under everyone nearby. Casing (and on the street): 3 is Star Finger.'
+    name: 'Star Platinum', rarity: 'pinnacle', pal: ['#7262d2', '#d9452b', '#e8b93a'], feat: 'sp9', kit: 'sp', cry: 'STAR PLATINUM!', ability: 'ORA Rush', front: true,
+    desc: 'Click to punch. Hold 1 for the ORA barrage; let go and the last punch launches them. Double-tap 1 for the full rush: it can\'t be cancelled, and if the last hit lands, Star Platinum grabs one of them by the neck (you can\'t be hurt until the uppercut). 2 is Knee Surgery. Hold 3 to inhale everything in front of it (up to 5s). 4 is Slam: it stays put and stomps a hidden shockwave under everyone nearby. Casing: the universal casing moves you equip from Charming Man (3 and 4). In stopped time, mash W thirty times to move too.'
   }
 });
 
@@ -803,7 +803,7 @@ const SK = {
     const el = this.ui().qte;
     if (!Q) { if (res == null) { el.className = ''; return; } el.className = 'on ' + (res ? 'ok' : 'bad'); clearTimeout(this._qT); this._qT = setTimeout(() => { el.className = ''; }, 650); return; }
     el.className = 'on'; el.innerHTML = '';
-    el.append(h('div', { class: 't' }, 'LIFT THEIR ID'), h('div', { class: 'row' }, ...Q.keys.map((k, i) => h('div', { class: 'k' + (i < Q.i ? ' done' : i === Q.i ? ' cur' : '') }, k))), h('div', { class: 'bar' }, h('i', { style: `width:${clamp(Q.t / Q.T, 0, 1) * 100}%` })));
+    el.append(h('div', { class: 't' }, 'LIFT THEIR ID'), h('div', { class: 'row' }, ...Q.keys.map((k, i) => h('div', { class: 'k' + (i < Q.i ? ' done' : i === Q.i ? ' cur' : '') }, Binds.label('Key' + k)))), h('div', { class: 'bar' }, h('i', { style: `width:${clamp(Q.t / Q.T, 0, 1) * 100}%` })));
   },
   tag() {
     const el = this.ui().tag; let s = '';
@@ -822,10 +822,10 @@ const SK = {
     el.innerHTML = '';
     el.append(h('div', {}, h('span', { style: `color:${rar.color}` }, def.name), h('span', { class: 'muted', style: 'font-size:10px;margin-left:6px;letter-spacing:.1em' }, rar.name.toUpperCase())));
     const mode = S.summoned ? 'battle' : cas ? 'casing' : null;
-    if (!S.summoned) el.append(h('div', { class: 'muted', style: 'font-size:12px' }, cas ? 'Casing moves · Stand out needs a mask' : '[R] Summon'));
+    if (!S.summoned) el.append(h('div', { class: 'muted', style: 'font-size:12px' }, cas ? 'Casing moves · Stand out needs a mask' : '[' + Binds.label('KeyR') + '] Summon'));
     if (mode) for (const [key, name, cd, max] of K.rows(S.cd, mode)) {
       const c = cd || 0;
-      el.append(h('div', { class: 'muted', style: 'font-size:12px' }, `[${key}] ${name}${c > 0 ? ' · ' + c.toFixed(c < 1 ? 1 : 0) + 's' : ''}`), h('div', { class: 'cd' }, h('i', { style: `width:${c > 0 ? (1 - c / max) * 100 : 100}%` })));
+      el.append(h('div', { class: 'muted', style: 'font-size:12px' }, `[${Binds.standKey(key)}] ${name}${c > 0 ? ' · ' + c.toFixed(c < 1 ? 1 : 0) + 's' : ''}`), h('div', { class: 'cd' }, h('i', { style: `width:${c > 0 ? (1 - c / max) * 100 : 100}%` })));
     }
     if (K.extra) K.extra(el);
   }
@@ -871,9 +871,9 @@ const NR = {
   },
   battle(dt) {
     const cd = StandCtl.cd;
-    if (Input.pressed('Digit1')) { if (this.bar) this.endBarrier(); else if ((cd.bar || 0) <= 0) this.startBarrier(); else Sfx.deny(); }
-    if (Input.pressed('Digit2')) { if ((cd.rain || 0) <= 0) this.downpour(); else Sfx.deny(); }
-    if (Input.pressed('Digit3')) Sfx.deny();
+    if (Input.pressed('Ability1')) { if (this.bar) this.endBarrier(); else if ((cd.bar || 0) <= 0) this.startBarrier(); else Sfx.deny(); }
+    if (Input.pressed('Ability2')) { if ((cd.rain || 0) <= 0) this.downpour(); else Sfx.deny(); }
+    if (Input.pressed('Ability3')) Sfx.deny();
     this.spraying = Input.mouse.l && !this.bar;
   },
   tick(dt) {
@@ -972,8 +972,8 @@ const NR = {
   /* ---- casing ---- */
   casing() {
     const cd = StandCtl.cd;
-    if (Input.pressed('Digit3')) { if ((cd.csp || 0) <= 0) this.drizzle(); else Sfx.deny(); }
-    if (Input.pressed('Digit4')) { if ((cd.cact || 0) <= 0) this.burst(); else Sfx.deny(); }
+    if (Input.pressed('Ability3')) { if ((cd.csp || 0) <= 0) this.drizzle(); else Sfx.deny(); }
+    if (Input.pressed('Ability4')) { if ((cd.cact || 0) <= 0) this.burst(); else Sfx.deny(); }
   },
   drizzle() {
     const eye = R.camera.position.clone(), f = Player.forward();
@@ -1030,16 +1030,16 @@ const HU = {
   battle(dt) {
     const cd = StandCtl.cd;
     if (Input.mouse.l && (cd.m1 || 0) <= 0 && !this.grab && !this.combo && !this.run) this.punch();
-    if (Input.pressed('Digit1')) {
+    if (Input.pressed('Ability1')) {
       if (this.combo) { }
       else if (this.grab) { if (this.rage && this.grab.t < this.grab.dur - 0.1) this.startCombo(); else this.throwIt(); }
       else if ((cd.grab || 0) <= 0) this.startGrab(); else Sfx.deny();
     }
-    if (Input.pressed('Digit2')) {
+    if (Input.pressed('Ability2')) {
       if (this.marked().length) this.detonate();
       else if (!this.run && (cd.run || 0) <= 0 && !this.grab && !this.combo) this.startRun(); else Sfx.deny();
     }
-    if (Input.pressed('Digit3')) {
+    if (Input.pressed('Ability3')) {
       if (this.rage) Sfx.deny();
       else if (this.bar >= 100) this.startRage();
       else { UI.toast(`The HUSTLE bar is at ${Math.floor(this.bar)}%. Deal or take more damage first.`, '', 1800); Sfx.deny(); }
@@ -1196,8 +1196,8 @@ const HU = {
   /* ---- casing ---- */
   casing() {
     const cd = StandCtl.cd;
-    if (Input.pressed('Digit3')) { if (this.climb) this.climbEnd(); else if ((cd.climb || 0) <= 0) this.startClimb(); else Sfx.deny(); }
-    if (Input.pressed('Digit4')) { if ((cd.steal || 0) <= 0) this.snatch(); else Sfx.deny(); }
+    if (Input.pressed('Ability3')) { if (this.climb) this.climbEnd(); else if ((cd.climb || 0) <= 0) this.startClimb(); else Sfx.deny(); }
+    if (Input.pressed('Ability4')) { if ((cd.steal || 0) <= 0) this.snatch(); else Sfx.deny(); }
   },
   startClimb() { this.climb = { t: 5, wall: false, ceil: false, snd: 0, ph: 0 }; StandCtl.cd.climb = 12; S9.creak(); S9.pop(); },
   climbEnd() {
@@ -1301,9 +1301,9 @@ const BM = {
   battle(dt) {
     const cd = StandCtl.cd;
     if (Input.mouse.l && (cd.stab || 0) <= 0 && !this.barr && !this.lunge) { if (this.inv) this.prismStab(); else this.stab(); }
-    if (Input.pressed('Digit1')) { if (this.inv) this.reform(false); else if ((cd.inv || 0) <= 0) this.vanish(); else Sfx.deny(); }
-    if (Input.pressed('Digit2')) { if ((cd.lunge || 0) <= 0 && !this.barr && !this.lunge) this.startLunge(); else Sfx.deny(); }
-    if (Input.pressed('Digit3')) { if ((cd.barr || 0) <= 0 && !this.lunge && !this.barr) this.startBarrage(); else Sfx.deny(); }
+    if (Input.pressed('Ability1')) { if (this.inv) this.reform(false); else if ((cd.inv || 0) <= 0) this.vanish(); else Sfx.deny(); }
+    if (Input.pressed('Ability2')) { if ((cd.lunge || 0) <= 0 && !this.barr && !this.lunge) this.startLunge(); else Sfx.deny(); }
+    if (Input.pressed('Ability3')) { if ((cd.barr || 0) <= 0 && !this.lunge && !this.barr) this.startBarrage(); else Sfx.deny(); }
   },
   tick(dt) {
     if (this.lunge) this.tickLunge(dt);
@@ -1411,7 +1411,7 @@ const BM = {
   /* ---- casing ---- */
   casing() {
     if (this.qte) return;
-    if (Input.pressed('Digit3')) {
+    if (Input.pressed('Ability3')) {
       if (this.dz) this.dropDisguise('manual');
       else if (this.idc) this.disguise();
       else if ((StandCtl.cd.qte || 0) > 0) Sfx.deny();

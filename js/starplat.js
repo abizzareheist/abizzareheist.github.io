@@ -415,7 +415,7 @@ const SPX = {
 const SPK = {
   act: 0, actT: 0, side: 1, bar: null, choke: null, knee: null, inh: null, slam: null, ghost: null, finger: null, _mod: false, _lock: false,
   keys: [['M1', 'Punch'], ['1', 'ORA Barrage'], ['2', 'Knee Surgery'], ['3', 'Inhale'], ['4', 'Slam'], ['R', 'Return']],
-  ckeys: [['3', 'Star Finger']],
+  ckeys: [],
   reset() {
     if (this.inh) this.endInhale(true);
     if (this.choke) this.endChoke();
@@ -431,21 +431,21 @@ const SPK = {
       ['2', 'Knee Surgery', cd.spk, 10],
       ['3', this.inh ? `Inhaling · ${Math.max(0, 5 - this.inh.t).toFixed(1)}s` : 'Inhale (hold)', this.inh ? 0 : cd.spi, 9],
       ['4', this.slam ? 'Slam · stomping' : 'Slam', this.slam ? 0 : cd.sps, 22]];
-    return [['3', 'Star Finger', cd.spf, 4]];
+    return [];
   },
   busy() { return !!(this.bar || this.choke || this.knee || this.inh || this.slam); },
   battle(dt) {
     const cd = StandCtl.cd;
     if (Input.mouse.l && (cd.spm || 0) <= 0 && !this.busy()) this.punch();
-    if (Input.pressed('Digit1')) {
+    if (Input.pressed('Ability1')) {
       const B = this.bar;
       if (B && B.mode === 'hold' && B.up != null && B.t < 0.5) this.toRush();
       else if (!B && !this.busy() && (cd.spb || 0) <= 0) this.startBar();
       else if (!B) Sfx.deny();
     }
-    if (Input.pressed('Digit2')) { if (!this.busy() && (cd.spk || 0) <= 0) this.startKnee(); else Sfx.deny(); }
-    if (Input.pressed('Digit3')) { if (!this.busy() && (cd.spi || 0) <= 0) this.startInhale(); else Sfx.deny(); }
-    if (Input.pressed('Digit4')) { if (!this.busy() && (cd.sps || 0) <= 0) this.startSlam(); else Sfx.deny(); }
+    if (Input.pressed('Ability2')) { if (!this.busy() && (cd.spk || 0) <= 0) this.startKnee(); else Sfx.deny(); }
+    if (Input.pressed('Ability3')) { if (!this.busy() && (cd.spi || 0) <= 0) this.startInhale(); else Sfx.deny(); }
+    if (Input.pressed('Ability4')) { if (!this.busy() && (cd.sps || 0) <= 0) this.startSlam(); else Sfx.deny(); }
   },
   tick(dt) {
     if (this.bar) this.tickBar(dt);
@@ -462,12 +462,8 @@ const SPK = {
     if (this.ghost) this.tickGhost(dt);
     if (this.finger) this.tickFinger(dt);
     if (!StandCtl.summoned && (this.bar || this.choke || this.knee || this.inh || this.slam)) this.reset();
-    // on the street there's no casing, but Star Finger still works with the Stand put away
-    if (!StandCtl.summoned && !SK.casing() && SK.ctl() && typeof OpenWorld !== 'undefined' && Game.mode === OpenWorld && !OpenWorld.car && Input.pressed('Digit3')) {
-      if ((StandCtl.cd.spf || 0) <= 0) this.starFinger(); else Sfx.deny();
-    }
   },
-  casing() { if (Input.pressed('Digit3')) { if ((StandCtl.cd.spf || 0) <= 0) this.starFinger(); else Sfx.deny(); } },
+  casing() { },
   onDamage(d) { return this.choke && !this.choke.upper ? 0 : d; },
   place(dt) {
     const S = StandCtl, m = S.model; if (!m) return;
@@ -521,7 +517,7 @@ const SPK = {
   },
   tickBar(dt) {
     const B = this.bar; B.t += dt;
-    if (B.mode === 'hold' && B.up == null && !Input.held('Digit1')) B.up = B.t;
+    if (B.mode === 'hold' && B.up == null && !Input.held('Ability1')) B.up = B.t;
     if ((B.tick -= dt) <= 0) {
       B.tick = 0.055;
       const hits = StandCtl.hitCone(3.4, 0.42, B.mode === 'rush' ? 4.6 : 4, { stun: 0.4 });
@@ -657,7 +653,7 @@ const SPK = {
   },
   tickInhale(dt) {
     const I = this.inh; I.t += dt;
-    if ((I.t > 0.25 && !Input.held('Digit3')) || I.t >= 5) { this.endInhale(); return; }
+    if ((I.t > 0.25 && !Input.held('Ability3')) || I.t >= 5) { this.endInhale(); return; }
     const m = StandCtl.model; if (!m) { this.endInhale(true); return; }
     const f = StandCtl.fwd(), mouth = m.j.head.getWorldPosition(V3()).add(V3(0, 0.08, 0)).addScaledVector(f, 0.12);
     const grow = Math.min(1, I.t * 5);
