@@ -16,6 +16,25 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 - Fight other players: explosions, bullets, fists and every Stand move hit them, in cars or out. Stand moves that grab, teleport or lock on work on players as well as NPCs. Knocked-down players can still be hit, and get up faster when they are.
 - Motorcycles leave you open: five hits knock you off. They are quicker to steal.
 
+## Shops, IKEYA and throwing things
+
+- Every shop sells real goods on its shelves, counters, tables and racks: groceries and drinks in the marts, bread at the bakery, flowers at the florist, shoes, shirts, phones, trophies, lotions, plates, and more.
+- IKEYA: a huge blue flat-pack store in the airport industrial yard, with the name in yellow on three sides and on a pylon by the road. Inside: self-checkout by the doors, a cafe (meatball plates, hot dogs), the marketplace bins, the self-serve warehouse racks, and six showroom rooms, with yellow arrows on the floor to follow.
+- Pick up almost anything with V: goods, chairs, stools, lamps, flat-pack boxes, and street things like stop signs, trash cans, news boxes, benches, cones, drums, crates, carts and coolers. Click to throw it. V again sets it down; right click eats food.
+- Glass, china and food shatter or splatter when they land hard. Heavy things bounce and roll.
+- Hit someone and they take damage; anything heavy enough knocks them flat. Players hit by a heavy throw go down too. Throws also break shop windows and dent cars.
+- Take something out of a shop without paying and it's shoplifting. Pay at the register while the clerk is there, or at IKEYA's self-checkout.
+
+## Killer Queen (Pinnacle)
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Punch |
+| 1 | Touch: a short dash you can't be hurt during. Everything you brush past (people, cops, players, cars, signs, bins, anything you could pick up) becomes a bomb for 10 seconds. Only you see the pink marks. |
+| 2 | Bomb rock: set a rock down. Whoever steps on it sets it off for heavy damage. It crumbles after 20 seconds if nobody does. Up to three at once. |
+| 3 | Detonate: every bomb and rock goes off, one after another, each in its own small pink blast. Your own bombs never hurt you. |
+| 4 | Sheer Heart Attack: a little skull tank rolls out for 10 seconds, chases whoever is nearest (it gives up on anyone it can't reach) and explodes when it gets to them, then keeps going. |
+
 ## The World (Pinnacle)
 
 | Key | Move |
@@ -48,6 +67,7 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | Space | Jump |
 | C | Crouch |
 | E | Use, talk, get in cars, climb ladders |
+| V | Pick up or set down the thing in front of you (click throws it) |
 | Left mouse | Shoot, punch, Stand attack |
 | Right mouse | Aim down sights (hold or toggle in Settings) |
 | F | Reload |

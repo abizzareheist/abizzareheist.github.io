@@ -36,6 +36,7 @@ const BIND_ACTIONS = [
   ['Util3', 'Utility slot 3', 'KeyB', 'Utilities'],
   ['KeyX', 'Set off C4', 'KeyX', 'Utilities'],
   ['KeyE', 'Use / talk / get in and out of cars', 'KeyE', 'Other'],
+  ['Grab', 'Pick up / set down things (click throws)', 'KeyV', 'Other'],
   ['Honk', 'Car horn', 'KeyH', 'Other'],
   ['KeyG', 'Throw carried loot (heists)', 'KeyG', 'Other'],
   ['KeyJ', 'Quest log', 'KeyJ', 'Other'],

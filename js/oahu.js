@@ -1001,9 +1001,9 @@ function buildOahu() {
     bldg(-320, -140, -276, -100, 12, 'ware', '#e8e6df', { stuff: false }); sign('PACIFIC AIR CARGO', -298, SL + 10.5, -99.82, 0, 12, { bg: '#1f3a8a', size: 56, pad: 22 });
     bldg(-262, -146, -210, -110, 11, 'ware', '#d6e0e6', { stuff: false });
     bldg(-320, -30, -270, 10, 9, 'ware', '#ece6d6', { stuff: false }); sign('HNL CATERING', -295, SL + 7.6, 10.18, 0, 9, { bg: '#b8302a', size: 56, pad: 22 });
-    bldg(-250, -24, -214, 8, 8, 'ware', '#ffffff', { stuff: false });
+    // (the white warehouse that stood here made way for IKEYA: ikeya.js)
     fence(-330, -98, -276, -98); fence(-262, -108, -200, -108); fence(-200, -108, -200, -150);
-    for (let k = 0; k < 5; k++) parkSpot(-240 + k * 6, 14, Math.PI / 2, { kind: 'lot', types: ['truck', 'compact'] });
+    for (let k = 0; k < 5; k++) parkSpot(-318 + k * 6, 17, Math.PI / 2, { kind: 'lot', types: ['truck', 'compact'] });
     for (let k = 0; k < 6; k++) propane(-268 + k * 0.9, 11.4);
     loc('AIRPORT INDUSTRIAL', b.x0, b.z0, b.x1, b.z1, { sub: 'Under the H-1' });
     // H-1 viaduct: deck at y=11 along z=-60 heading west forever, and a branch north at x=-178

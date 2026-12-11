@@ -202,6 +202,12 @@ const OahuShops = {
     };
     W.ints.push({ id: 'shopReg', shop: S, x: S.reg.x, y: S.reg.y, z: Z(cv0 - 0.55), r: 1.9 });
 
+    /* ---------- where the goods sit (goods.js fills these) ----------
+       a line from (u0,v0) to (u1,v1) at height yb; fu/fv: which way the goods face, in shop space */
+    S.slots = [];
+    const slot = (tag, u0, v0, u1, v1, yb, fu = 0, fv = -1, o = {}) => S.slots.push(Object.assign({ tag, a: V3(X(u0), y0 + yb, Z(v0)), b: V3(X(u1), y0 + yb, Z(v1)), yaw: Math.atan2(fu, fv * din) }, o));
+    slot('counter', cu0 + 0.15, (cv0 + cv1) / 2, ru - 0.42, (cv0 + cv1) / 2, 1.03);
+
     /* ---------- the trade ---------- */
     const zone = { u0: 0.75, u1: w - 0.75, v0: 1.6, v1: cv0 - 0.85 };
     const clearOfDoor = (u0, u1) => u1 < da - 0.5 || u0 > db + 0.5;
@@ -209,10 +215,18 @@ const OahuShops = {
       cylAt(top, 0.42, 0.42, 0.04, u, v, 0.74, 16); cylAt(m.steel, 0.035, 0.035, 0.74, u, v, 0, 6); cylAt(M.dark, 0.22, 0.25, 0.03, u, v, 0, 12);
       for (const s of [-1, 1]) { cylAt(m.vinyl, 0.19, 0.19, 0.07, u + s * 0.62, v, 0.45, 12); cylAt(m.steel, 0.025, 0.025, 0.45, u + s * 0.62, v, 0, 6); }
       solid(u - 0.45, v - 0.45, u + 0.45, v + 0.45, 0.8);
+      slot('table', u - 0.2, v, u + 0.2, v, 0.78, 0, -1, { gap: 0.12 });
     };
+    // gondola shelving with lips on both faces, goods on every level
     const shelfRun = (u, va, vb, h = 1.7) => {
       bx(M.metal, u - 0.48, va, u + 0.48, vb, 0, 0.12); const g = new THREE.BoxGeometry(0.92, h - 0.15, Math.abs(vb - va) - 0.06); g.translate(X(u), y0 + 0.12 + (h - 0.15) / 2, Z((va + vb) / 2)); uvWorld(g, 2.4, 1.6, y0 + 0.05); B.geo(M.shelf, g, { cast: false });
       bx(M.metal, u - 0.06, va, u + 0.06, vb, h - 0.04, 0.05); solid(u - 0.48, va, u + 0.48, vb, h);
+      const lv = h > 1.8 ? [0.16, 0.6, 1.04, 1.48] : [0.16, 0.62, 1.08];
+      for (const s of [-1, 1]) for (const [i, yy] of lv.entries()) {
+        bx(M.metal, u + s * 0.47, va + 0.04, u + s * 0.68, vb - 0.04, yy - 0.025, 0.025, { cast: false });
+        bx(m.paint('#f2efe8'), u + s * 0.675, va + 0.04, u + s * 0.685, vb - 0.04, yy - 0.06, 0.05, { cast: false });
+        slot('shelf', u + s * 0.575, va + 0.14, u + s * 0.575, vb - 0.14, yy, s, 0, { lv: i });
+      }
     };
     const glassCase = (u0, v0, u1, v1, fill, i) => {
       bx(M.woodD, u0, v0, u1, v1, 0, 0.82, { col: true }); bx(m.velvet, u0 + 0.05, v0 + 0.05, u1 - 0.05, v1 - 0.05, 0.82, 0.02);
@@ -253,7 +267,7 @@ const OahuShops = {
         const g = new THREE.BoxGeometry(u1 - u0 - 0.04, 0.5, 0.66); g.translate(X((u0 + u1) / 2), y0 + 1.1, Z(cv0 - 0.4)); B.geo(M.glass, g, { cast: false });
         for (let k = 0; k < 14; k++) { const u = lerp(u0 + 0.2, u1 - 0.2, (k % 7) / 6), v = cv0 - (k < 7 ? 0.25 : 0.55); bx(m.paint(pick(['#d99a4e', '#f0d9a8', '#b5651d', '#f4f1ea', '#e8b4c8'])), u - 0.07, v - 0.06, u + 0.07, v + 0.06, 0.87 + (k < 7 ? 0.22 : 0), 0.06); }
         bx(M.woodD, 0.2, 1.4, 0.75, zone.v1 + 0.6, 0, 1.9, { col: true });
-        for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) bx(m.paint('#c98a46'), 0.78, 1.6 + j * 0.42, 0.95, 1.9 + j * 0.42, 0.25 + k * 0.42, 0.12);
+        for (let k = 0; k < 4; k++) { bx(M.woodD, 0.75, 1.45, 1.02, zone.v1 + 0.55, 0.25 + k * 0.42, 0.03); slot('plank', 0.89, 1.6, 0.89, zone.v1 + 0.4, 0.28 + k * 0.42, 1, 0); }
         if (w > 9) table(w - 1.6, 2.0);
         break;
       }
@@ -268,6 +282,7 @@ const OahuShops = {
         for (let v = zone.v0 + 0.4; v < zone.v1; v += 1.8) for (const u of [1.3, w - 2.2]) if (clearOfDoor(u - 0.7, u + 0.7)) {
           bx(M.white, u - 0.55, v - 0.3, u + 0.55, v + 0.3, 0, 0.74, { col: true }); bx(m.paint('#f7d6e4'), u - 0.57, v - 0.32, u + 0.57, v + 0.32, 0.74, 0.03);
           cylAt(M.chrome, 0.015, 0.015, 0.45, u + 0.4, v, 0.77, 6); bx(M.emWarm, u + 0.28, v - 0.08, u + 0.48, v + 0.08, 1.2, 0.05, { cast: false });
+          slot('salon', u - 0.45, v - 0.18, u + 0.15, v - 0.18, 0.77, 0, -1, { gap: 0.05 });
           for (const s of [-1, 1]) { bx(m.paint('#e8a0bf'), u - 0.25, v + s * 0.62 - 0.22, u + 0.25, v + s * 0.62 + 0.22, 0.42, 0.08); bx(m.paint('#e8a0bf'), u - 0.25, v + s * 0.84 - 0.04, u + 0.25, v + s * 0.84 + 0.04, 0.42, 0.5); }
         }
         bx(M.shelf, 0.17, zone.v1 + 0.2, 0.3, zone.v1 + 1.4, 1.2, 0.9, { cast: false, uv: [1.2, 0.8], uvy: y0 + 1.2 });
@@ -280,6 +295,7 @@ const OahuShops = {
           const u = 1.35;
           sidePlate(m.mirror, 0.16, v, 1.65, 1.1, 1.2, 1);
           bx(M.white, 0.17, v - 0.6, 0.55, v + 0.6, 0.9, 0.06);
+          slot('barber', 0.37, v - 0.5, 0.37, v + 0.5, 0.96, 1, 0, { gap: 0.1 });
           cylAt(M.chrome, 0.22, 0.28, 0.1, u, v, 0, 14); cylAt(M.chrome, 0.06, 0.06, 0.4, u, v, 0.1, 8);
           bx(m.vinyl, u - 0.28, v - 0.28, u + 0.28, v + 0.28, 0.5, 0.12); bx(m.vinyl, u + 0.18, v - 0.28, u + 0.3, v + 0.28, 0.6, 0.65);
           bx(m.vinyl, u - 0.05, v - 0.36, u + 0.25, v - 0.3, 0.68, 0.08); bx(m.vinyl, u - 0.05, v + 0.3, u + 0.25, v + 0.36, 0.68, 0.08);
@@ -296,12 +312,13 @@ const OahuShops = {
           for (let u = 1.6; u < w - 1.4; u += 2.0) if (clearOfDoor(u - 0.5, u + 0.5) && (u + 0.4 < cu0 || zone.v1 - zone.v0 > 3.4)) rack(u, zone.v0 + 0.3, u + 0.4 > cu0 ? zone.v1 - 1.7 : zone.v1 - 0.2, ['#b3122a', '#1f3a8a', '#f2efe8', '#141414', '#c9a227', '#6a3fb5', '#2f6b4f', '#e8b39a']);
           mannequin(0.9, 0.9, '#6b3fa0'); if (clearOfDoor(w - 1.4, w - 0.4)) mannequin(w - 0.9, 0.9, '#c9a227');
           sidePlate(m.mirror, w - 0.17, zone.v1 - 0.4, 1.3, 0.9, 1.9, -1);
+          { const tu = clearOfDoor(w / 2 - 1.1, w / 2 + 1.1) ? w / 2 : du < w / 2 ? w - 2.2 : 2.2; if (clearOfDoor(tu - 1.0, tu + 1.0)) { bx(M.woodD, tu - 0.9, 0.55, tu + 0.9, 1.25, 0, 0.78, { col: true }); slot('fold', tu - 0.75, 0.75, tu + 0.75, 0.75, 0.78); slot('fold', tu - 0.75, 1.07, tu + 0.75, 1.07, 0.78); } }
         } else {
           // shoe walls: little angled shelves stacked up both sides
           for (const [uw, s] of [[0.17, 1], [w - 0.17, -1]]) for (let j = 0; j < 4; j++) for (let v = zone.v0; v < zone.v1; v += 0.42) bx(m.paint(pick(['#f2efe8', '#141414', '#e0662a', '#2a6fb0', '#c0392b', '#7dff5a'])), uw + s * 0.06, v, uw + s * 0.34, v + 0.3, 0.6 + j * 0.42, 0.12, { cast: false });
-          for (const [uw, s] of [[0.17, 1], [w - 0.17, -1]]) bx(M.woodD, uw, zone.v0 - 0.1, uw + s * 0.38, zone.v1 + 0.2, 0, 0.5, { col: true });
-          if (clearOfDoor(w / 2 - 1.2, w / 2 + 1.2)) { bx(m.paint('#3d3d3d'), w / 2 - 1.1, zone.v0 + 1.0, w / 2 + 1.1, zone.v0 + 1.5, 0, 0.45, { col: true }); }
-          else bx(m.paint('#3d3d3d'), w / 2 - 1.1, zone.v1 - 0.6, w / 2 + 1.1, zone.v1 - 0.1, 0, 0.45, { col: true });
+          for (const [uw, s] of [[0.17, 1], [w - 0.17, -1]]) { bx(M.woodD, uw, zone.v0 - 0.1, uw + s * 0.38, zone.v1 + 0.2, 0, 0.5, { col: true }); slot('ledge', uw + s * 0.2, zone.v0, uw + s * 0.2, zone.v1 + 0.1, 0.5, s, 0); }
+          if (clearOfDoor(w / 2 - 1.2, w / 2 + 1.2)) { bx(m.paint('#3d3d3d'), w / 2 - 1.1, zone.v0 + 1.0, w / 2 + 1.1, zone.v0 + 1.5, 0, 0.45, { col: true }); slot('bench', w / 2 - 0.95, zone.v0 + 1.25, w / 2 + 0.95, zone.v0 + 1.25, 0.45); }
+          else { bx(m.paint('#3d3d3d'), w / 2 - 1.1, zone.v1 - 0.6, w / 2 + 1.1, zone.v1 - 0.1, 0, 0.45, { col: true }); slot('bench', w / 2 - 0.95, zone.v1 - 0.35, w / 2 + 0.95, zone.v1 - 0.35, 0.45); }
         }
         break;
       }
@@ -313,13 +330,14 @@ const OahuShops = {
           const g = new THREE.CylinderGeometry(0.2, 0.2, 0.03, 16); g.rotateZ(Math.PI / 2); g.translate(X(u + s * 0.37), y0 + 0.5, Z(v)); B.geo(M.dark, g);
         }
         solid(um - 0.76, zone.v0, um + 0.76, zone.v1 - 0.2, 0.92);
+        slot('washer', um, zone.v0 + 0.2, um, zone.v1 - 0.5, 0.9, 1, 0, { gap: 0.5 });
         // a stack of dryers on the side wall, a folding table
         for (let v = zone.v0; v < zone.v1; v += 0.82) for (let j = 0; j < 2; j++) {
           bx(m.washer, 0.18, v, 0.95, v + 0.78, j * 0.85, 0.82);
           const g = new THREE.CylinderGeometry(0.24, 0.24, 0.03, 16); g.rotateZ(Math.PI / 2); g.translate(X(0.96), y0 + j * 0.85 + 0.42, Z(v + 0.39)); B.geo(M.chrome, g);
         }
         solid(0.18, zone.v0, 0.95, zone.v1, 1.7);
-        if (w > 12 && clearOfDoor(w - 1.4, w - 0.3) && um < w - 3) { bx(M.white, w - 1.3, zone.v0, w - 0.4, zone.v0 + 1.8, 0, 0.88, { col: true }); }
+        if (w > 12 && clearOfDoor(w - 1.4, w - 0.3) && um < w - 3) { bx(M.white, w - 1.3, zone.v0, w - 0.4, zone.v0 + 1.8, 0, 0.88, { col: true }); slot('fold', w - 0.85, zone.v0 + 0.25, w - 0.85, zone.v0 + 1.55, 0.88, -1, 0); }
         break;
       }
       case 'pawn': {
@@ -347,6 +365,7 @@ const OahuShops = {
           if (!clearOfDoor(u - 0.6, u + 0.6)) continue;
           for (let j = 0; j < 3; j++) { bx(M.woodD, u - 0.55, v, u + 0.55, v + 0.35, j * 0.35, 0.05); for (let k = 0; k < 3; k++) { const uu = u - 0.36 + k * 0.36, vv = v + 0.17, yb = j * 0.35 + 0.05; cylAt(m.steel, 0.12, 0.1, 0.26, uu, vv, yb, 10); for (let q = 0; q < 3; q++) { const f = new THREE.IcosahedronGeometry(0.08, 0); f.translate(X(uu) + rf(-0.07, 0.07), y0 + yb + 0.34 + rf(0, 0.12), Z(vv) + rf(-0.07, 0.07)); B.geo(m.paint(pick(['#f04a6a', '#ffd23f', '#ffffff', '#ff8ac2', '#ff7a3f', '#c070ff'])), f); } } }
           solid(u - 0.55, v, u + 0.55, v + 0.4, 1.1);
+          bx(M.woodD, u - 0.55, v, u + 0.55, v + 0.35, 1.07, 0.03); slot('flower', u - 0.42, v + 0.17, u + 0.42, v + 0.17, 1.1, 0, -1, { gap: 0.08 });
         }
         bx(M.metal, cu0 - 0.2, d - 0.6, cu0 + 1.6, d - 0.16, 0, 2.2, { col: true }); plate(M.fridge, cu0 + 0.7, d - 0.61, 1.2, 1.6, 1.8, true);
         break;
@@ -382,6 +401,7 @@ const OahuShops = {
         for (let v = zone.v0 + 0.6; v < zone.v1; v += 2.2) {
           const u = du < w / 2 ? Math.min(w - 2, du + 2.4) : Math.max(2, du - 2.4);
           bx(M.white, u - 0.9, v - 0.45, u + 0.9, v + 0.45, 0, 0.9, { col: true });
+          for (const dv of [-0.3, 0.3]) slot('cell', u - 0.72, v + dv, u + 0.72, v + dv, 0.9, 0, -1, { gap: 0.12 });
           for (let k = 0; k < 4; k++) { const uu = u - 0.6 + k * 0.4; bx(M.black, uu - 0.06, v - 0.12, uu + 0.06, v + 0.12, 0.9, 0.02); bx(m.em(pick(['#3fa9ff', '#7dff9a', '#ffd36b'])), uu - 0.05, v - 0.1, uu + 0.05, v + 0.1, 0.921, 0.003, { cast: false }); }
         }
         sidePlate(m.paint(color), 0.165, zone.v0 + 1.4, 1.9, 2.4, 1.3, 1);
