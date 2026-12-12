@@ -87,6 +87,17 @@ The Hand's right palm erases space. Every swing of that hand leaves a blue cresc
 | 3 | Acid spit: a direct hit coats them in see-through purple acid that eats their health fast. A miss leaves a purple puddle that slowly hurts whoever stands in it. |
 | 4 | Let's see what's in store: push a STAND disc into your own head, and 4 becomes a random move from another Stand for 30 seconds. If 1 or 2 just landed, it's one of your victim's moves. |
 
+## The Roka farm
+
+A green door in Darby's vault leads to an orchard of Roka trees. It is a small idle tycoon that earns a little extra money.
+
+- **Tooru** looks after the orchard. The first time you visit he introduces himself, then walks you through the basics when you start the farm. Click him any time to chat, or press "How it works" to hear the basics again.
+- **Workers** walk out to the trees, pick the ripe rokas with their tools, carry them back in baskets and tip them into the bin. You can watch every trip, and fruit grows back on the trees.
+- **The bin** keeps filling while you are away, up to about 3 hours of work. Click it (or press Claim) to put the rokas in your pocket. A full bin means the workers stand around.
+- **Upgrades** cost rokas: more workers (up to 6), faster working, better tools (garden shears, pole picker, hook knife, harvest rake, golden shears) and bigger trees (more fruit on each).
+- **Sell to Tooru** for cash. He starts at $0.20 a roka and pays 2 cents more for every upgrade you buy.
+- Drag to look around the orchard, scroll or W/S to zoom, A/D to turn, Esc to go back to the vault.
+
 ## Guns
 
 - Every gun has a new model: Howl-17 pistol, Kahuna .50, Dragon .357 revolver, Hustle-9 SMG, pump shotgun, rifle and bolt sniper.
