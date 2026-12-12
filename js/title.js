@@ -206,7 +206,7 @@ function buildTitleWorld() {
     const u = t % CYC;
     if (u < prevU) { prevU = -1; cyc++; }
     const ev = at => prevU < at && u >= at;
-    const hasStand = !!stand;
+    const hasStand = !!stand && !stand.wear;   // a worn Stand (Mandom) does no punching: you fight with your own fists
     /* ---- you ---- */
     const dodge = ramp(u, 1.18, 1.34) * (1 - ramp(u, 1.55, 1.85));
     const jl = hasStand ? 0 : bump(u, 1.9, 0.18), jr = hasStand ? 0 : bump(u, 2.12, 0.18), cr = bump(u, 2.4, 0.26);
@@ -222,7 +222,8 @@ function buildTitleWorld() {
     you.breathe(t, 1.6);
     /* ---- your Stand: guard, then a barrage ---- */
     const barr = hasStand && u >= 1.85 && u < 2.55;
-    if (stand) {
+    if (stand && stand.wear) { stand.wear(you); if (stand.idle) stand.idle(t, 1 / 60); }   // a Stand you wear (Mandom) stays on your body
+    else if (stand) {
       const pre = ramp(u, 1.7, 1.88) * (1 - ramp(u, 2.6, 3.1));
       const sx = lerp(P0.x, A0.x, 0.3 + pre * 0.22), sz = lerp(P0.z, A0.z, 0.3 + pre * 0.22);
       stand.root.position.set(sx, 0.32 + (STANDS[sid].lift || 0) + Math.sin(t * 2.1) * 0.06, sz);

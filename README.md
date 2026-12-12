@@ -90,7 +90,7 @@ The Hand's right palm erases space. Every swing of that hand leaves a blue cresc
 
 ## Mandom (Mythical)
 
-Mandom isn't a fighter. It's a pink studded dome strapped to your right shoulder and back, with tubes that run down into your arms and lock on with gold rings. You keep your own hands, and a watch on your left wrist turns back time.
+Mandom isn't a fighter. It's a pink studded dome strapped to your right shoulder and back, with tubes that run down into your arms and lock on with gold rings. You wear it, so it never stands beside you: it straps on in the arrow reveal, stays on you on the title screen, and other players see it on your back. You keep your own hands, and a watch on your left wrist turns back time.
 
 | Key | Move |
 | --- | --- |

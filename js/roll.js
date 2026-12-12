@@ -243,7 +243,8 @@ const Roll = {
     this.poseYou(dt, t, k);
     this.cam(dt, k);
     this.crew(dt, t, k);
-    this.standFx(dt, t, k);
+    // a Stand preview that breaks must never freeze the reveal: drop it and carry on
+    try { this.standFx(dt, t, k); } catch (e) { console.warn('stand preview', e); if (this.stand) { const r = this.stand.root; r.parent && r.parent.remove(r); if (this.stand.dispose) this.stand.dispose(); } this.stand = null; }
     FX.update(dt);
     this.once('card', k >= TL.end + 0.25, () => this.showCard());
     this.once('talk', k >= TL.end + 0.5, () => this.talk());

@@ -96,8 +96,18 @@ const MDM = {
     const armL = arm(1), armR = arm(-1);
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
     armL.traverse(o => { if (o.isMesh) o.castShadow = true; }); armR.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    const m = { root, kit: 'mandom', kind: 'mdm', armL, armR, dome: d };
+    // preview: bigger and raised so the device fills the Stand preview box
+    const m = { root, kit: 'mandom', kind: 'mdm', armL, armR, dome: d, preview: { s: 3, y: 1.3 } };
     m.dispose = () => { for (const a of [armL, armR]) if (a.parent) a.parent.remove(a); };
+    m.idle = t => { d.scale.setScalar(1 + Math.sin(t * 3) * 0.015); };
+    // put it on a body: the dome and tubes on the chest joint, the coils on the shoulders
+    m.wear = hum => {
+      const J = hum && hum.j; if (!J || !J.chest) return false;
+      if (root.parent !== J.chest) { J.chest.add(root); root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); }
+      if (J.shL && armL.parent !== J.shL) J.shL.add(armL);
+      if (J.shR && armR.parent !== J.shR) J.shR.add(armR);
+      return true;
+    };
     return m;
   },
   /* first person: your own arms, a watch on the left wrist, a tube and ring on each forearm */
@@ -613,6 +623,31 @@ Object.assign(KITS, { mandom: MDK });
     if (pc === 9) { const J = rp.hum.j; rp.hum.resetPose(); J.shL.rotation.set(-2.4, 0, -0.5); J.elL.rotation.set(-1.9, 0, 0); J.shR.rotation.set(-2.4, 0, 0.5); J.elR.rotation.set(-1.9, 0, 0); J.head.rotation.x = 0.35 + Math.sin(t * 20) * 0.05; J.spine.rotation.x = 0.25; return; }
     return ppr0.apply(this, arguments);
   };
+  // the arrow reveal: Mandom straps onto you (it doesn't stand behind you like other Stands)
+  if (typeof Roll !== 'undefined' && Roll.standFx) {
+    const sf0 = Roll.standFx;
+    Roll.standFx = function (dt, t, k) {
+      if (!(STANDS[this.id] && STANDS[this.id].feat === 'mandom9')) return sf0.call(this, dt, t, k);
+      const av = this.av;
+      this.once('stand', k >= ROLL_TL.clear, () => {
+        try {
+          const st = MDM.model(); this.stand = st; this.standT = 0;
+          if (!st.wear(av)) { st.root.position.copy(this.spot).add(V3(0, 1.3, 0)); this.W.scene.add(st.root); }
+          for (const o of [st.root, st.armL, st.armR]) o.scale.setScalar(0.001);
+        } catch (e) { console.warn('mandom reveal', e); this.stand = null; }
+      });
+      const st = this.stand; if (!st || !st.armL) return;
+      this.standT += dt;
+      const s = Math.max(0.001, easeOutBack(clamp(this.standT / 0.45, 0, 1)));
+      for (const o of [st.root, st.armL, st.armR]) o.scale.setScalar(s);
+      st.idle(t, dt);
+      this.once('mdmOn', this.standT > 0.05, () => {
+        const p = (av.j.chest || av.root).getWorldPosition(V3());
+        FX.ring(p, '#ff7ab0', 1.6, 0.5);
+        for (let i = 0; i < 3; i++) Sfx.tone({ freq: 1500 - i * 220, type: 'square', gain: 0.03, dur: 0.03, delay: i * 0.09 });
+      });
+    };
+  }
   // other players wear it: the dome on the back, rings on the arms
   const rpu = RemotePlayer.prototype.update;
   RemotePlayer.prototype.update = function (dt) {
