@@ -6,6 +6,8 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 
 - Online: everyone who opens the game can meet in the lobby, party up for heists, and see each other in Oahu free roam.
 - Offline: the game still opens after your first visit and you play solo.
+- The claude.ai link and this GitHub Pages copy are two separate networks: to play together, open the same one.
+- Someone who closes the game, loses connection or switches to another tab disappears from Oahu and heists within a few seconds, instead of leaving a frozen copy behind. Player lists show who is active, who is away (game in a background tab), and drop anyone whose game stopped answering.
 
 ## Oahu free roam
 

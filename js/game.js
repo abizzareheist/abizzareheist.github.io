@@ -997,7 +997,7 @@ const Menus = {
           const where = { hub: 'in the garage', training: 'training', heist: 'on a heist', tutorial: 'in the tutorial', title: 'on the title screen', open: 'in Oahu' }[p.loc] || '';
           const btn = h('button', { class: 'btn gold', disabled: inMine || !canInvite || p.loc === 'heist' || p.loc === 'tutorial' || (Net.party && Net.party.members.length >= 4) }, inMine ? 'In party' : 'Invite');
           btn.onclick = () => { Sfx.click(); Net.invite(p.peer); btn.disabled = true; btn.textContent = 'Invited'; };
-          b.append(h('div', { class: 'box lrow' }, h('span', { class: 'grow' }, p.n + (p.otherTab ? ' (your other tab)' : '') + (p.guest ? ' · guest' : '')), h('span', { class: 'muted', style: 'font-size:12px' }, where), btn));
+          b.append(h('div', { class: 'box lrow' }, h('span', { class: 'grow' }, p.n + (p.otherTab ? ' (your other tab)' : '') + (p.guest ? ' · guest' : '')), h('span', { class: 'muted', style: 'font-size:12px' }, where + (p.away ? ' · away' : '')), btn));
         }
         if (!canInvite) b.append(h('div', { class: 'muted', style: 'font-size:13px;margin-top:6px' }, 'Only the party leader can invite.'));
       }

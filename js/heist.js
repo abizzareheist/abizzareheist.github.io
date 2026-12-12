@@ -13,7 +13,7 @@ const Heist = {
     this.ap = o.ap === 'loud' ? 'loud' : 'stealth';
     this.host = !!o.host; this.members = (o.members && o.members.length ? o.members : [Net.myPeer || 'me']).slice(0, 4);
     this.solo = this.members.length <= 1 || !Net.proom;
-    Object.assign(this, { active: true, ended: false, t: 0, alarm: false, alarmT: 0, alarmWhy: '', wave: 0, waveT: 0, spawnQ: [], spawnT: 0, secured: [], hold: { key: null, t: 0 }, sendT: 0, kills: 0, myBags: 0, lastSecureReq: 0, F: {}, teamMasked: this.ap === 'loud', maskedMid: false, heli: null, heliM: null, civs: [], SU: [], brokenG: new Set(), perT: 0, laserT: 0, _escNote: false, _objT: 0 });
+    Object.assign(this, { active: true, ended: false, t: 0, gone: new Map(), hostGoneAt: 0, _tickAt: 0, alarm: false, alarmT: 0, alarmWhy: '', wave: 0, waveT: 0, spawnQ: [], spawnT: 0, secured: [], hold: { key: null, t: 0 }, sendT: 0, kills: 0, myBags: 0, lastSecureReq: 0, F: {}, teamMasked: this.ap === 'loud', maskedMid: false, heli: null, heliM: null, civs: [], SU: [], brokenG: new Set(), perT: 0, laserT: 0, _escNote: false, _objT: 0 });
     this.remotes = new Map();
     Net.loc = 'heist'; Net.setLobby();
     await UI.fade(true, 500);
@@ -277,13 +277,25 @@ const Heist = {
     Player.update(dt);
     StandCtl.update(dt);
     if (!this.solo) {
+      const now = performance.now(); if (!this.gone) this.gone = new Map();
+      // my own game was paused or in the background: give everyone a fresh few seconds
+      if (now - (this._tickAt || now) > 1000) for (const rp of this.remotes.values()) rp._netAt = now;
+      this._tickAt = now;
       for (const p of Net.ppeers()) {
         if (p.sameTab || !this.members.includes(p.peer) || !p.presence || !p.presence.p) continue;
+        const q = p.presence.q;
+        if (q != null && this.gone.get(p.peer) === q) continue;
         let rp = this.remotes.get(p.peer);
-        if (!rp) { rp = new RemotePlayer(p.peer, p.presence); this.remotes.set(p.peer, rp); }
+        if (!rp) { rp = new RemotePlayer(p.peer, p.presence); this.remotes.set(p.peer, rp); this.gone.delete(p.peer); if (p.peer === this.members[0]) this.hostGoneAt = 0; }
+        if (q == null || q !== rp._q) { rp._q = q; rp._netAt = now; }
         rp.sync(p.presence);
         if (!this.host && p.peer === this.members[0] && p.presence.H) this.applyHostState(p.presence.H);
       }
+      // a teammate whose game stopped sending (tab closed, connection lost) is taken out of the heist,
+      // instead of a frozen body the guards keep shooting at
+      for (const [peer, rp] of this.remotes) if (rp._q != null && now - rp._netAt > 6000) { this.gone.set(peer, rp._q); rp.dispose(); this.remotes.delete(peer); UI.toast(`${rp.n} lost connection.`, '', 2600); if (peer === this.members[0]) this.hostGoneAt = now; }
+      // the host runs the guards and the loot: without them for 10 more seconds, the heist is over
+      if (!this.host && this.hostGoneAt && now - this.hostGoneAt > 10000) { this.hostGoneAt = 0; this.finish({ ok: false, sec: [], alarm: this.alarm, t: this.t | 0, reason: 'The host lost connection.', ap: this.ap }); return; }
       for (const rp of this.remotes.values()) rp.update(dt);
     }
     const T = this.targets();
@@ -549,7 +561,7 @@ const Heist = {
       hp: Math.round(Player.hp), st: this.lifeSt(), w: Player.slot, sh: Player.shots, bag: this.myCarry() ? 1 : 0,
       bt: this.life === 'downed' ? Math.max(0, Math.ceil(this.bleed)) : 0, rv: this.revPeer ? [this.members.indexOf(this.revPeer), Math.round(this.revK * 100)] : 0, hg: this.hostLeft,
       mk: Player.masked ? 1 : 0, sd: StandCtl.summoned ? [StandCtl.id, StandCtl.skin || ''] : 0, sa: StandCtl.summoned ? StandCtl.act : 0,
-      X: SK.presence()
+      X: SK.presence(), q: (this.pq = ((this.pq || 0) + 1) % 1000000)
     };
     if (this.host) {
       const mi = p => this.members.indexOf(p), W = World.cur;

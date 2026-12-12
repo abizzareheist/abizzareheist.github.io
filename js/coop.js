@@ -13,7 +13,7 @@ const PVP_K = 0.6;          // player-vs-player damage scale, so fights last a f
 const OAHU_ROOM = 'oahu';
 const Coop = {
   remotes: new Map(), cars: new Map(), on: false, sendT: 0, hitBy: null, act0: 0, barT: 0, punchAt: 0,
-  room: null, joining: null, list: [], joinedAt: 0, newN: 0,
+  room: null, joining: null, list: [], joinedAt: 0, newN: 0, gone: new Map(), STALE_MS: 5000,
   live() { return !!(this.on && this.room && Game.mode === OpenWorld && OpenWorld.active); },
   start() {
     this.on = true; this.hitBy = null; this.act0 = 0; this.barT = 0; this.sendT = 0;
@@ -75,11 +75,18 @@ const Coop = {
     if (this.on && !this.room && !this.joining && Net.room && performance.now() > (this.retryAt || 0)) this.joinOahu();
     if (!this.live()) { if (this.remotes.size) for (const peer of [...this.remotes.keys()]) this.drop(peer, true); return; }
     // a little faster while you're tumbling, so the fall looks smooth on everyone else's screen
-    if ((this.sendT -= dt) <= 0) { this.sendT = typeof RagSync !== 'undefined' && RagSync.active() ? 0.07 : 0.1; this.room.presence(this.presence()).catch(() => { }); }
-    const seen = new Set(), burst = performance.now() - this.joinedAt < 3000;
+    if ((this.sendT -= dt) <= 0) { this.sendT = typeof RagSync !== 'undefined' && RagSync.active() ? 0.07 : 0.1; this._sentAt = performance.now(); this.room.presence(this.presence()).catch(() => { }); }
+    const now = performance.now(), seen = new Set(), away = new Set(), burst = now - this.joinedAt < 3000;
+    // my own game was paused or in the background: give everyone a fresh few seconds before calling them gone
+    if (now - (this._tickAt || now) > 1000) for (const rp of this.remotes.values()) rp._netAt = now;
+    this._tickAt = now;
     for (const p of this.list) {
       const pr = p.presence;
-      if (p.sameTab || !pr || pr.ow !== 1 || !Array.isArray(pr.p) || Net.isBanned(p.by)) continue;
+      if (p.sameTab || !pr || Net.isBanned(p.by)) continue;
+      if (pr.ow !== 1 || !Array.isArray(pr.p)) { if (pr.aw === 1) away.add(p.peer); continue; }
+      // went quiet (or said goodbye): stays gone until their game sends something new
+      if (pr.q != null && this.gone.get(p.peer) === pr.q) continue;
+      this.gone.delete(p.peer);
       seen.add(p.peer);
       let rp = this.remotes.get(p.peer);
       if (!rp) {
@@ -102,7 +109,11 @@ const Coop = {
       const n = this.newN; this.newN = 0;
       UI.toast(n === 1 ? '1 other player is out in Oahu. Their name shows through walls.' : `${n} other players are out in Oahu. Names show through walls.`, 'gold', 4200);
     }
-    for (const peer of [...this.remotes.keys()]) if (!seen.has(peer)) this.drop(peer);
+    // a game that stopped sending (tab closed, browser killed, connection lost) is gone:
+    // no frozen copy left standing that nothing can hurt
+    for (const [peer, rp] of this.remotes) if (seen.has(peer) && rp._q != null && now - rp._netAt > this.STALE_MS) { seen.delete(peer); this.gone.set(peer, rp._q); this.drop(peer, true); UI.toast(`${rp.n} lost connection.`, '', 2600); }
+    for (const peer of [...this.remotes.keys()]) if (!seen.has(peer)) { const rp = this.remotes.get(peer); if (away.has(peer)) { this.drop(peer, true); UI.toast(`${rp.n} stepped away.`, '', 2400); } else this.drop(peer); }
+    if (this.gone.size > 64) for (const k of [...this.gone.keys()].slice(0, 32)) this.gone.delete(k);
     const cam = R.camera.position;
     for (const rp of this.remotes.values()) {
       rp.update(dt);
@@ -217,6 +228,8 @@ const Coop = {
   onFx(m) {
     const d = m.data || {};
     if (m.sameTab || !this.live()) return;
+    // they closed the game: gone now, not when the connection times out
+    if (d.k === 'bye') { const rp = this.remotes.get(m.peer); if (rp) { this.gone.set(m.peer, rp._q); this.drop(m.peer); } return; }
     if ((d.k === 'boom' || d.k === 'c4on') && typeof Boom !== 'undefined') { Boom.remote(m, d); return; }
     if ((d.k === 'sfx' || d.k === 'ss') && typeof StandPvp !== 'undefined') { StandPvp.remoteFx(m, d); return; }
     if (d.k === 'run' && d.to === this.me()) {
