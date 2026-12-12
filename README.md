@@ -51,6 +51,7 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 | 4 | TIME STOP: you brace, The World rises into a T, a white dome swells and swallows everything, and the world goes gray and still for five seconds. Cars, people and bullets keep their momentum when time resumes. Your gun's bullets creep forward and stop with a trail; every punch, bullet and knife lands when time moves again. |
 
 - **Star Platinum vs. The World:** if a Star Platinum user is caught in a time stop, they can mash W (each press makes them twitch). After 30 presses they move in stopped time too, with the same color and bullet rules as the stopper. If The World's MUDA hits a Star Platinum user, both Stands clash in a cutscene: whoever finishes the ten-key race first wins, hits the other for heavy damage, and the time stop ends.
+- **The time stop covers an area, not the whole map:** everything within about 26 m of where it started stops. Outside it, people, cars and players keep moving, and from outside you can see the gray dome hanging there.
 
 ## Hermit Purple (Epic)
 
@@ -87,16 +88,32 @@ The Hand's right palm erases space. Every swing of that hand leaves a blue cresc
 | 3 | Acid spit: a direct hit coats them in see-through purple acid that eats their health fast. A miss leaves a purple puddle that slowly hurts whoever stands in it. |
 | 4 | Let's see what's in store: push a STAND disc into your own head, and 4 becomes a random move from another Stand for 30 seconds. If 1 or 2 just landed, it's one of your victim's moves. |
 
+## Mandom (Mythical)
+
+Mandom isn't a fighter. It's a pink studded dome strapped to your right shoulder and back, with tubes that run down into your arms and lock on with gold rings. You keep your own hands, and a watch on your left wrist turns back time.
+
+| Key | Move |
+| --- | --- |
+| 1 | Rewind: click the watch and everyone nearby, you included, goes back 6 seconds. Everyone retraces their steps exactly, in reverse, and ends up where they stood and in the health they had 6 seconds ago. The dead get back up, and the hurt are healed. The reverse is true too. |
+| 2 | Ol' Reliable: put Mandom away and draw your gun. For 5 seconds every shot that hits does 1.25x damage, and every miss rewinds you to just before you fired it, with the bullet back in the gun. |
+| 3 | The True Man's World: your eye flashes red, a tumbleweed rolls past, the screen turns gold and a bird flies overhead. Whoever you looked at the longest gets locked on. You draw a revolver (always the revolver) and your aim stays on their head. You get 4 seconds to land all 6 shots, 10 damage each. Land all six and they're stunned, holding their head, while you dash in and crack them with the revolver butt. CLONK: they ragdoll, and a player's screen blurs for 6 seconds. |
+| 4 | Well, this was truly unfortunate: you hold up the watch. If a ranged attack hits you (a shot, a throw, a blast, or anything from more than a few metres away), time rewinds to just before it landed and the shot comes again, but this time you dodge it. Then for 6 seconds every ranged hit that would land on you is dodged for 0 damage. Close-range hits still land. |
+
 ## The Roka farm
 
-A green door in Darby's vault leads to an orchard of Roka trees. It is a small idle tycoon that earns a little extra money.
+A green door in Darby's vault leads to an orchard of Roka trees. These are tall trunks wrapped tight like rope, long thorny branches, a green bud closed over the top, and spiky pink rokas hanging off the branches. The farm is a small idle tycoon that earns a little extra money.
 
-- **Tooru** looks after the orchard. The first time you visit he introduces himself, then walks you through the basics when you start the farm. Click him any time to chat, or press "How it works" to hear the basics again.
-- **Workers** walk out to the trees, pick the ripe rokas with their tools, carry them back in baskets and tip them into the bin. You can watch every trip, and fruit grows back on the trees.
-- **The bin** keeps filling while you are away, up to about 3 hours of work. Click it (or press Claim) to put the rokas in your pocket. A full bin means the workers stand around.
-- **Upgrades** cost rokas: more workers (up to 6), faster working, better tools (garden shears, pole picker, hook knife, harvest rake, golden shears) and bigger trees (more fruit on each).
-- **Sell to Tooru** for cash. He starts at $0.20 a roka and pays 2 cents more for every upgrade you buy.
-- Drag to look around the orchard, scroll or W/S to zoom, A/D to turn, Esc to go back to the vault.
+- **Tooru** looks after the orchard. The first time you visit he introduces himself, then walks you through the basics when you start the farm. Click him (or his stall) to chat and sell, or press "How it works" to hear the basics again.
+- **Workers** walk out to the trees, pick the ripe rokas with their tools, carry them back in baskets and tip them into the bin. You can watch every trip, and the fruit grows back.
+- **Click what you want to upgrade.** There's no big menu. Each upgrade card opens only when you click the thing it belongs to (Esc, the X or a click on empty ground closes it):
+  - a worker: hire more workers, faster working, better tools (garden shears up to golden shears), bigger baskets
+  - a tree: bigger trees, rich soil (more fruit, and it grows back faster)
+  - the bin: claim it, a bigger bin, night shift
+  - the farm board or a FOR SALE plot: buy more land (4 plots at first, up to 12; each new plot plants a tree, and you need a plot for every worker)
+  - the lot by the gate: the packing house. It grows from an empty lot to a small shed, a packing shed with a conveyor, a two-floor packing house and a roka factory, and each step raises Tooru's price.
+- **While you're away** the workers keep picking, but at only 10% speed. The night shift upgrade raises that to 32%. Away time counts up to a day and stops when the bin is full, so come back and empty it.
+- **Sell to Tooru** for cash. His price goes up with every upgrade you buy, and the packing house raises it the most.
+- Drag to look around the orchard, scroll or W/S to zoom, A/D to turn, Esc to close a card or go back to the vault.
 
 ## Guns
 
@@ -131,6 +148,8 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | G / H / B | Use the utility in that slot (C4: throw it, or plant it on whoever or whatever is in front of you) |
 | X | Set off every C4 charge you have out |
 | Esc | Pause (can't be rebound) |
+
+While your Stand is out, the gun and fist squares at the bottom are hidden. The panel on the right lists your Stand's moves with their keys and cooldown bars.
 
 ## Credits
 

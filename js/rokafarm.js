@@ -21,25 +21,49 @@ Object.assign(Icon.P, {
   rkShears: [['M4.2 17.4a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0zM14.6 17.4a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0z', 's'], ['M8.6 15.3L16.4 3.8M15.4 15.3L7.6 3.8', 's']],
   rkTree: [['M12 2.6c3.9 0 6.8 2.8 6.8 6.3 0 3.3-2.6 5.8-5.8 6.1v6.2h-2V15c-3.2-.3-5.8-2.8-5.8-6.1 0-3.5 2.9-6.3 6.8-6.3z', 'f']],
   rkCash: [['M3.4 6.8h17.2v10.4H3.4z', 's'], ['M12 9.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z', 's']],
-  rkBasket: [['M3.8 9.6h16.4l-1.7 10H5.5z', 's'], ['M7.4 9.6c0-3.1 2.1-5.2 4.6-5.2s4.6 2.1 4.6 5.2', 's']]
+  rkBasket: [['M3.8 9.6h16.4l-1.7 10H5.5z', 's'], ['M7.4 9.6c0-3.1 2.1-5.2 4.6-5.2s4.6 2.1 4.6 5.2', 's']],
+  rkSoil: [['M3 15.5h18v5H3z', 'f'], ['M12 15V7.5M12 10.5c-2.6 0-4.2-1.6-4.6-4 2.6 0 4.2 1.6 4.6 4zM12 9c.4-2.4 2-4 4.6-4-.4 2.4-2 4-4.6 4z', 's']],
+  rkMoon: [['M15.6 3.6a8.6 8.6 0 1 0 4.8 13.8A7 7 0 0 1 15.6 3.6z', 'f']],
+  rkPlot: [['M3.6 5.4h16.8v13.2H3.6z', 's'], ['M3.6 12h16.8M12 5.4v13.2', 's']],
+  rkHouse: [['M3.6 11.2L12 4.2l8.4 7v9.2H3.6z', 's'], ['M9.6 20.4v-5.6h4.8v5.6', 's']],
+  rkSpike: [['M12 6a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z', 'f'], ['M12 2.4v3.4M12 19v2.6M4.2 7.2l2.4 2M17.4 15.8l2.4 2M2.6 13h3M18.4 13h3M4.6 18.6l2.3-1.8M17.1 9.2l2.3-1.8', 's']]
 });
+Icon.P.rkFruit = Icon.P.rkSpike;
 
 /* ---------------- the numbers ---------------- */
+/* every upgrade belongs to something you click: the workers, a tree, the bin, the farm office, the packing house */
 const ROKA_UP = {
-  work: { name: 'More workers', icon: 'rkWorker', max: 5, base: 90, mul: 2.2 },
-  speed: { name: 'Faster working', icon: 'rkBolt', max: 6, base: 60, mul: 1.85 },
-  tools: { name: 'Better tools', icon: 'rkShears', max: 5, base: 120, mul: 2.3 },
-  trees: { name: 'Bigger trees', icon: 'rkTree', max: 5, base: 100, mul: 2.25 }
+  work: { name: 'Hire a worker', icon: 'rkWorker', max: 11, base: 90, mul: 1.62, grp: 'crew' },
+  speed: { name: 'Faster working', icon: 'rkBolt', max: 6, base: 60, mul: 1.85, grp: 'crew' },
+  tools: { name: 'Better tools', icon: 'rkShears', max: 5, base: 120, mul: 2.3, grp: 'crew' },
+  basket: { name: 'Bigger baskets', icon: 'rkBasket', max: 4, base: 150, mul: 2.2, grp: 'crew' },
+  trees: { name: 'Bigger trees', icon: 'rkTree', max: 5, base: 100, mul: 2.25, grp: 'trees' },
+  soil: { name: 'Rich soil', icon: 'rkSoil', max: 4, base: 140, mul: 2.3, grp: 'trees' },
+  bin: { name: 'Bigger bin', icon: 'rkBasket', max: 4, base: 120, mul: 2.1, grp: 'bin' },
+  afk: { name: 'Night shift', icon: 'rkMoon', max: 4, base: 250, mul: 2.4, grp: 'bin' },
+  land: { name: 'Buy more land', icon: 'rkPlot', max: 4, base: 400, mul: 2.4, grp: 'land' },
+  pack: { name: 'Packing house', icon: 'rkHouse', max: 4, base: 500, mul: 2.5, grp: 'pack' }
+};
+const ROKA_GRP = {
+  crew: { title: 'Your workers', icon: 'rkWorker', keys: ['work', 'speed', 'tools', 'basket'], blurb: 'They walk out, pick the ripe rokas and carry them back to the bin.' },
+  trees: { title: 'Roka trees', icon: 'rkTree', keys: ['trees', 'soil'], blurb: 'Thorny trunks wrapped tight, a bud on top, rokas on every branch.' },
+  bin: { title: 'The bin', icon: 'rkBasket', keys: ['bin', 'afk'], blurb: 'Everything picked lands here. It keeps filling, slowly, while you are away.' },
+  land: { title: 'The farm', icon: 'rkPlot', keys: ['land'], blurb: 'More land means more trees, and room for more workers.' },
+  pack: { title: 'Packing house', icon: 'rkHouse', keys: ['pack'], blurb: 'Rokas packed and graded here sell to Tooru for more.' }
 };
 const ROKA_TOOLS = ['Bare hands', 'Garden shears', 'Pole picker', 'Hook knife', 'Harvest rake', 'Golden shears'];
 const ROKA_YIELD = [1, 1.5, 2, 2.5, 3, 4];
 const ROKA_TREE = ['Saplings', 'Young trees', 'Grown trees', 'Big trees', 'Old trees', 'Giant trees'];
 const ROKA_TREE_MUL = [1, 1.2, 1.4, 1.6, 1.8, 2];
-const ROKA_TREE_SCALE = [0.72, 0.86, 1, 1.14, 1.28, 1.42];
-const ROKA_SPOTS = [[-5, -1.4], [0, -2.8], [5, -1.4], [-4.4, -7.4], [0.8, -8.4], [5.6, -6.8]];
+const ROKA_TREE_SCALE = [0.62, 0.72, 0.82, 0.92, 1.02, 1.12];
+const ROKA_AFK = [0.1, 0.14, 0.18, 0.24, 0.32];      // share of the normal rate while you're away
+const ROKA_PACK = ['An empty lot', 'A small shed', 'A packing shed', 'A two-floor packing house', 'A roka factory'];
+/* twelve plots; you start with four, each land upgrade opens two more */
+const ROKA_SPOTS = [[-2, -2.2], [2, -2.2], [-6, -2.2], [6, -2.2], [-2, -6.2], [2, -6.2], [-6, -6.2], [6, -6.2], [-2, -10.2], [2, -10.2], [-6, -10.2], [6, -10.2]];
 const ROKA_BIN = new THREE.Vector3(0, 0, 2.9);
 const ROKA_GATE = new THREE.Vector3(-9.2, 0, 3.4);
-const ROKA_HOURS = 3;   // the bin holds this many hours of work
+const ROKA_HOUSE = new THREE.Vector3(-6.3, 0, 1.7);
+const ROKA_HOURS = 3;   // the bin holds this many hours of work at first
 const rkN = n => Math.floor(Math.max(0, n)).toLocaleString('en-US');
 const rkAmt = n => (Math.round(n * 10) / 10).toLocaleString('en-US');
 const rkTime = m => { if (m < 1) return "under a minute"; const n = Math.ceil(m); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h ${n % 60} min`; };
@@ -57,19 +81,24 @@ const Roka = {
   },
   st() { return this.fix(Save.data); },
   workers(L) { return 1 + L.work; },
+  plots(L) { return 4 + 2 * L.land; },
   trip(L) { return 24 * Math.pow(0.88, L.speed); },               // seconds, out and back
-  perTrip(L) { return ROKA_YIELD[L.tools] * ROKA_TREE_MUL[L.trees]; },
-  rate(L) { return this.workers(L) * 60 / this.trip(L) * this.perTrip(L); },   // a minute
-  cap(L) { return Math.max(150, Math.round(this.rate(L) * 60 * ROKA_HOURS)); },
+  perTrip(L) { return ROKA_YIELD[L.tools] * ROKA_TREE_MUL[L.trees] * (1 + 0.25 * L.basket) * (1 + 0.15 * L.soil); },
+  rate(L) { return this.workers(L) * 60 / this.trip(L) * this.perTrip(L); },   // a minute, while you're here
+  afk(L) { return ROKA_AFK[L.afk]; },
+  hours(L) { return ROKA_HOURS + 1.25 * L.bin; },
+  cap(L) { return Math.max(150, Math.round(this.rate(L) * 60 * this.hours(L))); },
   levels(L) { let n = 0; for (const k in ROKA_UP) n += L[k]; return n; },
-  price(L) { return 0.2 + 0.02 * this.levels(L); },                // dollars a roka
+  price(L) { return (0.2 + 0.02 * this.levels(L)) * (1 + 0.12 * L.pack); },   // dollars a roka
   cost(k, lv) { const u = ROKA_UP[k]; return Math.round(u.base * Math.pow(u.mul, lv)); },
-  /* what the workers picked while nobody was watching (capped by the bin) */
+  /* can it be bought right now? (workers need land: one per plot) */
+  blocked(k, L) { if (k === 'work' && this.workers(L) >= this.plots(L)) return 'Buy more land first'; return ''; },
+  /* what the workers picked while you were away: a fraction of the normal rate, up to a day, capped by the bin */
   catchUp() {
     const r = this.st(), now = Date.now();
     if (!r.on || !r.last) { r.last = now; return 0; }
-    const mins = clamp((now - r.last) / 60000, 0, ROKA_HOURS * 60 + 1);
-    const add = Math.max(0, Math.min(this.cap(r.lv) - r.bin, this.rate(r.lv) * mins));
+    const mins = clamp((now - r.last) / 60000, 0, 24 * 60);
+    const add = Math.max(0, Math.min(this.cap(r.lv) - r.bin, this.rate(r.lv) * this.afk(r.lv) * mins));
     r.bin += add; r.picked += add; r.last = now;
     return add;
   }
@@ -236,44 +265,144 @@ function rkTube(curve, n, r0, r1, mat, parent) {
   return mesh(geo, mat, parent);
 }
 
-/* ---------------- a Roka tree ---------------- */
+/* ---------------- a roka: a pink ball covered in short spikes ---------------- */
+function rkMerge(parts) {
+  const pos = [], nor = [];
+  for (const [geo, m] of parts) {
+    const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(m);
+    pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return out;
+}
+function rkFruitGeo(R = 0.1) {
+  const parts = [[new THREE.SphereGeometry(R, 16, 12), new THREE.Matrix4()]];
+  const n = 22, cone = new THREE.ConeGeometry(R * 0.2, R * 0.5, 6); cone.translate(0, R * 0.25 + R * 0.92, 0);
+  for (let i = 0; i < n; i++) {
+    // spread over the ball (golden spiral), a little jitter
+    const y = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - y * y), a = i * 2.39996;
+    const d = V3(Math.cos(a) * rr, y, Math.sin(a) * rr).normalize();
+    const m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d));
+    parts.push([cone, m]);
+  }
+  const g = rkMerge(parts); cone.dispose(); return g;
+}
+
+/* ---------------- a Roka tree ----------------
+   a tall straight trunk wrapped round and round like rope, long straight branches bristling with
+   thorns, a green bud closed over the top, and rokas hanging off the ends of the branches */
 function rkTree(M, seed) {
   const r = rkRand(seed * 977 + 13), root = new THREE.Group(), sway = grp(root);
-  const lean = V3((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5);
-  const trunk = new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(lean.x * 0.3, 0.7, lean.z * 0.3), V3(lean.x * 0.9 + (r() - 0.5) * 0.2, 1.45, lean.z * 0.9), V3(lean.x * 0.7, 2.1, lean.z * 0.7)]);
-  rkTube(trunk, 12, 0.24, 0.11, M.bark, sway);
-  for (let i = 0; i < 4; i++) {
-    const a = i / 4 * TAU + r(), d = V3(Math.cos(a), 0, Math.sin(a));
-    rkTube(new THREE.CatmullRomCurve3([V3(0, 0.35, 0), d.clone().multiplyScalar(0.25).add(V3(0, 0.08, 0)), d.clone().multiplyScalar(0.5).add(V3(0, -0.04, 0))]), 6, 0.1, 0.03, M.bark, sway);
+  const H = 3.5 + r() * 0.5, R0 = 0.3, R1 = 0.19, rAt = y => lerp(R0, R1, y / H);
+  // the trunk and its wrapping: a core, then rings stacked all the way up
+  mesh(new THREE.CylinderGeometry(R1 * 0.92, R0 * 0.92, H, 14), M.trunk, sway, 0, H / 2, 0);
+  const nR = Math.floor(H / 0.1), rings = new THREE.InstancedMesh(M.ringGeo, M.rope, nR), o = new THREE.Object3D();
+  for (let i = 0; i < nR; i++) {
+    const y = 0.05 + i * 0.1, s = rAt(y);
+    o.position.set((r() - 0.5) * 0.02, y, (r() - 0.5) * 0.02); o.rotation.set(Math.PI / 2 + (r() - 0.5) * 0.12, 0, (r() - 0.5) * 0.12); o.scale.set(s, s, 1 + r() * 0.3); o.updateMatrix();
+    rings.setMatrixAt(i, o.matrix);
   }
-  const top = trunk.getPointAt(1), canopy = grp(sway), blobs = [];
-  canopy.position.copy(top);
-  blobs.push([V3(0, 0.55, 0), 0.95]);
-  const nb = 4 + (r() * 2 | 0);
+  rings.castShadow = true; rings.receiveShadow = true; sway.add(rings);
+  // roots
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * TAU + r(), d = V3(Math.cos(a), 0, Math.sin(a));
+    rkTube(new THREE.CatmullRomCurve3([V3(0, 0.4, 0).addScaledVector(d, 0.2), d.clone().multiplyScalar(0.45).add(V3(0, 0.1, 0)), d.clone().multiplyScalar(0.75).add(V3(0, -0.05, 0))]), 6, 0.11, 0.03, M.rope, sway);
+  }
+  // the upper part sways
+  const canopy = grp(sway, 0, 0, 0);
+  const thorns = [], branches = [], fruitSpots = [];
+  const nb = 9;
   for (let i = 0; i < nb; i++) {
-    const a = i / nb * TAU + r() * 0.6, out = 0.75 + r() * 0.35, up = 0.05 + r() * 0.5;
-    const end = V3(Math.cos(a) * out, up, Math.sin(a) * out);
-    rkTube(new THREE.CatmullRomCurve3([V3(0, -0.35, 0), end.clone().multiplyScalar(0.5).add(V3(0, 0.05, 0)), end]), 6, 0.08, 0.035, M.bark, canopy);
-    blobs.push([end.clone().add(V3(0, 0.18, 0)), 0.62 + r() * 0.22]);
+    const y = 1.3 + (i / (nb - 1)) * (H - 1.75) + (r() - 0.5) * 0.25, a = i * 2.2 + r() * 0.8, L = 1.05 + r() * 0.85 - (y / H) * 0.25, tilt = 0.05 + r() * 0.3;
+    const d = V3(Math.cos(a) * Math.cos(tilt), Math.sin(tilt), Math.sin(a) * Math.cos(tilt));
+    const s = V3(0, y, 0).addScaledVector(V3(d.x, 0, d.z).normalize(), rAt(y) * 0.8), e = s.clone().addScaledVector(d, L);
+    const mid = s.clone().lerp(e, 0.55).add(V3(0, (r() - 0.6) * 0.12, 0));
+    rkTube(new THREE.CatmullRomCurve3([s, mid, e]), 6, 0.06, 0.016, M.branch, canopy);
+    branches.push({ s, e, d });
+    // thorns along it, pointing out sideways and up
+    for (let k = 0; k < 6; k++) {
+      const t = 0.18 + k * 0.14 + r() * 0.04, p = s.clone().lerp(e, t), side = V3(-d.z, 0, d.x).multiplyScalar(k % 2 ? 1 : -1);
+      thorns.push([p, side.clone().add(V3(0, 0.6, 0)).addScaledVector(d, 0.4).normalize(), 0.7 + r() * 0.5]);
+    }
+    // a roka at the end, another hanging part way along
+    fruitSpots.push(e.clone().add(V3(0, 0.06, 0)), s.clone().lerp(e, 0.62).add(V3(0, -0.14, 0)));
   }
-  for (const [c, rad] of blobs) {
-    const b = mesh(new THREE.IcosahedronGeometry(rad, 1), r() < 0.5 ? M.leafA : M.leafB, canopy, c.x, c.y, c.z);
-    b.scale.set(1, 0.82, 1); b.rotation.set(r() * 3, r() * 3, r() * 3);
+  // thorns on the trunk too
+  for (let i = 0; i < 16; i++) { const y = 0.6 + r() * (H - 0.9), a = r() * TAU, d = V3(Math.cos(a), 0.25, Math.sin(a)).normalize(); thorns.push([V3(0, y, 0).addScaledVector(V3(d.x, 0, d.z).normalize(), rAt(y) + 0.03), d, 0.9 + r() * 0.5]); }
+  const th = new THREE.InstancedMesh(M.thornGeo, M.thorn, thorns.length);
+  thorns.forEach(([p, d, s], i) => { o.position.copy(p); o.quaternion.setFromUnitVectors(V3(0, 1, 0), d); o.scale.setScalar(s); o.updateMatrix(); th.setMatrixAt(i, o.matrix); });
+  th.castShadow = true; canopy.add(th);
+  // the bud on top: pointed green petals closed round a dark middle
+  const bud = grp(canopy, 0, H + 0.05, 0);
+  mesh(new THREE.CylinderGeometry(0.2, R1, 0.25, 12), M.budD, bud, 0, 0.0, 0);
+  mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.3, 12), M.budIn, bud, 0, 0.25, 0);
+  for (let ring = 0; ring < 2; ring++) {
+    const n = ring ? 6 : 7;
+    for (let k = 0; k < n; k++) {
+      const a = (k + ring * 0.5) / n * TAU, p = grp(bud, Math.cos(a) * (0.17 - ring * 0.05), 0.08, Math.sin(a) * (0.17 - ring * 0.05));
+      p.rotation.set(0, -a + Math.PI / 2, 0);
+      const leaf = mesh(M.petalGeo, ring ? M.budL : M.bud, p, 0, 0, 0); leaf.rotation.z = -(0.32 + ring * 0.12); leaf.scale.setScalar(1 - ring * 0.18);
+    }
   }
-  // fruit hangs on the outside of the leaves, mostly on the lower half
+  // fruit
   const fruits = [];
-  for (let i = 0; i < 15; i++) {
-    const [c, rad] = blobs[1 + (i % (blobs.length - 1))] || blobs[0];
-    const a = r() * TAU, y = -0.55 + r() * 0.75, d = V3(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y));
-    const g = grp(canopy, c.x + d.x * rad * 0.9, c.y + d.y * rad * 0.82 - 0.04, c.z + d.z * rad * 0.9);
-    const m = mesh(M.fruitGeo, M.fruit, g, 0, -0.06, 0); m.scale.set(1, 0.9, 1); m.rotation.y = r() * TAU;
-    mesh(M.stemGeo, M.stem, g, 0, 0.04, 0);
+  for (const sp of fruitSpots) {
+    const g = grp(canopy, sp.x, sp.y, sp.z);
+    mesh(M.stemGeo, M.stem, g, 0, 0.06, 0);
+    const m = mesh(M.fruitGeo, M.fruit, g, 0, -0.1, 0); m.rotation.set(r() * 3, r() * 3, r() * 3); m.scale.setScalar(1.5);
     fruits.push({ g, m, grow: 1, on: false });
   }
-  // shuffle, so the first few to show are spread over the tree
   for (let i = fruits.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [fruits[i], fruits[j]] = [fruits[j], fruits[i]]; }
-  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { root, sway, canopy, fruits, phase: r() * TAU, busy: null };
+  root.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } });
+  return { root, sway, canopy, fruits, phase: r() * TAU, busy: null, H };
+}
+/* a plot nobody has bought yet: posts, a rope and a sign */
+function rkLockedPlot(M) {
+  const g = new THREE.Group();
+  for (const [x, z] of [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]]) mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.8, 6), M.woodDark, g, x, 0.4, z);
+  const rope = [V3(-1.3, 0.62, -1.3), V3(1.3, 0.62, -1.3), V3(1.3, 0.62, 1.3), V3(-1.3, 0.62, 1.3), V3(-1.3, 0.62, -1.3)];
+  for (let i = 0; i < 4; i++) { const a = rope[i], b = rope[i + 1], m = a.clone().lerp(b, 0.5); m.y -= 0.08; mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 10, 0.012, 5), M.rim, g); }
+  for (let i = 0; i < 9; i++) { const t = mesh(new THREE.ConeGeometry(0.12, 0.35, 5), M.weed, g, (i % 3 - 1) * 0.8 + Math.sin(i * 7) * 0.2, 0.17, (Math.floor(i / 3) - 1) * 0.8 + Math.cos(i * 5) * 0.2); t.rotation.z = Math.sin(i) * 0.2; }
+  const post = mesh(new THREE.BoxGeometry(0.07, 1.1, 0.07), M.woodDark, g, 0, 0.55, 1.35);
+  const sign = mesh(new THREE.BoxGeometry(0.9, 0.42, 0.04), new THREE.MeshStandardMaterial({ map: M.saleTex, roughness: 0.8 }), g, 0, 1.0, 1.4);
+  g.userData.sign = sign;
+  g.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } });
+  return g;
+}
+/* the packing house, a bit bigger every level */
+function rkHouse(M, lv) {
+  const g = new THREE.Group(), plank = M.wood, dark = M.woodDark, roofM = M.roof, glass = M.glass;
+  if (lv <= 0) {
+    for (const [x, z] of [[-1.4, -1.1], [1.4, -1.1], [1.4, 1.1], [-1.4, 1.1]]) mesh(new THREE.BoxGeometry(0.07, 0.5, 0.07), dark, g, x, 0.25, z);
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.3), M.dirt); c.rotation.x = -Math.PI / 2; c.position.y = 0.02; g.add(c);
+    mesh(new THREE.BoxGeometry(0.07, 1.0, 0.07), dark, g, 0, 0.5, 1.2);
+    mesh(new THREE.BoxGeometry(1.1, 0.42, 0.04), new THREE.MeshStandardMaterial({ map: M.lotTex, roughness: 0.8 }), g, 0, 1.0, 1.25);
+    return g;
+  }
+  const w = [0, 2.2, 2.8, 3.0, 3.4][lv], d = [0, 1.8, 2.2, 2.4, 2.6][lv], h1 = [0, 1.9, 2.2, 2.2, 2.4][lv], floors = lv >= 3 ? 2 : 1;
+  for (let f = 0; f < floors; f++) {
+    const y0 = f * h1, ww = f ? w * 0.82 : w, dd = f ? d * 0.82 : d;
+    mesh(new THREE.BoxGeometry(ww, h1, dd), plank, g, 0, y0 + h1 / 2, 0);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.1, h1, 0.1), dark, g, s * ww / 2, y0 + h1 / 2, dd / 2);
+    mesh(new THREE.BoxGeometry(ww + 0.06, 0.1, dd + 0.06), dark, g, 0, y0 + h1, 0);
+    for (const x of lv >= 2 ? [-ww * 0.28, ww * 0.28] : [ww * 0.22]) { mesh(new THREE.BoxGeometry(0.5, 0.42, 0.03), glass, g, x, y0 + h1 * 0.62, dd / 2 + 0.02); mesh(new THREE.BoxGeometry(0.58, 0.06, 0.05), dark, g, x, y0 + h1 * 0.62 - 0.24, dd / 2 + 0.03); }
+  }
+  const top = floors * h1, rw = (floors > 1 ? w * 0.82 : w) + 0.4, rd = (floors > 1 ? d * 0.82 : d) + 0.4;
+  for (const s of [-1, 1]) { const p = mesh(new THREE.BoxGeometry(rw, 0.08, rd * 0.58), roofM, g, 0, top + 0.32, s * rd * 0.25); p.rotation.x = s * 0.5; }
+  mesh(new THREE.BoxGeometry(0.62, 1.1, 0.05), dark, g, -w * 0.18, 0.55, d / 2 + 0.02);
+  if (lv >= 2) {
+    // a conveyor out of the side with crates riding it
+    const belt = grp(g, w / 2 + 0.8, 0, 0.2);
+    mesh(new THREE.BoxGeometry(1.6, 0.08, 0.5), MAT.std('#2a2a2e', 0.6, 0.3), belt, 0, 0.72, 0);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.06, 0.72, 0.06), dark, belt, s * 0.7, 0.36, 0);
+    g.userData.crates = [];
+    for (let i = 0; i < 3; i++) { const c = mesh(new THREE.BoxGeometry(0.3, 0.2, 0.3), plank, belt, -0.6 + i * 0.6, 0.86, 0); g.userData.crates.push(c); for (let k = 0; k < 3; k++) mesh(M.fruitGeo, M.fruit, c, -0.08 + k * 0.08, 0.12, 0).scale.setScalar(0.6); }
+  }
+  if (lv >= 3) { const ch = mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.1, 10), MAT.std('#6a5f56', 0.8), g, w * 0.3, top + 0.7, -d * 0.15); g.userData.chimney = ch; }
+  const sg = mesh(new THREE.BoxGeometry(Math.min(2.2, w * 0.8), 0.36, 0.05), new THREE.MeshStandardMaterial({ map: M.packTex, roughness: 0.6, emissive: lv >= 4 ? '#ffd36b' : '#000000', emissiveIntensity: lv >= 4 ? 0.5 : 0, emissiveMap: lv >= 4 ? M.packTex : null }), g, 0, h1 - 0.25, d / 2 + 0.05);
+  g.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } });
+  return g;
 }
 
 /* ---------------- workers ---------------- */
@@ -399,19 +528,25 @@ function makeTooru(M) {
 function buildRokaFarm() {
   const W = newWorld({ bg: '#f0b98a', fog: ['#e9b08a', 32, 120], kind: 'roka' });
   const S = W.scene;
-  const glowTex = RKT.glow(), fruitTex = RKT.fruit();
+  const glowTex = RKT.glow();
+  const sign = (a, b, bg, fg) => Tex.make(256, 120, (g, w, hh) => { g.fillStyle = bg; g.fillRect(0, 0, w, hh); g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, hh - 8); g.fillStyle = fg; g.textAlign = 'center'; g.font = "900 44px 'Dela Gothic One', Nunito, sans-serif"; g.fillText(a, w / 2, 58); g.font = '800 26px Nunito, sans-serif'; g.fillText(b, w / 2, 96); }, { repeat: false });
+  const petal = new THREE.SphereGeometry(0.13, 10, 8, 0, Math.PI, 0, Math.PI); petal.scale(0.9, 3.0, 0.55); petal.translate(0, 0.36, 0);
   const M = W.M = {
     bark: MAT.std('#ffffff', 0.95, 0, { map: Tex.rep(RKT.bark(), 2, 1) }),
-    leafA: new THREE.MeshStandardMaterial({ color: '#4f8f36', roughness: 0.85, flatShading: true }),
-    leafB: new THREE.MeshStandardMaterial({ color: '#6aa646', roughness: 0.85, flatShading: true }),
-    fruit: new THREE.MeshStandardMaterial({ map: fruitTex, roughness: 0.38, emissive: '#5a1408', emissiveIntensity: 0.25 }),
+    trunk: MAT.std('#6e6238', 0.95), rope: MAT.std('#a39360', 0.85), branch: MAT.std('#8f8250', 0.85), thorn: MAT.std('#c9bb84', 0.6),
+    ringGeo: new THREE.TorusGeometry(1, 0.05, 6, 16), thornGeo: (() => { const c = new THREE.ConeGeometry(0.02, 0.14, 5); c.translate(0, 0.07, 0); return c; })(),
+    bud: MAT.std('#a9be2e', 0.55), budL: MAT.std('#cbd84a', 0.5), budD: MAT.std('#6f8a1e', 0.7), budIn: MAT.std('#1f2210', 0.9), petalGeo: petal,
+    weed: MAT.std('#4d7a2e', 0.9), roof: MAT.std('#7a3a2a', 0.75), glass: new THREE.MeshStandardMaterial({ color: '#ffd99a', emissive: '#ffb04a', emissiveIntensity: 0.5, roughness: 0.2 }),
+    dirt: MAT.std('#ffffff', 0.95, 0, { map: Tex.rep(RKT.dirt(), 2, 2) }),
+    saleTex: sign('FOR SALE', 'buy more land', '#f3e3b8', '#5a2a12'), lotTex: sign('LOT', 'packing house', '#f3e3b8', '#5a2a12'), packTex: sign('ROKA CO.', 'packed and graded', '#4a1f72', '#ffe08a'),
+    fruit: new THREE.MeshStandardMaterial({ color: '#d8407c', roughness: 0.4, emissive: '#4a0a24', emissiveIntensity: 0.25 }),
     stem: MAT.std('#3f5a22', 0.8),
     straw: MAT.std('#ffffff', 0.9, 0, { map: RKT.straw() }), band: MAT.std('#b8322a', 0.7),
     weave: MAT.std('#ffffff', 0.92, 0, { map: Tex.rep(RKT.weave(), 3, 1), side: THREE.DoubleSide }), rim: MAT.std('#7a5228', 0.8),
     steel: MAT.std('#c9ccd6', 0.25, 0.9), gold: new THREE.MeshStandardMaterial({ color: '#ffcf4a', roughness: 0.2, metalness: 1, emissive: '#6a4400', emissiveIntensity: 0.6 }),
     grip: MAT.std('#c0392b', 0.6), pole: MAT.std('#9c7450', 0.8),
     wood: MAT.std('#ffffff', 0.85, 0, { map: Tex.rep(RKT.wood(), 1, 1) }), woodDark: MAT.std('#5a3a22', 0.8),
-    fruitGeo: new THREE.SphereGeometry(0.1, 14, 10), stemGeo: new THREE.CylinderGeometry(0.008, 0.012, 0.06, 5),
+    fruitGeo: rkFruitGeo(0.1), stemGeo: new THREE.CylinderGeometry(0.008, 0.012, 0.12, 5),
     glowTex
   };
   // sky, sun and haze
@@ -439,8 +574,9 @@ function buildRokaFarm() {
   for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, d = 24 + (i % 5) * 3.2; const t = mesh(new THREE.IcosahedronGeometry(1.6 + (i % 3) * 0.6, 0), farM[i % 2], S, Math.cos(a) * d, 2.2 + (i % 4) * 0.4, Math.sin(a) * d - 3); t.scale.y = 1.4; mesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2, 5), M.woodDark, S, Math.cos(a) * d, 1.1, Math.sin(a) * d - 3); }
   const path = (x0, z0, x1, z1, w) => { const L = Math.hypot(x1 - x0, z1 - z0); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, L), dirt); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(x1 - x0, z1 - z0) + Math.PI; m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, 0, 0); const g = grp(S, (x0 + x1) / 2, 0.012, (z0 + z1) / 2); g.rotation.y = Math.atan2(x1 - x0, z1 - z0); g.add(m); m.receiveShadow = true; return g; };
   path(-10, 3.9, -1.3, 3.9, 1.5);
-  path(0, 1.9, 0, -7.6, 1.3);
-  for (const [x, z] of ROKA_SPOTS) { path(0, z * 0.85, x * 0.85, z, 0.9); const c = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), dirt); c.rotation.x = -Math.PI / 2; c.position.set(x, 0.014, z); c.receiveShadow = true; S.add(c); }
+  path(0, 1.9, 0, -11.6, 1.3);
+  for (const zz of [0.1, -4.2, -8.2]) path(-7.4, zz, 7.4, zz, 0.9);
+  for (const [x, z] of ROKA_SPOTS) { const c = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), dirt); c.rotation.x = -Math.PI / 2; c.position.set(x, 0.014, z); c.receiveShadow = true; S.add(c); }
   // grass tufts and little flowers
   {
     const blade = new THREE.ConeGeometry(0.05, 0.32, 3); blade.translate(0, 0.16, 0);
@@ -449,7 +585,7 @@ function buildRokaFarm() {
     let n = 0, f = 0;
     while (n < 520) {
       const x = -9.5 + r() * 19, z = -12 + r() * 18;
-      if (Math.abs(z - 3.9) < 1 && x < -1) continue; if (Math.abs(x) < 0.9 && z < 2 && z > -8) continue;
+      if (Math.abs(z - 3.9) < 1 && x < -1) continue; if (Math.abs(x) < 0.9 && z < 2 && z > -12) continue; if (Math.abs(x) < 7.6 && [0.1, -4.2, -8.2].some(zz => Math.abs(z - zz) < 0.6)) continue; if (Math.abs(x - ROKA_HOUSE.x) < 2 && Math.abs(z - ROKA_HOUSE.z) < 1.6) continue;
       if (ROKA_SPOTS.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 1.6)) continue; if (Math.hypot(x - ROKA_BIN.x, z - ROKA_BIN.z) < 1.8) continue;
       o.position.set(x, 0, z); o.rotation.set((r() - 0.5) * 0.4, r() * TAU, (r() - 0.5) * 0.4); o.scale.setScalar(0.6 + r() * 0.9); o.updateMatrix(); tm.setMatrixAt(n++, o.matrix);
       if (f < 90 && r() < 0.2) { o.position.y = 0.2 + r() * 0.1; o.scale.setScalar(1); o.updateMatrix(); fm.setMatrixAt(f, o.matrix); fm.setColorAt(f++, col.set(cols[f % 4])); }
@@ -510,16 +646,16 @@ function buildRokaFarm() {
   for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.1, 1.9, 0.1), M.woodDark, board, s * 0.75, 0.95, 0);
   const bt = Tex.make(320, 220, (g, w, hh) => {
     g.fillStyle = '#5e3f26'; g.fillRect(0, 0, w, hh); g.strokeStyle = '#3a2414'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, hh - 10);
-    g.fillStyle = '#ffe08a'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('UPGRADES', w / 2, 52);
-    ['rkWorker', 'rkBolt', 'rkShears', 'rkTree'].forEach((n, i) => { const x = 50 + i * 73; g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.arc(x, 130, 30, 0, TAU); g.fill(); Icon.draw(g, n, x, 130, 40, '#ffb070', { stroke: 2.4 }); });
-    g.fillStyle = '#f3dcb0'; g.font = '800 18px Nunito, sans-serif'; g.fillText('spend your rokas', w / 2, 196);
+    g.fillStyle = '#ffe08a'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('THE FARM', w / 2, 52);
+    ['rkPlot', 'rkTree', 'rkWorker', 'rkHouse'].forEach((n, i) => { const x = 50 + i * 73; g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.arc(x, 130, 30, 0, TAU); g.fill(); Icon.draw(g, n, x, 130, 40, '#ffb070', { stroke: 2.4 }); });
+    g.fillStyle = '#f3dcb0'; g.font = '800 18px Nunito, sans-serif'; g.fillText('buy land to grow', w / 2, 196);
   }, { repeat: false });
   const boardM = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.8 });
   mesh(new THREE.BoxGeometry(1.6, 1.1, 0.06), boardM, board, 0, 1.5, 0.03);
   W.boardG = board; W.boardMats = [boardM];
   // lanterns along the paths, and a string of lights from the shed to the stall
   const lampM = new THREE.MeshBasicMaterial({ color: '#ffd38a' });
-  const posts = [[-2.2, 4.8], [2.2, 4.8], [-6, 4.8], [4.2, 1.6], [-2.2, -4.5], [2.4, -5.2]];
+  const posts = [[-2.2, 4.8], [2.2, 4.8], [-6, 4.8], [4.2, 1.6], [-4, -4.9], [4, -4.9], [-4, -8.9], [4, -8.9]];
   for (const [x, z] of posts) { mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.8, 6), M.woodDark, S, x, 0.9, z); mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2), MAT.std('#2a2a2e', 0.5, 0.6), S, x, 1.92, z); mesh(new THREE.BoxGeometry(0.14, 0.2, 0.14), lampM, S, x, 1.92, z); }
   {
     const a = V3(1.35, 2.3, ROKA_BIN.z + 0.9), b = V3(5.7, 2.15, 3.5), n = 16, bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6), lampM, n), o = new THREE.Object3D();
@@ -529,8 +665,14 @@ function buildRokaFarm() {
     S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#2a2018' })));
   }
   point(W, '#ffc278', 0.7, V3(5.4, 2.0, 3.6), 5, 1.6);
-  // the trees
-  W.trees = ROKA_SPOTS.map(([x, z], i) => { const T = rkTree(M, i + 1); T.root.position.set(x, 0, z); T.root.rotation.y = i * 1.3; S.add(T.root); T.pos = V3(x, 0, z); return T; });
+  // the trees, and a roped-off plot under each one you haven't bought yet
+  W.trees = ROKA_SPOTS.map(([x, z], i) => {
+    const T = rkTree(M, i + 1); T.root.position.set(x, 0, z); T.root.rotation.y = i * 1.3; S.add(T.root); T.pos = V3(x, 0, z);
+    T.lockG = rkLockedPlot(M); T.lockG.position.set(x, 0, z); S.add(T.lockG); T.i = i;
+    return T;
+  });
+  // the packing house lot
+  W.houseG = grp(S, ROKA_HOUSE.x, 0, ROKA_HOUSE.z); W.houseG.rotation.y = 0.12;
   // fireflies and drifting leaves
   {
     const n = 70, pos = new Float32Array(n * 3), base = [];
@@ -591,27 +733,28 @@ function rokaVaultDoor(W) {
 
 /* ---------------- what Tooru says (all original) ---------------- */
 const TOORU = {
-  hi: ["Oh. A visitor. I'm Tooru. I look after this orchard.", "These are Roka trees. Their fruit, rokas, is worth more than it looks.", "Nobody has worked these trees in a while. Want to run the farm? Talk to me when you're ready."],
+  hi: ["Oh. A visitor. I'm Tooru. I look after this orchard.", "These are Roka trees. Thorny things, but the fruit, rokas, is worth more than it looks.", "Nobody has worked these trees in a while. Want to run the farm? Talk to me when you're ready."],
   start: ['Good. Here comes your first worker.',
     'Workers walk out to a tree, pick whatever is ripe and carry it back to the bin.',
-    'The bin fills up on its own, even while you are away. Click it to claim the rokas inside.',
-    'Rokas pay for upgrades: faster working, better tools, bigger trees and more workers. The board on the right has them all.',
-    'Or sell them to me for cash. The more you put into the farm, the more I pay for each one.',
-    'One last thing. A full bin means idle hands, so come back and empty it now and then.'],
-  chat: ['Bigger trees, more fruit. Simple.', 'The workers like the shade.', 'Rokas keep. Sell whenever you like.', 'Better tools pay for themselves.', 'Every upgrade raises my price.', 'Sit for a while. Watch them work.'],
+    'The bin keeps filling while you are here. Click it to claim the rokas inside.',
+    'Want to make something better? Click on it. A worker for your crew, a tree for the trees, the bin, the farm board for more land, the lot by the gate for a packing house.',
+    'Sell rokas to me for cash. The more you put into the farm, the more I pay for each one.',
+    'When you are gone they keep working, but slowly. A night shift helps with that. Come back and empty the bin now and then.'],
+  chat: ['Bigger trees, more fruit. Simple.', 'Mind the thorns.', 'Rokas keep. Sell whenever you like.', 'Better tools pay for themselves.', 'Every upgrade raises my price.', 'Sit for a while. Watch them work.', 'More land, more trees, more hands.'],
   sold: ['A fair trade.', 'Pleasure doing business.', 'These are good ones.', "I'll take them."],
   empty: 'The bin is empty. Give them a minute.',
   full: 'The bin is full. Your workers are standing around.',
-  worker: ['Good crop today.', 'These trees are heavy!', 'Back to it.', 'Could use a bigger basket.', 'Smells sweet out here.']
+  worker: ['Good crop today.', 'These thorns, I swear.', 'Back to it.', 'Could use a bigger basket.', 'Smells sweet out here.', 'Heavy branch, this one.']
 };
 
 /* =========================================================
    ROKA FARM mode
    ========================================================= */
 const RokaFarm = {
-  W: null, active: false, clock: 0, ray: new THREE.Raycaster(), hover: null, busy: false, ui: null, r: null,
-  cam: { yaw: 0.28, pitch: 0.52, dist: 17.5, tgt: new THREE.Vector3(0, 0.8, -1.6) }, want: null, focus: null,
+  W: null, active: false, clock: 0, ray: new THREE.Raycaster(), hover: null, busy: false, ui: null, r: null, card: null,
+  cam: { yaw: 0.28, pitch: 0.55, dist: 19, tgt: new THREE.Vector3(0, 0.8, -3) }, want: null, focus: null,
   workers: [], flies: [], pops: [], sparks: [], saveT: 0, uiT: 0, birdT: 3, going: false, leaving: false,
+  HOME: new THREE.Vector3(0.4, 1.0, -2.8),
 
   fromVault() {
     if (this.active || this.going) return;
@@ -625,22 +768,22 @@ const RokaFarm = {
     await UI.fade(true, 150);
     const W = buildRokaFarm();
     Game.setWorld(W, { fovValue: 50 });
-    this.W = W; this.active = true; this.clock = 0; this.hover = null; this.busy = false; this.leaving = false;
+    this.W = W; this.active = true; this.clock = 0; this.hover = null; this.busy = false; this.leaving = false; this.card = null; this._tg = null;
     this.workers = []; this.flies = []; this.pops = []; this.sparks = []; this.focus = null;
-    this.cam = { yaw: 0.28, pitch: 0.52, dist: 17.5, tgt: V3(0.8, 0.8, -0.6) }; this.want = { yaw: 0.28, pitch: 0.52, dist: 17.5 };
+    this.cam = { yaw: 0.28, pitch: 0.55, dist: 19, tgt: this.HOME.clone() }; this.want = { yaw: 0.28, pitch: 0.55, dist: 19 };
     Game.mode = this; HUD.show({}); Sfx.ambience(null);
     const r = this.r = Roka.st(), away = Roka.catchUp();
-    this.setTrees(true);
+    this.setTrees(true); this.buildHouse(false);
     if (r.on) for (let i = 0; i < Roka.workers(r.lv); i++) this.addWorker(false);
-    this.buildUI(); this.refresh(true); this.bindInput(); this.placeCam(0);
+    this.buildUI(); this.refresh(); this.bindInput(); this.placeCam(0);
     await UI.fade(false, 600);
     if (!r.met) this.intro();
-    else if (r.on && away >= 1) UI.toast(`While you were away the workers filled the bin with ${rkN(away)} rokas.`, 'gold', 3800);
+    else if (r.on && away >= 1) UI.toast(`While you were away the workers picked ${rkN(away)} rokas (at ${Math.round(Roka.afk(r.lv) * 100)}% speed).`, 'gold', 4200);
     else if (!r.on) this.bubble(this.W.tooru, 'Ready to start the farm?', 3);
   },
   exit() {
     if (!this.active) return;
-    this.active = false; this.busy = false;
+    this.active = false; this.busy = false; this.card = null;
     this.unbindInput();
     if (this.ui) { for (const k in this.ui) { const e = this.ui[k]; if (e && e.remove) e.remove(); } this.ui = null; }
     for (const p of this.pops) { if (p.s.material.map) p.s.material.map.dispose(); p.s.material.dispose(); }
@@ -666,8 +809,8 @@ const RokaFarm = {
       const dx = e.clientX - s.x, dy = e.clientY - s.y; s.x = e.clientX; s.y = e.clientY; s.moved += Math.abs(dx) + Math.abs(dy);
       if (s.moved > 5) { this.want.yaw -= dx * 0.0055; this.want.pitch = clamp(this.want.pitch + dy * 0.004, 0.16, 1.25); el.style.cursor = 'grabbing'; }
     };
-    s.pu = e => { if (!s.down) return; s.down = false; if (s.moved <= 5) this.click(); el.style.cursor = this.hover ? 'pointer' : 'default'; };
-    s.wh = e => { e.preventDefault(); this.want.dist = clamp(this.want.dist * (1 + Math.sign(e.deltaY) * 0.1), 7, 26); };
+    s.pu = e => { if (!s.down) return; s.down = false; if (s.moved <= 5 && e.target === el) this.click(); el.style.cursor = this.hover ? 'pointer' : 'default'; };
+    s.wh = e => { e.preventDefault(); this.want.dist = clamp(this.want.dist * (1 + Math.sign(e.deltaY) * 0.1), 7, 30); };
     el.addEventListener('pointerdown', s.pd); addEventListener('pointermove', s.pm); addEventListener('pointerup', s.pu); el.addEventListener('wheel', s.wh, { passive: false });
   },
   unbindInput() {
@@ -679,7 +822,7 @@ const RokaFarm = {
     const c = this.cam, w = this.want, F = this.focus;
     if (dt > 0) {
       c.yaw = damp(c.yaw, w.yaw, 6, dt); c.pitch = damp(c.pitch, F ? F.pitch : w.pitch, 5, dt); c.dist = damp(c.dist, F ? F.dist : w.dist, 4, dt);
-      const T = F ? F.at : V3(0.8, 0.8, -0.6); c.tgt.x = damp(c.tgt.x, T.x, 3, dt); c.tgt.y = damp(c.tgt.y, T.y, 3, dt); c.tgt.z = damp(c.tgt.z, T.z, 3, dt);
+      const T = F ? F.at : this.HOME; c.tgt.x = damp(c.tgt.x, T.x, 3, dt); c.tgt.y = damp(c.tgt.y, T.y, 3, dt); c.tgt.z = damp(c.tgt.z, T.z, 3, dt);
     }
     const cp = Math.cos(c.pitch);
     R.camera.position.set(c.tgt.x + Math.sin(c.yaw) * cp * c.dist, c.tgt.y + Math.sin(c.pitch) * c.dist, c.tgt.z + Math.cos(c.yaw) * cp * c.dist);
@@ -687,75 +830,106 @@ const RokaFarm = {
   },
   focusOn(at, dist = 9, pitch = 0.42) { this.focus = at ? { at: at.clone(), dist, pitch } : null; },
 
-  /* ---------- the HUD and the panel ---------- */
+  /* ---------- the HUD (left) and the upgrade card (only for what you clicked) ---------- */
   buildUI() {
     const ui = this.ui = {};
     ui.wallet = h('b', {}, '0'); ui.cash = h('span', {}, '');
+    ui.startB = h('button', { class: 'btn gold', onclick: () => this.start() }, 'Start the farm');
+    ui.binBar = h('i'); ui.binTxt = h('span');
     ui.hud = h('div', { id: 'rkHud', class: 'box' },
       h('div', { class: 'nm' }, 'Roka Farm'),
-      h('div', { class: 'rkW' }, Icon.el('rkFruit', 24, '#ff8a4a'), ui.wallet, h('span', { class: 'u' }, 'rokas')),
+      h('div', { class: 'rkW' }, Icon.el('rkFruit', 22, '#ff5ea0'), ui.wallet, h('span', { class: 'u' }, 'rokas')),
       h('div', { class: 'rkC' }, Icon.el('rkCash', 16, '#8fe39a'), ui.cash),
+      ui.binRow = h('div', { class: 'rkMini' }, h('div', { class: 'rkBar' }, ui.binBar), ui.binTxt),
+      ui.startRow = h('div', { class: 'row' }, ui.startB),
       h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => this.leave() }, Icon.el('back', 15, 'currentColor', { stroke: 2.6, style: 'vertical-align:-0.2em;display:inline-block;margin-right:6px' }), 'Vault'),
         ui.how = h('button', { class: 'btn', onclick: () => this.basics() }, 'How it works')),
-      h('div', { class: 'rkHint' }, 'Drag to look around · scroll to zoom'));
-    // panel: start / bin / upgrades / sell
-    ui.startS = h('div', { class: 'sec' }, h('div', { class: 'cap' }, Icon.el('rkTree', 14, 'currentColor'), 'The orchard'),
-      ui.startT = h('div', { class: 'rkTxt' }, ''), ui.startB = h('button', { class: 'btn gold', style: 'margin-top:8px;width:100%', onclick: () => this.start() }, 'Start the farm'));
-    ui.binBar = h('i'); ui.binN = h('b'); ui.rate = h('span');
-    ui.claim = h('button', { class: 'btn gold', style: 'width:100%;margin-top:8px', onclick: () => this.claim() }, 'Claim');
-    ui.binS = h('div', { class: 'sec' }, h('div', { class: 'cap' }, Icon.el('rkBasket', 14, 'currentColor'), 'The bin'),
-      ui.bar = h('div', { class: 'rkBar' }, ui.binBar), h('div', { class: 'rkLine' }, ui.binN, ui.rate), ui.binSub = h('div', { class: 'rkSub' }), ui.claim);
-    ui.ups = {};
-    const upList = h('div');
-    for (const k in ROKA_UP) {
+      h('div', { class: 'rkHint' }, 'Click anything to upgrade it · drag to look · scroll to zoom'));
+    ui.card = h('div', { id: 'rkCard', class: 'box', hidden: true });
+    ui.tag = h('div', { id: 'rkTag' }, Icon.el('rkFruit', 15, '#ff5ea0'), ui.tagN = h('span'));
+    ui.bubble = h('div', { id: 'rkBubble', hidden: true });
+    document.body.append(ui.hud, ui.card, ui.tag, ui.bubble);
+  },
+  /* open the card for one thing: 'crew', 'trees', 'bin', 'land', 'pack' or 'sell' */
+  open(id) {
+    if (!this.ui || !this.r.on) return;
+    if (this.card === id) { this.flash(this.ui.card); return; }
+    this.card = id; const ui = this.ui, c = ui.card, r = this.r;
+    c.innerHTML = ''; c.hidden = false; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+    const G = ROKA_GRP[id], title = id === 'sell' ? "Tooru's stall" : G.title, icon = id === 'sell' ? 'rkCash' : G.icon;
+    const blurb = id === 'sell' ? 'Tooru buys rokas for cash. Every upgrade you buy, and the packing house most of all, raises his price.' : G.blurb;
+    c.append(h('div', { class: 'hd' }, h('div', { class: 'ic' }, Icon.el(icon, 22, 'currentColor')), h('div', { class: 't' }, title), h('button', { class: 'x', onclick: () => this.close(), title: 'Close' }, Icon.el('x', 16, 'currentColor', { stroke: 2.6 }))));
+    c.append(h('div', { class: 'bl' }, blurb));
+    const R2 = this.cardRefs = { rows: {} };
+    if (id === 'bin') {
+      R2.bar = h('i'); R2.n = h('b'); R2.sub = h('div', { class: 'rkSub' }); R2.afk = h('div', { class: 'rkSub' });
+      R2.claim = h('button', { class: 'btn gold wide', onclick: () => this.claim() }, 'Claim');
+      c.append(h('div', { class: 'rkBar big' }, R2.bar), h('div', { class: 'rkLine' }, R2.n, R2.rate = h('span')), R2.sub, R2.afk, R2.claim);
+    }
+    if (id === 'sell') {
+      R2.price = h('b'); R2.out = h('div', { class: 'rkSub' });
+      const sb = (label, f) => h('button', { class: 'btn', onclick: () => this.sell(f()) }, label);
+      c.append(h('div', { class: 'rkPrice' }, R2.price, h('span', {}, 'a roka')), h('div', { class: 'rkSell' }, sb('Sell 50', () => 50), sb('Sell half', () => this.r.wallet / 2), sb('Sell all', () => this.r.wallet)), R2.out);
+    }
+    if (id === 'crew' || id === 'trees' || id === 'land') {
+      R2.stat = h('div', { class: 'rkStat' }); c.append(R2.stat);
+    }
+    if (G) for (const k of G.keys) {
       const u = ROKA_UP[k], row = { pips: h('div', { class: 'pips' }), e: h('div', { class: 'e' }), b: h('button', { class: 'btn gold', onclick: () => this.buy(k) }) };
       for (let i = 0; i < u.max; i++) row.pips.append(h('i'));
       row.el = h('div', { class: 'rkUp' }, h('div', { class: 'ico' }, Icon.el(u.icon, 20, 'currentColor')), h('div', {}, h('div', { class: 'n' }, u.name), row.pips), row.b, row.e);
-      ui.ups[k] = row; upList.append(row.el);
+      R2.rows[k] = row; c.append(row.el);
     }
-    ui.upS = h('div', { class: 'sec' }, h('div', { class: 'cap' }, Icon.el('rkBolt', 14, 'currentColor'), 'Upgrades'), upList);
-    ui.price = h('b'); ui.sellOut = h('div', { class: 'rkSub' });
-    const sb = (label, f) => h('button', { class: 'btn', onclick: () => this.sell(f()) }, label);
-    ui.sellS = h('div', { class: 'sec' }, h('div', { class: 'cap' }, Icon.el('rkCash', 14, 'currentColor'), 'Sell to Tooru'),
-      h('div', { class: 'rkTxt' }, 'Tooru pays ', ui.price, ' a roka.'),
-      h('div', { class: 'rkSell' }, sb('Sell 50', () => 50), sb('Sell half', () => this.r.wallet / 2), sb('Sell all', () => this.r.wallet)), ui.sellOut);
-    ui.panel = h('div', { id: 'rkPanel', class: 'box' }, ui.startS, ui.binS, ui.upS, ui.sellS);
-    ui.tag = h('div', { id: 'rkTag' }, Icon.el('rkFruit', 15, '#ff8a4a'), ui.tagN = h('span'));
-    ui.bubble = h('div', { id: 'rkBubble', hidden: true });
-    document.body.append(ui.hud, ui.panel, ui.tag, ui.bubble);
+    Sfx.tone({ freq: 660, to: 880, type: 'triangle', gain: 0.03, dur: 0.08 });
+    this.refresh(true);
   },
-  /* numbers every few frames; the whole panel (buttons, effects) when something changed */
+  close() { if (!this.ui || !this.card) return; this.card = null; this.ui.card.hidden = true; this.focusOn(null); },
   refresh(all) {
     const ui = this.ui, r = this.r; if (!ui) return;
     const L = r.lv, cap = Roka.cap(L), rate = Roka.rate(L), price = Roka.price(L);
     ui.wallet.textContent = rkN(r.wallet); ui.cash.textContent = fmtMoney(Save.data.money);
-    ui.startS.hidden = r.on; ui.binS.hidden = ui.upS.hidden = ui.sellS.hidden = !r.on; ui.how.hidden = !r.taught;
-    ui.startT.textContent = r.met ? 'Tooru is waiting by his stall. Start the farm and your first worker gets going.' : 'Tooru is by his stall. Go say hello.';
-    ui.startB.disabled = !r.met || this.busy;
+    ui.startRow.hidden = r.on || !r.met; ui.startB.disabled = this.busy; ui.how.hidden = !r.taught; ui.binRow.hidden = !r.on;
     const k = clamp(r.bin / cap, 0, 1), full = r.bin >= cap - 0.01;
-    ui.binBar.style.width = (k * 100).toFixed(1) + '%'; ui.bar.classList.toggle('full', full);
-    ui.binN.textContent = `${rkN(r.bin)} / ${rkN(cap)}`; ui.rate.textContent = `+${rkAmt(rate)} a minute`;
-    ui.binSub.textContent = full ? 'Full. Your workers are waiting for you to empty it.' : `Full in ${rkTime((cap - r.bin) / rate)}`;
-    ui.claim.textContent = r.bin >= 1 ? `Claim ${rkN(r.bin)} rokas` : 'Nothing to claim yet'; ui.claim.disabled = r.bin < 1 || this.busy;
-    ui.price.textContent = '$' + price.toFixed(2);
-    ui.sellOut.textContent = r.wallet >= 1 ? `All of yours: ${fmtMoney(Math.floor(r.wallet * price))}` : 'Claim some rokas first.';
-    for (const key in ROKA_UP) {
-      const u = ROKA_UP[key], row = ui.ups[key], lv = L[key], max = lv >= u.max, c = max ? 0 : Roka.cost(key, lv);
-      if (all || this._lv !== JSON.stringify(L)) { [...row.pips.children].forEach((p, i) => p.classList.toggle('on', i < lv)); row.e.textContent = this.upText(key, L); }
-      row.b.textContent = max ? 'Max' : `Buy · ${rkN(c)}`; row.b.disabled = max || r.wallet < c || this.busy;
-    }
-    this._lv = JSON.stringify(L);
-    // the tag over the bin
+    ui.binBar.style.width = (k * 100).toFixed(1) + '%'; ui.binRow.classList.toggle('full', full); ui.binTxt.textContent = full ? 'Bin full' : `Bin ${rkN(r.bin)} / ${rkN(cap)}`;
     ui.tagN.textContent = full ? `FULL · ${rkN(r.bin)}` : `${rkN(r.bin)} / ${rkN(cap)}`; ui.tag.classList.toggle('full', full); ui.tag.hidden = !r.on;
+    const C = this.cardRefs; if (!this.card || !C) return;
+    if (C.bar) {
+      C.bar.style.width = (k * 100).toFixed(1) + '%'; C.bar.parentNode.classList.toggle('full', full);
+      C.n.textContent = `${rkN(r.bin)} / ${rkN(cap)}`; C.rate.textContent = `+${rkAmt(rate)} a minute`;
+      C.sub.textContent = full ? 'Full. Your workers are waiting for you to empty it.' : `Full in ${rkTime((cap - r.bin) / rate)} while you're here`;
+      C.afk.textContent = `While you're away: ${Math.round(Roka.afk(L) * 100)}% speed, ${rkAmt(rate * Roka.afk(L))} a minute`;
+      C.claim.textContent = r.bin >= 1 ? `Claim ${rkN(r.bin)} rokas` : 'Nothing to claim yet'; C.claim.disabled = r.bin < 1 || this.busy;
+    }
+    if (C.price) { C.price.textContent = '$' + price.toFixed(2); C.out.textContent = r.wallet >= 1 ? `All of yours: ${fmtMoney(Math.floor(r.wallet * price))}` : 'Claim some rokas from the bin first.'; }
+    if (C.stat) {
+      if (this.card === 'crew') C.stat.textContent = `${Roka.workers(L)} of ${Roka.plots(L)} workers · ${rkAmt(Roka.perTrip(L))} rokas a trip · a trip every ${Roka.trip(L).toFixed(1)} s`;
+      if (this.card === 'trees') C.stat.textContent = `${ROKA_TREE[L.trees]} · ${5 + 2 * L.trees} rokas a tree · soil +${L.soil * 15}%`;
+      if (this.card === 'land') C.stat.textContent = `${Roka.plots(L)} of 12 plots planted · room for ${Roka.plots(L)} workers`;
+    }
+    for (const key in C.rows) {
+      const u = ROKA_UP[key], row = C.rows[key], lv = L[key], max = lv >= u.max, c = max ? 0 : Roka.cost(key, lv), blk = max ? '' : Roka.blocked(key, L);
+      if (all || row._lv !== lv) { row._lv = lv; [...row.pips.children].forEach((p, i) => p.classList.toggle('on', i < lv)); row.e.textContent = this.upText(key, L); }
+      row.b.textContent = max ? 'Max' : blk ? blk : `Buy · ${rkN(c)}`; row.b.disabled = max || !!blk || r.wallet < c || this.busy;
+      row.b.classList.toggle('blk', !!blk);
+    }
   },
   upText(k, L) {
     const n = Object.assign({}, L, { [k]: L[k] + 1 }), max = L[k] >= ROKA_UP[k].max, arrow = (a, b) => max ? a : `${a}  >  ${b}`;
-    if (k === 'work') return arrow(`${Roka.workers(L)} worker${Roka.workers(L) > 1 ? 's' : ''}`, `${Roka.workers(n)}`);
-    if (k === 'speed') return arrow(`A trip takes ${Roka.trip(L).toFixed(1)} s`, `${Roka.trip(n).toFixed(1)} s`);
-    if (k === 'tools') return arrow(ROKA_TOOLS[L.tools], ROKA_TOOLS[n.tools] || '') + ` · ${rkAmt(ROKA_YIELD[L.tools])}x a trip`;
-    return arrow(ROKA_TREE[L.trees], ROKA_TREE[n.trees] || '') + ` · ${rkAmt(ROKA_TREE_MUL[L.trees])}x fruit`;
+    switch (k) {
+      case 'work': return arrow(`${Roka.workers(L)} worker${Roka.workers(L) > 1 ? 's' : ''}`, `${Roka.workers(n)}`);
+      case 'speed': return arrow(`A trip takes ${Roka.trip(L).toFixed(1)} s`, `${Roka.trip(n).toFixed(1)} s`);
+      case 'tools': return arrow(ROKA_TOOLS[L.tools], ROKA_TOOLS[n.tools] || '') + ` · ${rkAmt(ROKA_YIELD[L.tools])}x a trip`;
+      case 'basket': return arrow(`Carry +${L.basket * 25}%`, `+${n.basket * 25}%`);
+      case 'trees': return arrow(ROKA_TREE[L.trees], ROKA_TREE[n.trees] || '') + ` · ${rkAmt(ROKA_TREE_MUL[L.trees])}x fruit`;
+      case 'soil': return arrow(`Fruit +${L.soil * 15}%, grows back faster`, `+${n.soil * 15}%`);
+      case 'bin': return arrow(`Holds ${rkAmt(Roka.hours(L))} hours of picking`, `${rkAmt(Roka.hours(n))} hours`);
+      case 'afk': return arrow(`Away: ${Math.round(ROKA_AFK[L.afk] * 100)}% speed`, `${Math.round((ROKA_AFK[n.afk] || 0) * 100)}%`);
+      case 'land': return arrow(`${Roka.plots(L)} plots`, `${Roka.plots(n)} plots`);
+      case 'pack': return arrow(ROKA_PACK[L.pack], ROKA_PACK[n.pack] || '') + ` · +${L.pack * 12}% price`;
+    }
+    return '';
   },
-  flash(el) { if (!el) return; el.classList.remove('rkFlash'); void el.offsetWidth; el.classList.add('rkFlash'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+  flash(el) { if (!el) return; el.classList.remove('rkFlash'); void el.offsetWidth; el.classList.add('rkFlash'); },
   bubble(who, text, dur = 2.6) {
     if (!this.ui) return;
     const b = this.ui.bubble; b.textContent = text; b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
@@ -766,38 +940,39 @@ const RokaFarm = {
   /* ---------- talking to Tooru ---------- */
   async say(lines) { for (const l of lines) { if (!this.active) return; await UI.dlg.say('Tooru', l, { pitch: 300, cps: 42 }); } UI.dlg.hide(); },
   async intro() {
-    const r = this.r; this.busy = true; this.refresh(true);
+    const r = this.r; this.busy = true; this.close(); this.refresh();
     this.focusOn(this.W.tooru.root.position.clone().add(V3(0, 1.3, 0)), 6.5, 0.3);
     await this.say(TOORU.hi);
     r.met = true; Save.write();
-    this.busy = false; this.focusOn(null); this.refresh(true);
-    this.flash(this.ui && this.ui.startS);
+    this.busy = false; this.focusOn(null); this.refresh();
+    if (this.ui) this.flash(this.ui.hud);
   },
   async start() {
     const r = this.r; if (r.on || this.busy || !r.met) return;
     r.on = true; r.last = Date.now(); r.bin = Math.max(r.bin, 15); Save.write(); Sfx.buy();
-    this.busy = true; this.refresh(true);
-    const w = this.addWorker(true);
+    this.busy = true; this.close(); this.refresh();
+    this.addWorker(true);
     this.focusOn(ROKA_GATE.clone().add(V3(3, 1, 0)), 9, 0.4);
     await this.say([TOORU.start[0]]);
-    this.focusOn(this.W.trees[0].pos.clone().add(V3(0, 1.4, 0)), 8, 0.36);
+    this.focusOn(this.W.trees[0].pos.clone().add(V3(0, 2, 0)), 9, 0.36);
     await this.say([TOORU.start[1]]);
     this.focusOn(ROKA_BIN.clone().add(V3(0, 0.8, 0)), 7, 0.5); this.glowT = 4;
     await this.say([TOORU.start[2]]);
-    this.focusOn(null); this.flash(this.ui && this.ui.upS);
+    this.focusOn(null);
     await this.say([TOORU.start[3]]);
-    this.flash(this.ui && this.ui.sellS);
+    this.focusOn(this.W.tooru.root.position.clone().add(V3(0, 1.3, 0)), 7, 0.32);
     await this.say([TOORU.start[4], TOORU.start[5]]);
+    this.focusOn(null);
     r.taught = true; Save.write();
-    this.busy = false; this.refresh(true); this.flash(this.ui && this.ui.binS);
+    this.busy = false; this.refresh();
   },
-  async basics() { if (this.busy) return; this.busy = true; this.refresh(true); await this.say(TOORU.start.slice(1)); this.busy = false; this.refresh(true); },
+  async basics() { if (this.busy) return; this.busy = true; this.close(); this.refresh(); await this.say(TOORU.start.slice(1)); this.busy = false; this.refresh(); },
   talk() {
     const r = this.r;
     if (!r.met) { this.intro(); return; }
     if (!r.on) { this.start(); return; }
     this.bubble(this.W.tooru, r.bin >= Roka.cap(r.lv) - 0.01 ? TOORU.full : pick(TOORU.chat), 3);
-    this.flash(this.ui && this.ui.sellS);
+    this.open('sell');
   },
 
   /* ---------- the economy ---------- */
@@ -807,22 +982,33 @@ const RokaFarm = {
     if (n < 1) { this.bubble(this.W.tooru, TOORU.empty); Sfx.deny(); return; }
     r.bin -= n; r.wallet += n; r.last = Date.now(); Save.write(); Sfx.cash();
     const from = ROKA_BIN.clone().add(V3(0, 0.8, 0));
-    for (let i = 0; i < Math.min(14, 3 + n / 20 | 0); i++) this.spark(from.clone().add(V3(rand(-0.6, 0.6), rand(0, 0.4), rand(-0.4, 0.4))), '#ffb070', 0.5, V3(rand(-1, 1), rand(2, 4), rand(-1, 1)));
-    this.pop(`+${rkN(n)}`, from.clone().add(V3(0, 0.8, 0)), '#ffe08a', 0.7);
+    for (let i = 0; i < Math.min(14, 3 + n / 20 | 0); i++) this.spark(from.clone().add(V3(rand(-0.6, 0.6), rand(0, 0.4), rand(-0.4, 0.4))), '#ff7ab0', 0.5, V3(rand(-1, 1), rand(2, 4), rand(-1, 1)));
+    this.pop(`+${rkN(n)}`, from.clone().add(V3(0, 0.8, 0)), '#ffd0e6', 0.7);
     if (this.ui) { const b = this.ui.wallet; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     for (const w of this.workers) if (w.s === 'wait') w.t = 99;
-    this.refresh(true);
+    this.refresh();
   },
   buy(k) {
     const r = this.r, u = ROKA_UP[k], lv = r.lv[k]; if (this.busy || lv >= u.max) return;
-    const c = Roka.cost(k, lv);
+    const c = Roka.cost(k, lv), blk = Roka.blocked(k, r.lv);
+    if (blk) { Sfx.deny(); UI.toast(`${blk}: click the farm board to buy more land.`, '', 2400); return; }
     if (r.wallet < c) { Sfx.deny(); UI.toast(`You need ${rkN(c - r.wallet)} more rokas for that.`, '', 2200); return; }
     Roka.catchUp();
     r.wallet -= c; r.spent += c; r.lv[k]++; r.last = Date.now(); Save.write(); Sfx.buy();
-    if (k === 'work') { this.addWorker(true); UI.toast('A new worker is on the way.', 'gold', 2200); }
-    else if (k === 'speed') { for (const w of this.workers) this.spark(w.hum.root.position.clone().add(V3(0, 1, 0)), '#9ff0ff', 0.6, V3(0, 2.5, 0)); UI.toast('Everyone works faster now.', 'gold', 2200); }
-    else if (k === 'tools') { for (const w of this.workers) { this.giveTool(w); this.spark(w.hum.j.handR.getWorldPosition(V3()), '#ffe08a', 0.7, V3(0, 2, 0)); } UI.toast(`New tools: ${ROKA_TOOLS[r.lv.tools]}.`, 'gold', 2200); }
-    else { this.setTrees(false); UI.toast(`The trees grew: ${ROKA_TREE[r.lv.trees]}.`, 'gold', 2200); }
+    const all = () => this.workers.forEach(w => this.spark(w.hum.root.position.clone().add(V3(0, 1, 0)), '#9ff0ff', 0.6, V3(0, 2.5, 0)));
+    switch (k) {
+      case 'work': this.addWorker(true); UI.toast('A new worker is on the way.', 'gold', 2200); break;
+      case 'speed': all(); UI.toast('Everyone works faster now.', 'gold', 2200); break;
+      case 'tools': for (const w of this.workers) { this.giveTool(w); this.spark(w.hum.j.handR.getWorldPosition(V3()), '#ffe08a', 0.7, V3(0, 2, 0)); } UI.toast(`New tools: ${ROKA_TOOLS[r.lv.tools]}.`, 'gold', 2200); break;
+      case 'basket': all(); UI.toast('Bigger baskets: more rokas every trip.', 'gold', 2200); break;
+      case 'trees': this.setTrees(false); UI.toast(`The trees grew: ${ROKA_TREE[r.lv.trees]}.`, 'gold', 2200); break;
+      case 'soil': for (const T of this.W.trees) if (T.root.visible) for (let i = 0; i < 6; i++) this.spark(T.pos.clone().add(V3(rand(-1.2, 1.2), 0.1, rand(-1.2, 1.2))), '#9be36b', 0.4, V3(0, rand(1, 2), 0), 1); UI.toast('Rich soil: more fruit, and it grows back faster.', 'gold', 2400); break;
+      case 'bin': this.glowT = 2; UI.toast(`The bin now holds ${rkAmt(Roka.hours(r.lv))} hours of picking.`, 'gold', 2400); break;
+      case 'afk': UI.toast(`Night shift: ${Math.round(Roka.afk(r.lv) * 100)}% speed while you're away.`, 'gold', 2400); break;
+      case 'land': this.setTrees(false); this.focusOn(this.W.trees[Roka.plots(r.lv) - 1].pos.clone().add(V3(0, 1.5, 0)), 12, 0.6); setTimeout(() => this.active && this.card === 'land' && this.focusOn(null), 2200); UI.toast('Two new trees planted. Hire workers to pick them.', 'gold', 2600); break;
+      case 'pack': this.buildHouse(true); UI.toast(`${ROKA_PACK[r.lv.pack]}. Tooru pays ${Math.round(12 * r.lv.pack)}% more.`, 'gold', 2600); break;
+    }
+    this._tg = null;
     this.refresh(true);
   },
   sell(n) {
@@ -833,35 +1019,46 @@ const RokaFarm = {
     r.wallet -= n; r.sold += n; r.cash += cash; Save.data.money += cash; Save.write(); Sfx.cash();
     this.bubble(this.W.tooru, `${pick(TOORU.sold)} ${fmtMoney(cash)} for ${rkN(n)}.`, 3);
     this.pop(`+${fmtMoney(cash)}`, this.W.tooru.root.position.clone().add(V3(0, 2.3, 0)), '#8fe39a', 0.6);
-    this.refresh(true);
+    this.refresh();
   },
 
-  /* ---------- trees ---------- */
+  /* ---------- trees, plots and the packing house ---------- */
   setTrees(snap) {
-    const lv = this.r.lv.trees, n = 5 + 2 * lv, sc = ROKA_TREE_SCALE[lv];
+    const L = this.r.lv, n = 5 + 2 * L.trees, sc = ROKA_TREE_SCALE[L.trees], plots = Roka.plots(L);
     for (const T of this.W.trees) {
-      T.want = sc; if (snap) { T.root.scale.setScalar(sc); T.sc = sc; }
-      else { T.sc0 = T.sc || sc; T.growT = 0; for (let i = 0; i < 8; i++) this.leafBurst(T); }
+      const open = T.i < plots, was = T.root.visible && !snap;
+      T.root.visible = open; T.lockG.visible = !open;
+      T.want = sc;
+      if (snap || !open) { T.root.scale.setScalar(sc); T.sc = sc; T.growT = null; }
+      else { T.sc0 = was ? (T.sc || sc) : 0.05; T.growT = 0; for (let i = 0; i < 8; i++) this.leafBurst(T); }
       T.fruits.forEach((f, i) => { const on = i < n; if (on && !f.on) f.grow = snap ? 1 : 0; f.on = on; });
     }
   },
+  buildHouse(fx) {
+    const G = this.W.houseG, lv = this.r.lv.pack;
+    for (const c of [...G.children]) { G.remove(c); c.traverse(o => { if (o.geometry && o.geometry !== this.W.M.fruitGeo) o.geometry.dispose(); }); }
+    const hm = rkHouse(this.W.M, lv); G.add(hm); G.userData.h = hm;
+    G.traverse(o => { o.userData.rkT = 'house'; });
+    if (fx) { hm.scale.set(1, 0.05, 1); this.houseT = 0; for (let i = 0; i < 16; i++) this.spark(ROKA_HOUSE.clone().add(V3(rand(-1.5, 1.5), rand(0.2, 2), rand(-1, 1))), '#ffe08a', 0.6, V3(rand(-1, 1), rand(1, 3), rand(-1, 1)), 0.9); Sfx.noise({ type: 'lowpass', freq: 400, gain: 0.3, dur: 0.5 }); }
+  },
   ripe(T) { let n = 0; for (const f of T.fruits) if (f.on && f.grow >= 1) n++; return n; },
   treeUpdate(T, dt) {
+    if (!T.root.visible) return;
     const t = this.clock;
     if (T.growT != null) { T.growT += dt; const k = clamp(T.growT / 1.2, 0, 1), e = 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2); T.sc = lerp(T.sc0, T.want, e); T.root.scale.setScalar(T.sc); if (k >= 1) T.growT = null; }
-    T.canopy.rotation.z = Math.sin(t * 0.9 + T.phase) * 0.025; T.canopy.rotation.x = Math.sin(t * 0.7 + T.phase * 1.7) * 0.02;
-    const regrow = 1 / Math.max(5, Roka.trip(this.r.lv) * 0.45);
+    T.canopy.rotation.z = Math.sin(t * 0.9 + T.phase) * 0.012; T.canopy.rotation.x = Math.sin(t * 0.7 + T.phase * 1.7) * 0.01;
+    const regrow = (1 + 0.25 * this.r.lv.soil) / Math.max(4, Roka.trip(this.r.lv) * 0.45);
     for (const f of T.fruits) {
       if (!f.on) { f.g.visible = false; continue; }
       if (f.grow < 1) f.grow = Math.min(1, f.grow + dt * regrow);
       f.g.visible = f.grow > 0.02;
       const k = f.grow, e = k < 1 ? 0.3 + 0.7 * k : 1 + Math.sin(t * 2.4 + f.g.id) * 0.03;
-      f.g.scale.setScalar(e);
+      f.g.scale.setScalar(e); f.g.rotation.z = Math.sin(t * 1.3 + f.g.id) * 0.08;
     }
   },
   leafBurst(T) {
     const L = this.W.leaves.find(l => l.t > 3); if (!L) return;
-    const p = T.canopy.getWorldPosition(V3()); L.m.position.copy(p).add(V3(rand(-1, 1), rand(-0.2, 0.6), rand(-1, 1)));
+    const p = T.pos.clone().add(V3(0, (T.H || 3.6) * 0.75 * (T.sc || 1), 0)); L.m.position.copy(p).add(V3(rand(-1.2, 1.2), rand(-0.4, 0.4), rand(-1.2, 1.2)));
     L.v.set(rand(-0.5, 0.5), rand(0.3, 1.4), rand(-0.5, 0.5)); L.spin.set(rand(-3, 3), rand(-3, 3), rand(-3, 3)); L.t = 0;
   },
 
@@ -891,7 +1088,7 @@ const RokaFarm = {
   standSpot(T) { const d = V3(ROKA_BIN.x - T.pos.x, 0, ROKA_BIN.z - T.pos.z).normalize(); return T.pos.clone().addScaledVector(d, 0.62 + T.sc * 0.38); },
   pickTree(w) {
     let best = null, bs = -1e9;
-    for (const T of this.W.trees) { if (T.busy && T.busy !== w) continue; const s = this.ripe(T) * 2 - T.pos.distanceTo(w.pos) * 0.15 + Math.random() * 0.5; if (s > bs) { bs = s; best = T; } }
+    for (const T of this.W.trees) { if (!T.root.visible || (T.busy && T.busy !== w)) continue; const s = this.ripe(T) * 2 - T.pos.distanceTo(w.pos) * 0.15 + Math.random() * 0.5; if (s > bs) { bs = s; best = T; } }
     return best;
   },
   face(w, at, dt, k = 10) { const want = Math.atan2(at.x - w.pos.x, at.z - w.pos.z); let d = want - w.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); w.yaw += d * Math.min(1, dt * k); },
@@ -1019,35 +1216,42 @@ const RokaFarm = {
       if (L.m.position.y < 0.03) { L.m.position.y = 0.03; L.v.set(0, 0, 0); L.spin.set(0, 0, 0); }
       if (L.t > 3) L.m.position.y = -5;
     }
-    if (Math.random() < dt * 0.6) { const T = pick(this.W.trees); this.leafBurst(T); }
+    if (Math.random() < dt * 0.6) { const T = pick(this.W.trees.filter(t => t.root.visible)); if (T) this.leafBurst(T); }
   },
 
-  /* ---------- hover and click ---------- */
+  /* ---------- hover and click: every thing you can upgrade opens its own card ---------- */
   targets() {
-    const W = this.W, r = this.r;
+    const W = this.W, r = this.r, tip = s => r.on ? s : 'Start the farm first';
     return {
       tooru: { obj: W.tooru.root, label: 'Tooru', role: () => !r.met ? 'Say hello' : !r.on ? 'Start the farm' : 'Talk · sell rokas', at: () => W.tooru.j.head.getWorldPosition(V3()).add(V3(0, 0.55, 0)), glow: on => W.tooru.glow(on ? 0.06 : 0, on ? 0.04 : 0, on ? 0.08 : 0), act: () => this.talk() },
-      bin: { obj: W.binG, label: 'Roka bin', role: () => r.on ? `${rkN(r.bin)} / ${rkN(Roka.cap(r.lv))} · click to claim` : 'Empty for now', at: () => ROKA_BIN.clone().add(V3(0, 2.7, 0)), mats: W.binMats, act: () => r.on ? this.claim() : this.talk() },
-      board: { obj: W.boardG, label: 'Upgrades', role: () => 'Spend rokas on the farm', at: () => W.boardG.position.clone().add(V3(0, 2.3, 0)), mats: W.boardMats, act: () => { this.flash(this.ui && (this.r.on ? this.ui.upS : this.ui.startS)); Sfx.click(); } },
-      stall: { obj: W.stallG, label: "Tooru's stall", role: () => `$${Roka.price(r.lv).toFixed(2)} a roka`, at: () => W.stallG.position.clone().add(V3(0, 2.5, 0)), mats: W.stallMats, act: () => { this.flash(this.ui && (this.r.on ? this.ui.sellS : this.ui.startS)); this.talk(); } },
+      bin: { obj: W.binG, label: 'Roka bin', role: () => r.on ? `${rkN(r.bin)} / ${rkN(Roka.cap(r.lv))} · claim and upgrade` : 'Empty for now', at: () => ROKA_BIN.clone().add(V3(0, 2.7, 0)), mats: W.binMats, act: () => { if (!r.on) return this.talk(); if (r.bin >= 1) this.claim(); this.open('bin'); } },
+      board: { obj: W.boardG, label: 'Farm board', role: () => tip(`${Roka.plots(r.lv)} of 12 plots · buy more land`), at: () => W.boardG.position.clone().add(V3(0, 2.3, 0)), mats: W.boardMats, act: () => r.on ? this.open('land') : this.talk() },
+      stall: { obj: W.stallG, label: "Tooru's stall", role: () => `$${Roka.price(r.lv).toFixed(2)} a roka`, at: () => W.stallG.position.clone().add(V3(0, 2.5, 0)), mats: W.stallMats, act: () => this.talk() },
+      house: { obj: W.houseG, label: 'Packing house', role: () => tip(`${ROKA_PACK[r.lv.pack]} · +${r.lv.pack * 12}% price`), at: () => ROKA_HOUSE.clone().add(V3(0, 2.4 + (r.lv.pack >= 3 ? 2.2 : 0), 0)), glow: on => W.houseG.traverse(o => { if (o.isMesh && o.material.emissive && o.material !== W.M.glass && !o.material.emissiveMap) o.material.emissive.setRGB(on ? 0.1 : 0, on ? 0.07 : 0, on ? 0.03 : 0); }), act: () => r.on ? this.open('pack') : this.talk() },
       gate: { obj: W.gateG, label: 'Vault', role: () => "Back to Darby's room", at: () => ROKA_GATE.clone().add(V3(-0.8, 3.3, 0)), mats: [W.gateM], act: () => this.leave() }
     };
   },
   hoverUpdate() {
-    const tag = $('#hoverTag');
+    const tag = $('#hoverTag'), r = this.r, tip = s => r.on ? s : 'Start the farm first';
     if (this.busy || UI.dlg.visible || (this._in && this._in.down && this._in.moved > 5)) { this.setHover(null); return; }
     const ndc = new THREE.Vector2((Input.mouse.x / innerWidth) * 2 - 1, -(Input.mouse.y / innerHeight) * 2 + 1);
     this.ray.setFromCamera(ndc, R.camera);
     const tg = this._tg || (this._tg = this.targets());
-    const objs = [tg.tooru.obj, tg.bin.obj, tg.board.obj, tg.stall.obj, tg.gate.obj, ...this.W.trees.map(T => T.root), ...this.workers.map(w => w.hum.root)];
+    const trees = this.W.trees.filter(T => T.root.visible), locks = this.W.trees.filter(T => T.lockG.visible);
+    const objs = [tg.tooru.obj, tg.bin.obj, tg.board.obj, tg.stall.obj, tg.gate.obj, tg.house.obj, ...trees.map(T => T.root), ...locks.map(T => T.lockG), ...this.workers.map(w => w.hum.root)];
     const hit = this.ray.intersectObjects(objs, true)[0];
     let n = null;
     if (hit) {
       let o = hit.object; while (o && !o.userData.rkT) o = o.parent;
       const id = o ? o.userData.rkT : null;
+      const isIn = root => { let p = hit.object; while (p) { if (p === root) return true; p = p.parent; } return false; };
       if (id && tg[id]) n = tg[id];
-      else if (hit.object.userData.rkw) { const w = hit.object.userData.rkw; n = { key: 'w' + w.i, label: 'Worker', role: () => `${ROKA_TOOLS[this.r.lv.tools]} · ${{ idle: 'resting', enter: 'arriving', out: 'heading out', pick: 'picking', back: 'bringing rokas', drop: 'emptying the basket', wait: 'waiting for room' }[w.s]}`, at: () => w.hum.j.head.getWorldPosition(V3()).add(V3(0, 0.55, 0)), glow: on => w.hum.glow(on ? 0.06 : 0, on ? 0.05 : 0, 0), act: () => this.bubble(w.hum, pick(TOORU.worker), 2) }; }
-      else { const T = this.W.trees.find(T => { let p = hit.object; while (p) { if (p === T.root) return true; p = p.parent; } return false; }); if (T) n = { key: 't' + this.W.trees.indexOf(T), label: 'Roka tree', role: () => `${this.ripe(T)} ripe · ${ROKA_TREE[this.r.lv.trees]}`, at: () => T.canopy.getWorldPosition(V3()).add(V3(0, 1.6 * T.sc, 0)), glow: () => { }, act: () => { this.leafBurst(T); this.leafBurst(T); Sfx.click(); } }; }
+      else if (hit.object.userData.rkw) { const w = hit.object.userData.rkw; n = { key: 'w' + w.i, label: 'Worker', role: () => `${{ idle: 'resting', enter: 'arriving', out: 'heading out', pick: 'picking', back: 'bringing rokas', drop: 'emptying the basket', wait: 'waiting for room' }[w.s]} · crew upgrades`, at: () => w.hum.j.head.getWorldPosition(V3()).add(V3(0, 0.55, 0)), glow: on => w.hum.glow(on ? 0.06 : 0, on ? 0.05 : 0, 0), act: () => { this.bubble(w.hum, pick(TOORU.worker), 2); this.open('crew'); } }; }
+      else {
+        const T = trees.find(T => isIn(T.root)), Lk = !T && locks.find(T => isIn(T.lockG));
+        if (T) n = { key: 't' + T.i, label: 'Roka tree', role: () => `${this.ripe(T)} ripe · ${ROKA_TREE[this.r.lv.trees]} · tree upgrades`, at: () => T.pos.clone().add(V3(0, (T.H + 0.6) * T.sc, 0)), glow: () => { }, act: () => { this.leafBurst(T); this.leafBurst(T); this.open('trees'); } };
+        else if (Lk) n = { key: 'l' + Lk.i, label: 'For sale', role: () => tip('Buy more land to plant here'), at: () => Lk.pos.clone().add(V3(0, 1.6, 1.3)), glow: () => { }, act: () => r.on ? this.open('land') : this.talk() };
+      }
     }
     this.setHover(n);
     if (n) {
@@ -1066,7 +1270,7 @@ const RokaFarm = {
     $('.n', tag).textContent = n.label; $('.r', tag).textContent = n.role(); tag.hidden = false;
   },
   glowOf(n, on) { if (n.glow) n.glow(on); if (n.mats) for (const m of n.mats) m.emissive.setRGB(on ? 0.12 : 0, on ? 0.09 : 0, on ? 0.04 : 0); },
-  click() { if (!this.active || this.busy || UI.dlg.visible) return; const n = this.hover; if (n) { Sfx.click(); n.act(); } },
+  click() { if (!this.active || this.busy || UI.dlg.visible) return; const n = this.hover; if (n) { Sfx.click(); n.act(); } else if (this.card) this.close(); },
   screen(v) { const p = v.clone().project(R.camera); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, ok: p.z < 1 }; },
 
   /* ---------- per frame ---------- */
@@ -1075,17 +1279,17 @@ const RokaFarm = {
     dt = Math.min(dt, 0.1);
     this.clock += dt;
     const W = this.W, r = this.r = Roka.st();
-    if (W.trees[0].root.userData.rkT === undefined) {
+    if (!W._tagged) {
+      W._tagged = true;
       const tg = this._tg = this.targets();
       for (const k in tg) tg[k].obj.traverse(o => { o.userData.rkT = k; });
-      for (const T of W.trees) T.root.userData.rkT = null;
     }
-    // keyboard: A/D or arrows turn, W/S zoom, Esc back to the vault
+    // keyboard: A/D or arrows turn, W/S zoom, Esc closes the card, then back to the vault
     if (!UI.dlg.visible) {
       const turn = (Input.held('KeyA') || Input.held('ArrowLeft') ? 1 : 0) - (Input.held('KeyD') || Input.held('ArrowRight') ? 1 : 0);
       const zoom = (Input.held('KeyS') || Input.held('ArrowDown') ? 1 : 0) - (Input.held('KeyW') || Input.held('ArrowUp') ? 1 : 0);
-      this.want.yaw += turn * dt * 1.4; this.want.dist = clamp(this.want.dist * (1 + zoom * dt * 0.9), 7, 26);
-      if (Input.pressed('Escape')) { this.leave(); return; }
+      this.want.yaw += turn * dt * 1.4; this.want.dist = clamp(this.want.dist * (1 + zoom * dt * 0.9), 7, 30);
+      if (Input.pressed('Escape')) { if (this.card) this.close(); else { this.leave(); return; } }
     }
     this.placeCam(dt);
     for (const T of W.trees) this.treeUpdate(T, dt);
@@ -1101,6 +1305,13 @@ const RokaFarm = {
     const cap = Roka.cap(r.lv), want = Math.round(W.pileN * clamp(r.bin / cap, 0, 1));
     if (W.pile.count !== want) { W.pile.count = want; W.pile.instanceMatrix.needsUpdate = true; }
     if (this.glowT > 0) { this.glowT -= dt; const g = this.glowT > 0 ? (0.5 + Math.sin(this.clock * 8) * 0.5) * 0.18 : 0; for (const m of W.binMats) m.emissive.setRGB(g, g * 0.7, g * 0.2); }
+    // the packing house: rises when built, crates ride the belt, smoke from the chimney
+    const hm = W.houseG.userData.h;
+    if (hm) {
+      if (this.houseT != null) { this.houseT += dt; const k = clamp(this.houseT / 0.9, 0, 1), e = 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2); hm.scale.set(1, Math.max(0.05, e), 1); if (k >= 1) this.houseT = null; }
+      const cr = hm.userData.crates; if (cr && r.on) cr.forEach((c, i) => { c.position.x = -0.7 + ((this.clock * 0.35 + i / cr.length) % 1) * 1.4; });
+      if (hm.userData.chimney && r.on && Math.random() < dt * 3) this.spark(hm.userData.chimney.getWorldPosition(V3()).add(V3(0, 0.6, 0)), '#d9d2c8', 0.9, V3(rand(-0.2, 0.2), rand(0.6, 1), rand(-0.2, 0.2)), 2.2);
+    }
     this.fxUpdate(dt);
     this.hoverUpdate();
     // overlays: the tag over the bin, the speech bubble
@@ -1122,40 +1333,55 @@ const RokaFarm = {
 
 /* ---------------- styles ---------------- */
 document.head.append(h('style', { id: 'rokaCss' }, `
-#rkHud{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:16px;z-index:9;padding:10px 16px;min-width:230px}
-#rkHud .nm{font-family:var(--display);font-size:18px;color:var(--gold);letter-spacing:.03em}
-#rkHud .rkW{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:14px}
-#rkHud .rkW b{font-size:26px;font-weight:900;display:inline-block;color:#ffd2a8}
+#rkHud{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:16px;z-index:9;padding:12px 16px;min-width:230px;border-radius:16px;background:linear-gradient(160deg,rgba(46,26,40,.92),rgba(24,14,22,.9));border:1.5px solid rgba(255,140,190,.28);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+#rkHud .nm{font-family:var(--display);font-size:18px;color:#ffb3d1;letter-spacing:.04em}
+#rkHud .rkW{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:14px;color:#e8d6e0}
+#rkHud .rkW b{font-size:28px;font-weight:900;display:inline-block;color:#ffd2e4;text-shadow:0 2px 10px rgba(255,94,160,.35)}
 #rkHud .rkW b.pop{animation:rkPop .55s}
 #rkHud .rkC{display:flex;align-items:center;gap:6px;font-size:14px;color:#cfe9d2;margin-bottom:8px}
+#rkHud .rkMini{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;color:#d8c8d0}
+#rkHud .rkMini .rkBar{flex:1;height:9px}
+#rkHud .rkMini.full span{color:#ff8a9a;font-weight:800}
 #rkHud .row{display:flex;gap:8px;flex-wrap:wrap}
-#rkHud .rkHint{font-size:11px;color:#b8b0a0;margin-top:8px}
-#rkPanel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:16px;z-index:9;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
-#rkPanel .sec{border-radius:10px;padding:4px}
-#rkPanel .sec[hidden]{display:none}
-#rkPanel .cap{font-weight:900;font-size:12px;letter-spacing:.14em;color:#e6c98f;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
-#rkPanel .rkTxt{font-size:13px;line-height:1.4;color:#ece6d6}
-#rkPanel .rkTxt b{color:#8fe39a}
+#rkHud .row[hidden],#rkHud .rkMini[hidden]{display:none}
+#rkHud .rkHint{font-size:11px;color:#b8a8b0;margin-top:9px;max-width:240px}
+#rkCard{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:16px;z-index:9;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px 16px 12px;box-sizing:border-box;border-radius:18px;background:linear-gradient(165deg,rgba(48,26,42,.95),rgba(22,13,20,.94));border:1.5px solid rgba(255,140,190,.3);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#rkCard[hidden]{display:none}
+#rkCard.in{animation:rkIn .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rkIn{from{opacity:0;transform:translateX(24px) scale(.97)}to{opacity:1;transform:none}}
+#rkCard .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#rkCard .hd .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#ff6aa8,#b8326a);color:#fff;box-shadow:0 4px 12px rgba(216,64,124,.4)}
+#rkCard .hd .t{flex:1;font-family:var(--display);font-size:20px;color:#ffe3ef;letter-spacing:.02em}
+#rkCard .hd .x{width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#f2dbe6;display:grid;place-items:center;cursor:pointer}
+#rkCard .hd .x:hover{background:rgba(255,255,255,.16)}
+#rkCard .bl{font-size:13px;line-height:1.4;color:#d9c6cf;margin-bottom:10px}
+#rkCard .rkStat{font-size:12.5px;color:#ffd2e4;background:rgba(255,94,160,.1);border-radius:10px;padding:7px 10px;margin-bottom:10px}
+#rkCard .btn.wide{width:100%;margin-top:10px}
 .rkBar{height:15px;border-radius:8px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
-.rkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb04a,#ff6a4d);border-radius:8px;transition:width .3s}
-.rkBar.full i{background:linear-gradient(90deg,#ff5f6d,#ff2f4a);animation:rkFull .9s infinite alternate}
-.rkLine{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;color:#e9e3d2}
+.rkBar.big{height:18px}
+.rkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ac4,#ff4f93);border-radius:8px;transition:width .3s}
+.rkBar.full i,.rkMini.full .rkBar i{background:linear-gradient(90deg,#ff5f6d,#ff2f4a);animation:rkFull .9s infinite alternate}
+.rkLine{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;color:#efe3e8}
 .rkLine b{font-weight:900}
-.rkSub{font-size:12px;color:#b8b0a0;margin-top:4px}
-.rkUp{display:grid;grid-template-columns:36px 1fr auto;gap:5px 10px;align-items:center;padding:8px;border-radius:10px;background:rgba(255,255,255,.045);margin-bottom:7px}
-.rkUp .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,154,74,.15);color:#ffb070;grid-row:span 2}
-.rkUp .n{font-weight:800;font-size:14px;margin-bottom:4px}
-.rkUp .pips{display:flex;gap:3px}
+.rkSub{font-size:12px;color:#bfaab4;margin-top:4px}
+.rkPrice{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}
+.rkPrice b{font-size:30px;font-weight:900;color:#8fe39a}
+.rkPrice span{color:#bfaab4;font-size:13px}
+.rkUp{display:grid;grid-template-columns:40px 1fr auto;gap:5px 10px;align-items:center;padding:9px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px;border:1px solid rgba(255,255,255,.05)}
+.rkUp .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(255,94,160,.16);color:#ff9ac4;grid-row:span 2}
+.rkUp .n{font-weight:800;font-size:14px;margin-bottom:4px;color:#fff1f6}
+.rkUp .pips{display:flex;gap:3px;flex-wrap:wrap}
 .rkUp .pips i{width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.14)}
-.rkUp .pips i.on{background:#ffb070;box-shadow:0 0 6px rgba(255,176,112,.6)}
-.rkUp .e{grid-column:2/4;font-size:12px;color:#c9c1b0;white-space:pre}
-.rkUp button{min-width:96px;font-size:13px}
+.rkUp .pips i.on{background:#ff7ab0;box-shadow:0 0 6px rgba(255,122,176,.6)}
+.rkUp .e{grid-column:2/4;font-size:12px;color:#cdbac3;white-space:pre-wrap}
+.rkUp button{min-width:100px;font-size:13px}
+.rkUp button.blk{font-size:11px;min-width:100px;white-space:normal;line-height:1.15}
 .rkSell{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .rkFlash{animation:rkFlash 1.7s}
-@keyframes rkFlash{0%,100%{box-shadow:none}15%,55%{box-shadow:0 0 0 2px #ffd36b,0 0 24px rgba(255,211,107,.55)}}
-@keyframes rkPop{0%{transform:scale(1)}40%{transform:scale(1.5);color:#ffe08a}100%{transform:scale(1)}}
+@keyframes rkFlash{0%,100%{box-shadow:none}15%,55%{box-shadow:0 0 0 2px #ff9ac4,0 0 24px rgba(255,122,176,.55)}}
+@keyframes rkPop{0%{transform:scale(1)}40%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
 @keyframes rkFull{from{opacity:.7}to{opacity:1}}
-#rkTag{position:fixed;z-index:8;pointer-events:none;transform:translate(-50%,-100%);padding:5px 11px;border-radius:10px;background:rgba(24,16,10,.8);border:1.5px solid #d09050;color:#ffe7c4;font-weight:900;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#rkTag{position:fixed;z-index:8;pointer-events:none;transform:translate(-50%,-100%);padding:5px 11px;border-radius:10px;background:rgba(30,14,24,.82);border:1.5px solid #d8407c;color:#ffe3ef;font-weight:900;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 #rkTag[hidden]{display:none}
 #rkTag.full{border-color:#ff5f6d;color:#ffd0d4;animation:rkFull .9s infinite alternate}
 #rkBubble{position:fixed;z-index:13;pointer-events:none;background:#fbf5e6;color:#2a1810;border:2px solid #3b2116;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;max-width:320px;box-shadow:0 6px 16px rgba(0,0,0,.35);transform:translate(0,-100%)}
@@ -1163,5 +1389,5 @@ document.head.append(h('style', { id: 'rokaCss' }, `
 #rkBubble:after{content:'';position:absolute;left:14px;bottom:-11px;border:9px solid transparent;border-top-color:#3b2116;border-bottom:0}
 #rkBubble.pop{animation:rkBub .22s ease-out}
 @keyframes rkBub{0%{opacity:0}100%{opacity:1}}
-@media (max-width:760px){#rkPanel{top:auto;bottom:12px;max-height:46vh}}
+@media (max-width:760px){#rkCard{top:auto;bottom:12px;max-height:52vh}}
 `));
