@@ -21,7 +21,7 @@
    ===================================================================== */
 STANDS.mandom = {
   name: 'Mandom', rarity: 'mythical', pal: ['#c0507e', '#7a2a4c', '#d9b25a'], feat: 'mandom9', kit: 'mandom', cry: 'MANDOM!', ability: 'Six seconds', front: [],
-  desc: '1 Rewind: everyone near you, you included, runs back through the last 6 seconds to exactly where and how they were. 2 Ol\' Reliable: draw your gun; for 5 seconds hits do 1.25x and a miss rewinds to before the shot with the bullet back. 3 The True Man\'s World: whoever you were looking at, your aim locks on and you fan a revolver; land all six and you dash in and pistol-whip them. 4 Truly Unfortunate: hold up the watch; a shot from range that hits you is undone and fired again, and you dodge everything from range for 6 seconds.'
+  desc: 'Click to punch with your own fists. 1 Rewind: everyone near you, you included, runs back through the last 6 seconds to exactly where and how they were. 2 Ol\' Reliable: draw your gun; for 5 seconds hits do 1.25x and a miss rewinds to before the shot with the bullet back. 3 The True Man\'s World: whoever you were looking at, your aim locks on and you fan a revolver; land all six and you dash in and pistol-whip them. 4 Truly Unfortunate: hold up the watch; a shot from range that hits you is undone and fired again, and you dodge everything from range for 6 seconds.'
 };
 if (!ARROW_POOL.includes('mandom')) ARROW_POOL.push('mandom');
 if (typeof VAULT_STAND_TAB !== 'undefined') VAULT_STAND_TAB.mandom = '#c0507e';
@@ -271,12 +271,13 @@ const MDR = {
 /* ---------------- my moves ---------------- */
 const MDK = {
   act: 0, actT: 0, mv: null, or: null, tw: null, tu: null, dodgeT: 0, dodgeA: 0, swap: null,
-  keys: [['1', 'Rewind'], ['2', "Ol' Reliable"], ['3', "The True Man's World"], ['4', 'Truly Unfortunate'], ['R', 'Return']],
+  keys: [['M1', 'Fists (5-hit)'], ['1', 'Rewind'], ['2', "Ol' Reliable"], ['3', "The True Man's World"], ['4', 'Truly Unfortunate'], ['R', 'Return']],
   ckeys: [],
-  reset() { if (this.tw) this.endTMW(true); this.or = null; this.tu = null; this.mv = null; this.act = 0; this.actT = 0; this.dodgeT = 0; },
+  reset() { if (this.tw) this.endTMW(true); this.or = null; this.tu = null; this.mv = null; this.act = 0; this.actT = 0; this.dodgeT = 0; Fist5.reset(); },
   rows(cd, mode) {
     if (mode !== 'battle') return [];
     return [
+      ['M1', 'Fists · 5-hit chain', 0, 1],
       ['1', 'Rewind', cd.mdr, 22],
       ['2', "Ol' Reliable", cd.mdo, 20],
       ['3', "The True Man's World", cd.mdt, 40],
@@ -470,6 +471,14 @@ const MDK = {
     const S = StandCtl, vm = S.vm; if (!vm) return;
     const P = Player, t = S.t, intro = clamp(t * 4, 0, 1), sw = P.sway;
     const twist = this.mv ? Math.sin(Math.min(1, this.mv.t / this.mv.dur) * Math.PI) : 0, hold = this.tu ? 1 : 0, look = Math.max(twist, hold);
+    // Mandom has no body to fight with: M1 is your own fists (the same 5-hit chain as Hermit Purple)
+    if (!this.mv && !this.tu && vm.R && vm.L) {
+      Fist5.update(dt, SK.ctl() && !this.busy());
+      if (intro < 1) for (const a of [vm.R, vm.L]) a.arm.position.y -= (1 - intro) * 0.4;
+      if (vm.handsG) { const tm = MDH.t; vm.hm.parent.rotation.y = -tm * 0.6; if (vm.hh) vm.hh.rotation.y = -tm * 0.05; }
+      return;
+    }
+    if (Fist5.busy()) Fist5.reset();   // the watch comes up mid-punch: drop the punch
     armSet(vm.L, sw.x + look * 0.17, -sw.y + Math.sin(t * 2.2 - 1) * 0.01 - (1 - intro) * 0.4 + look * 0.14, look * -0.04, look * 0.5, look * -0.5, look * -1.15);
     armSet(vm.R, sw.x - twist * 0.12, -sw.y + Math.sin(t * 2.2 + 1) * 0.01 - (1 - intro) * 0.4 + twist * 0.08, twist * -0.05, twist * 0.3, twist * 0.4, twist * 0.5 + Math.sin(t * 30) * twist * 0.08);
     if (vm.handsG) { const tm = MDH.t; vm.hm.parent.rotation.y = -tm * 0.6; if (vm.hh) vm.hh.rotation.y = -tm * 0.05; }

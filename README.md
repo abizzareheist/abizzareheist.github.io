@@ -94,6 +94,7 @@ Mandom isn't a fighter. It's a pink studded dome strapped to your right shoulder
 
 | Key | Move |
 | --- | --- |
+| M1 | Fists: Mandom has no body to fight with, so you punch with your own fists, the same 5-hit chain as Hermit Purple (jab, cross, hook, body shot, uppercut). |
 | 1 | Rewind: click the watch and everyone nearby, you included, goes back 6 seconds. Everyone retraces their steps exactly, in reverse, and ends up where they stood and in the health they had 6 seconds ago. The dead get back up, and the hurt are healed. The reverse is true too. |
 | 2 | Ol' Reliable: put Mandom away and draw your gun. For 5 seconds every shot that hits does 1.25x damage, and every miss rewinds you to just before you fired it, with the bullet back in the gun. |
 | 3 | The True Man's World: your eye flashes red, a tumbleweed rolls past, the screen turns gold and a bird flies overhead. Whoever you looked at the longest gets locked on. You draw a revolver (always the revolver) and your aim stays on their head. You get 4 seconds to land all 6 shots, 10 damage each. Land all six and they're stunned, holding their head, while you dash in and crack them with the revolver butt. CLONK: they ragdoll, and a player's screen blurs for 6 seconds. |
