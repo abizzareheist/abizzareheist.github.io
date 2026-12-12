@@ -205,12 +205,14 @@ const Coop = {
     // shots into my car: the car takes them
     if (d.k === 'car') { if (car && !car.wreck) { car.hit(clamp(+d.d || 0, 0, 200), null, { bullet: true }); this.hitBy = { peer: m.peer, n: rp.n, t: performance.now() }; } return; }
     // a car keeps you safe from bullets, fists and Stands; a motorcycle doesn't
-    if (car && !car.T.bike) return;
+    const riding = typeof Ride !== 'undefined' && Ride.on;
+    if ((riding || (car && !car.T.bike)) && d.k !== 'boom') return;
+    if (car && !car.T.bike && d.k === 'boom' && !car.wreck) car.hit(clamp(+d.d || 0, 0, 160) * 0.8, null, { bullet: false });
     let dmg = clamp(+d.d || 0, 0, d.k === 'boom' ? 160 : 80); if (!dmg) return;
     if (typeof Stun !== 'undefined' && Stun.book > 0) dmg *= 1.5;
     this.hitBy = { peer: m.peer, n: rp.n, t: performance.now() };
-    Player.damage(dmg, from);
-    if (typeof Stun !== 'undefined') Stun.onHit(d, rp, from);
+    if ((car || riding) && Player.hurtInCar) Player.hurtInCar(dmg, from); else Player.damage(dmg, from);
+    if (typeof Stun !== 'undefined' && !riding) Stun.onHit(d, rp, from);
   },
   onFx(m) {
     const d = m.data || {};

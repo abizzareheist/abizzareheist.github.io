@@ -243,6 +243,8 @@ const KQ = {
   MARK: 10, ROCK: 20, SHA: 10, MAXMARKS: 24,
   oahu() { return typeof OpenWorld !== 'undefined' && OpenWorld.W && World.cur === OpenWorld.W; },
   live() { return typeof Coop !== 'undefined' && this.oahu() && Coop.live(); },
+  /* everyone else in Oahu who's up, in a car or not (a car doesn't stop a bomb) */
+  players() { if (!this.live() || OpenWorld.downing) return []; const out = []; for (const rp of Coop.remotes.values()) if (!rp.dn && rp.hp > 0) out.push(rp); return out; },
   send(d) { if (this.live()) Coop.emit('fx', d); },
   count() {
     const now = this.clock; let n = this.rocks.length;
@@ -270,14 +272,14 @@ const KQ = {
   /* ---- the blast: a small pink one, its own look ---- */
   boom(p, size = 1, remote = false) {
     const k = Sfx.distGain(p);
-    const core = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshBasicMaterial({ color: '#ffe6f6', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const core = new THREE.Mesh(Perf.unit.sphere, new THREE.MeshBasicMaterial({ color: '#ffe6f6', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
     core.position.copy(p);
     const c0 = new THREE.Color('#ffffff'), c1 = new THREE.Color('#ff5fc8'), c2 = new THREE.Color('#6a2a8a');
     let e = FX.add(core, 0.5, (e) => { const u = e.t / e.life; e.obj.scale.setScalar(size * (0.25 + u * 1.05)); e.obj.material.color.copy(u < 0.3 ? c0.clone().lerp(c1, u / 0.3) : c1.clone().lerp(c2, (u - 0.3) / 0.7)); e.obj.material.opacity = 0.85 * (1 - u) * (u < 0.1 ? 0.6 + u * 4 : 1); }); e.own = true;
     // a thin pillar of light that snaps shut, and a flat shock ring
-    const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ff9ade', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    const pil = new THREE.Mesh(Perf.unit.tube, new THREE.MeshBasicMaterial({ color: '#ff9ade', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     pil.position.copy(p);
-    e = FX.add(pil, 0.3, (e) => { const u = e.t / e.life; e.obj.scale.set(size * (1 - u) + 0.05, size * (2.6 + u * 1.5), size * (1 - u) + 0.05); e.obj.material.opacity = 0.9 * (1 - u); }); e.own = true;
+    e = FX.add(pil, 0.3, (e) => { const u = e.t / e.life; const w = 0.16 * (size * (1 - u) + 0.05); e.obj.scale.set(w, size * (2.6 + u * 1.5), w); e.obj.material.opacity = 0.9 * (1 - u); }); e.own = true;
     FX.ring(p, '#ff5fc8', size * 2.4, 0.5); FX.ring(p, '#ffc4ec', size * 1.4, 0.3);
     for (let i = 0; i < 4; i++) FX.puff(p.clone().add(V3(rand(-0.4, 0.4) * size, rand(0, 0.5) * size, rand(-0.4, 0.4) * size)), '#3b2440', 1.5 * size, 1.4);
     FX.particles(p, Math.round(14 * size) + 4, FX.geo.spark, FX.mat('#ffc4ec', true), 7.5 * size, 0.45, 5);
@@ -299,7 +301,7 @@ const KQ = {
       Combat.damageEnemy(e, dmg * (e === on ? 1 : clamp(1 - dd / (r * 1.25), 0.25, 1)), { dir, force: 10, stun: 0.9, byMe: true, kind: 'boom' });
     }
     if (!oahu) return;
-    if (typeof Coop !== 'undefined') for (const rp of Coop.targets()) {
+    if (typeof Coop !== 'undefined') for (const rp of this.players()) {
       const c = Coop.chest(rp), dd = c.distanceTo(p); if (dd > r + 0.4 && rp !== on) continue;
       const dir = rp.pos.clone().sub(p); dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1); dir.normalize();
       Coop.hit(rp, dmg * 0.75 * (rp === on ? 1 : clamp(1 - dd / (r * 1.3), 0.3, 1)), 'boom', { st: 1.2, kb: [dir.x * 8, 5.5, dir.z * 8] });
@@ -392,7 +394,7 @@ const KQ = {
   rockStep(Rk) {
     const p = Rk.p;
     for (const e of Enemies.list) if (!e.dead && Math.abs(e.pos.y - p.y) < 1.2 && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 0.8) return e;
-    if (this.live()) for (const rp of Coop.targets()) if (Math.abs(rp.pos.y - p.y) < 1.2 && Math.hypot(rp.pos.x - p.x, rp.pos.z - p.z) < 0.85) return rp;
+    if (this.live()) for (const rp of this.players()) if (Math.abs(rp.pos.y - p.y) < 1.2 && Math.hypot(rp.pos.x - p.x, rp.pos.z - p.z) < 0.85) return rp;
     return null;
   },
   /* ---- 4: Sheer Heart Attack ---- */
@@ -407,7 +409,7 @@ const KQ = {
   shaTargets(p, skip) {
     const eye = p.clone().add(V3(0, 0.35, 0)), all = [];
     for (const e of Enemies.list) if (!e.dead && !(skip && skip.get(e) > this.clock)) all.push([e, e.pos.distanceTo(p), e.chestPos ? e.chestPos() : e.pos]);
-    if (this.live()) for (const rp of Coop.targets()) if (!(skip && skip.get(rp) > this.clock)) all.push([rp, rp.pos.distanceTo(p), Coop.chest(rp)]);
+    if (this.live()) for (const rp of this.players()) if (!(skip && skip.get(rp) > this.clock)) all.push([rp, rp.pos.distanceTo(p), Coop.chest(rp)]);
     all.sort((a, b) => a[1] - b[1]);
     let any = null;
     for (const [t, d, c] of all.slice(0, 8)) { if (d > 42) break; if (!any) any = t; if (typeof losShort === 'undefined' || losShort(eye, c.clone().setY(c.y - 0.6))) return t; }
@@ -633,7 +635,7 @@ const KQK = {
       hit('e', e, e.chestPos());
     }
     if (KQ.oahu()) {
-      if (KQ.live()) for (const rp of Coop.targets()) if (Math.abs(rp.pos.y - y0) < 1.8 && Math.hypot(rp.pos.x - c.x, rp.pos.z - c.z) < R2) hit('p', rp, Coop.chest(rp));
+      if (KQ.live()) for (const rp of KQ.players()) if (Math.abs(rp.pos.y - y0) < 1.8 && Math.hypot(rp.pos.x - c.x, rp.pos.z - c.z) < R2 + (rp.cv ? 1 : 0)) hit('p', rp, Coop.chest(rp));
       for (const car of Traffic.cars) if (!car.wreck && !car.disposed && car.contains && car.contains(c, 0.9)) hit('c', car, c.clone().add(V3(0, 0.8, 0)));
       const W = OpenWorld.W;
       if (W.grid) for (const b of W.grid.near(c.x, c.z, R2 + 1)) {

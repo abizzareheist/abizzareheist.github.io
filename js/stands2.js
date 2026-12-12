@@ -940,7 +940,7 @@ Object.assign(KITS, { mk: MK, sop: SOP });
       }
     }
     // a teammate scouting with their operators: their body whistles where it stands, the four roam
-    if (Array.isArray(X.sp) && this.st === 0) {
+    if (Array.isArray(X.sp) && X.sp.length === 6 && this.st === 0) {
       if (!this.sopM) { this.sopM = makeStand('smooth', null); S2.opsWorld(this.sopM, true); R.scene.add(this.sopM.root); this.sopT = { pts: [] }; this.sopBag = makeBag(); this.sopBag.scale.setScalar(0.7); R.scene.add(this.sopBag); }
       const lead = V3(+X.sp[0] || 0, +X.sp[1] || 0, +X.sp[2] || 0), sm = this.sopM;
       sm._lp = sm._lp ? sm._lp.lerp(lead, 1 - Math.exp(-14 * dt)) : lead.clone();

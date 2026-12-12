@@ -266,7 +266,7 @@ function ptPoseRemote(rp, pc, t) {
     if (StandCtl.id) X.es = StandCtl.id;
     // where my Stand really is (behind someone for Knee Surgery, out on a slam...) so it moves the same for everyone
     const m = StandCtl.summoned && StandCtl.model;
-    if (m) { const p = m.root.position; X.sp = [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +m.root.rotation.y.toFixed(2)]; }
+    if (m) { const p = m.root.position; X.spos = [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +m.root.rotation.y.toFixed(2)]; }
     return X;
   };
   // their body, posed by what's being done to them
@@ -277,7 +277,7 @@ function ptPoseRemote(rp, pc, t) {
     rpu0.call(this, dt);
     const X = this.X || {}, local = this._pose && now < this._pose.until ? this._pose.pc : 0;
     // their Stand goes where it really is on their screen
-    const S = this.stand, sp = Array.isArray(X.sp) && X.sp.length === 4 && X.sp.every(Number.isFinite) ? X.sp : null;
+    const S = this.stand, sp = Array.isArray(X.spos) && X.spos.length === 4 && X.spos.every(Number.isFinite) ? X.spos : null;
     if (S && sp && this.st === 0 && !this._standFree) {
       const tp = V3(sp[0], sp[1], sp[2]);
       if (!this._spP || this._spP.distanceTo(tp) > 30) this._spP = tp.clone();

@@ -13,8 +13,12 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 - More buildings: arched hangars and cargo sheds fill the airport industrial yard under the H-1, and the downtown Honolulu skyline rises east of Kalihi.
 - Swim anywhere in the lagoon. Stay inside the buoy line: past it, Crush is waiting.
 - C4 and pipe bombs: bought once (hub shop or Kimo's Demolition on Pier 38) and carried in one of three utility slots. Charges refill when you respawn or pick up one you didn't set off.
-- Fight other players: explosions, bullets, fists and every Stand move hit them, in cars or out. Stand moves that grab, teleport or lock on work on players as well as NPCs. Knocked-down players can still be hit, and get up faster when they are.
+- Fight other players: bullets, fists and every Stand move hit them. Stand moves that grab, teleport or lock on work on players as well as NPCs. Knocked-down players can still be hit, and get up faster when they are.
+- A car keeps you safe from bullets, fists and Stands, but not from explosions: Killer Queen's bombs, C4 and blasts hurt drivers and passengers. A blast that would down you throws you out of the seat.
+- Other players' cars: walk up to the driver's door and press E to pull them out and take the car, or to the passenger door to ride with them. Press E again to get out.
+- You see the real driver in every car (players and NPCs), sitting in the seat with their own face, not a blank stand-in.
 - Motorcycles leave you open: five hits knock you off. They are quicker to steal.
+- Mysterious Arrows cost $400.
 
 ## Shops, IKEYA and throwing things
 
@@ -45,6 +49,41 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 | 4 | TIME STOP: you brace, The World rises into a T, a white dome swells and swallows everything, and the world goes gray and still for five seconds. Cars, people and bullets keep their momentum when time resumes. Your gun's bullets creep forward and stop with a trail; every punch, bullet and knife lands when time moves again. |
 
 - **Star Platinum vs. The World:** if a Star Platinum user is caught in a time stop, they can mash W (each press makes them twitch). After 30 presses they move in stopped time too, with the same color and bullet rules as the stopper. If The World's MUDA hits a Star Platinum user, both Stands clash in a cutscene: whoever finishes the ten-key race first wins, hits the other for heavy damage, and the time stop ends.
+
+## Hermit Purple (Epic)
+
+Thorny purple vines that wrap round your arm. It has no body to punch with, so left mouse is your own fists: a five-hit chain (jab, cross, hook, body shot, uppercut). Every Stand without a body gets the same five-hit chain.
+
+| Key | Move |
+| --- | --- |
+| 1 | Swings: for 10 seconds, hold left mouse to throw a vine at a lamp post, a wall or a roof and swing from it. Let go to fly; Space reels you in. |
+| 2 | Hermit's Grasp: a vine ropes whoever you aim at, wraps round them and drags them to you, stunned for a second so you can start a combo. |
+| 3 | Vines: grab whoever is close, lift them by the neck while the thorns dig in and drain them, then drop them stunned. |
+| 4 | Spirit Photography: pick someone, karate-chop a camera to pieces, and a photo comes out showing what they see. |
+
+## The Hand (Mythical)
+
+The Hand's right palm erases space. Every swing of that hand leaves a blue crescent trail.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Punch |
+| 1 | Erasure: a long wind-up, then a swipe. Up close it hits very hard. Further out, the space between you is erased and everyone in the swipe (a whole group) lands right in front of you. |
+| 2 | Erasure Combo: the left hand grabs them and you kick them away, the right hand erases them back, three punches, erase them back again, then a heavy blow that knocks them flying. |
+| 3 | You IDIOT!: a slow punch. Hit The Hand while it comes and it catches your hand and slaps you away. |
+| 4 | Oi, I had an idea: a very long cooldown. Anyone or anything the swipe touches is erased: people, cars, lamp posts, loose items. |
+
+- Anyone The Hand kills simply disappears. Objects hit by Erasure or Oi vanish too.
+
+## White Snake (Pinnacle)
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Punch |
+| 1 | This is for Heaven: White Snake grabs them, their eyes go grey and a MEMORIES disc slides out of their head. A cop or gang member chasing you forgets why and walks off. A player takes damage and gets a blurred screen and inverted controls for 5 seconds. |
+| 2 | DIO was right: take their STAND disc and push in a dud. For 10 seconds their only move is "What is this?", which summons nothing and stuns them for a second. Their Stand comes back after 10 seconds. |
+| 3 | Acid spit: a direct hit coats them in see-through purple acid that eats their health fast. A miss leaves a purple puddle that slowly hurts whoever stands in it. |
+| 4 | Let's see what's in store: push a STAND disc into your own head, and 4 becomes a random move from another Stand for 30 seconds. If 1 or 2 just landed, it's one of your victim's moves. |
 
 ## Guns
 
