@@ -106,7 +106,7 @@ Some Stands can evolve. Evolved Stands get a new rarity above all the others, **
 
 - Open your bag and click the Loca, then **Eat the Loca**. You have to be in the hideout: you walk to the middle of the room and take a bite, in the same scene as using an arrow.
 - **75%** your Stand evolves. **20%** nothing happens. **5%** your Stand is gone. It asks first, and suggests storing a copy with Darby before you eat.
-- So far: Star Platinum evolves into **Star Platinum: The World**. More evolutions are coming.
+- So far: Star Platinum evolves into **Star Platinum: The World**. White Snake evolves into **C-Moon**, and C-Moon evolves again into **Made in Heaven**. More evolutions are coming.
 
 ## Star Platinum: The World (Beyonder)
 
@@ -121,6 +121,30 @@ Star Platinum after a Loca: lavender-blue body, blue face, gold headband, white 
 | 4 | Yare Yare Daze: dash forward and grab the first person you reach by the neck, while it punches their face with both fists. Then you drop them and it drop kicks them sideways as a ragdoll. You appear right above them, and it spikes them into the ground, leaving a crater. You can't be hurt during the whole move. |
 
 It also moves freely in anyone else's stopped time, with no mashing needed.
+
+## C-Moon (Beyonder)
+
+White Snake after a Loca. Green head with a horn, red eyes with spiky yellow lashes, a wide toothy grin and a gold squiggle on the forehead. It has green arrow sleeves, straps across the chest, a lettered band, a pale lavender body, a fuzzy green belt with a gold buckle, a short skirt, knee pads, and white shoes with green arrows on the toes.
+
+| Key | Move |
+| --- | --- |
+| M1 | Punch. |
+| 1 | Gravity Shift. Tap: gravity turns sideways for everyone near you, cars and loose things included. They fall sideways until they hit a building or something else. The farther they fall, the more it hurts. Hold 1 to be affected too: the wall becomes your floor, you can walk on it, and Space pushes off. Press 1 again and gravity goes back to normal for everyone near you and everyone you flipped. |
+| 2 | Up. Grab someone; C-Moon's left eye flashes green. The screen flips and you both fly upward upside down. Then gravity turns normal and C-Moon drives them headfirst into the ground. You float down safely. |
+| 3 | Karate. Punch someone and you both drop into a fighting stance, slowly circling with your view locked on each other's faces. Each of you gets a random movement key to press within 3 seconds. Whoever is first lands a punch to the other's head, and C-Moon's punches hit harder. 5 rounds. It does a lot more damage while gravity is flipped. |
+| 4 | Invert. Lunge forward. If it lands, you lock eyes and get a diagram of their body, with 1 second to click where C-Moon hits. One leg: slowed. Both legs: can't walk. One hand: 2 fewer punches. Both hands: can't punch. Arms: no moves, can't pick things up. Head: big damage and blurry vision. These last 10 seconds. Torso: everything stops for a short cutscene where C-Moon's arm goes through their chest and comes out with their heart beating outside it. They can't act for 3 seconds and take heavy bleeding with blurry, dizzy vision. |
+
+## Made in Heaven (Beyonder)
+
+C-Moon after another Loca. Half horse, half humanoid: a white and silver horse with gold clock faces on its head and cheeks and gold and blue ornaments. A muscular humanoid torso rises from its back, holding red reins. The head is teal, with a crown of pink and white feathers.
+
+| Key | Move |
+| --- | --- |
+| M1 | Punch. |
+| 1 | Unimaginable Speed. Run a circle so fast that anyone touching it is knocked away, or knocked back inside. Then you close in on a random person inside and hit them with a flurry of hoof kicks. They're so fast the blood only comes after they land. |
+| 2 | Let's Split. Dash in a straight line. Whoever you hit stands there, kneels, then their head splits into three quarters and they collapse and die. |
+| 3 | Where Do You Think You're Going? Start slow, then go incredibly fast for 10 seconds, or until you press 3 again to cancel. Anyone you hit takes damage and is thrown aside. Walls you run into get a hole the shape of your body, and cars and motorcycles you hit break instantly. You can't be hurt, and you leave a trail and afterimages. If you don't cancel it, it ends with a 360 sweep so fast it looks like only the afterimages did it. Anyone caught takes heavy damage, and anyone it kills is cut in half. |
+| 4 | Universal Reset (open world only, 5 minute cooldown). The sun starts moving, sets, the moon rises, and it repeats faster and faster for a minute. Eventually the sky is one streak with day and night at once. Your HUD clock blurs and shows how fast time is going. Meanwhile you run faster and your attacks and throws are much quicker. If you're still alive after the minute, everyone starts taking heavy damage. The whole map swirls into a black hole at the centre, buildings and cars included, and everything dies. Then: "The universe... has reset." If you die first, the sun and moon keep racing but slow back to normal. |
 
 **Grabs follow your aim.** Every grab now follows where you look, up and down as well as left and right: HUSTLE, Star Platinum's chokehold, Hermit Purple, The Hand, White Snake and Star Platinum: The World. Look up to lift them, look down to drop them to the floor. The Stand holding them moves with them. This works on players too.
 
@@ -139,6 +163,10 @@ A green door in Darby's vault leads to an orchard of Roka trees. These are tall 
   - the lot by the gate: the packing house. It grows from an empty lot to a small shed, a packing shed with a conveyor, a two-floor packing house and a roka factory, and each step raises Tooru's price.
 - **While you're away** the workers keep picking, but at only 10% speed. The night shift upgrade raises that to 32%. Away time counts up to a day and stops when the bin is full, so come back and empty it.
 - **Sell to Tooru** for cash. His price goes up with every upgrade you buy, and the packing house raises it the most.
+- **The east field**: the farm's right wall is gone and the orchard continues past it, up to 24 plots in all. The old upgrades go higher too: up to 23 workers, more speed, bigger baskets, richer soil, a better night shift and a 10-level bin.
+- **More room for rokas**: the Roka silo takes whatever the bin can't fit. It grows from a grain bin up to the roka elevator, and holds up to 25 times as much.
+- **New upgrades**, each opened by clicking its thing on the farm: sprinklers at every tree and beehives full of bees, both for more fruit per trip, and the Roka press (a hand press up to a golden juice works) for a better price.
+- **Buy Tooru's gift**: the sell card has a gift row, so you can buy another of Tooru's gift boxes with your rokas. It starts at 800 rokas and costs more every time.
 - Drag to look around the orchard, scroll or W/S to zoom, A/D to turn, Esc to close a card or go back to the vault.
 
 ## Guns
