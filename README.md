@@ -146,6 +146,36 @@ C-Moon after another Loca. Half horse, half humanoid: a white and silver horse w
 | 3 | Where Do You Think You're Going? Start slow, then go incredibly fast for 10 seconds, or until you press 3 again to cancel. Anyone you hit takes damage and is thrown aside. Walls you run into get a hole the shape of your body, and cars and motorcycles you hit break instantly. You can't be hurt, and you leave a trail and afterimages. If you don't cancel it, it ends with a 360 sweep so fast it looks like only the afterimages did it. Anyone caught takes heavy damage, and anyone it kills is cut in half. |
 | 4 | Universal Reset (open world only, 5 minute cooldown). The sun starts moving, sets, the moon rises, and it repeats faster and faster for a minute. Eventually the sky is one streak with day and night at once. Your HUD clock blurs and shows how fast time is going. Meanwhile you run faster and your attacks and throws are much quicker. If you're still alive after the minute, everyone starts taking heavy damage. The whole map swirls into a black hole at the centre, buildings and cars included, and everything dies. Then: "The universe... has reset." If you die first, the sun and moon keep racing but slow back to normal. |
 
+**Animated moves protect you.** While C-Moon or Made in Heaven is in a locked move (Up, Karate, Invert's lunge and cutscene, the gravity cast, Unimaginable Speed, Let's Split, the run, the Universal Reset cast), nothing can hurt or stun you: not NPCs, bullets or other players. A move's own cost still applies, so losing a karate round still hurts.
+
+## The Grateful Dead (Legendary)
+
+A pale lilac body with no legs that walks on its long arms. It has big purple three-fingered claws, eyes all over its face, chest, back and arms, a tall eye on its forehead, a pointed purple nose and no mouth. Purple and black tubes hang from its waist, with screw holes at its joints. Its power is age. Everyone it ages gets slower and weaker, their hair goes grey then white, their face wrinkles, and their back and head hunch over further the older they get. At 100 they wither away. Hot bodies age faster: running, fighting and getting hit heat you up, and standing still, rain and water cool you down. Leave the haze and you slowly get younger. The user never ages.
+
+| Key | Move |
+| --- | --- |
+| M1 | Claw. Its claws age whoever they hit a little. |
+| 1 | Aging Gas. A lilac haze pours out of it and spreads 20 m around you for 28 seconds, following you. Everyone inside ages, friend or foe. Press 1 again to stop it. If you go down, it stays where you fell for 10 seconds. |
+| 2 | Direct Grip. It scuttles ahead on its hands and grabs the first person it reaches by the face. They age in seconds. Pedestrians crumble to dust; one grab leaves a player very old but alive. You can't be hurt while it holds them. |
+| 3 | Body Heat. Its eyes open. For 8 seconds you see everyone's heat and age through walls, and everyone in your haze runs a fever and ages much faster. |
+| 4 | Wither. It rears up and drives its claws into the ground. The haze turns thick and dark for 8 seconds (much faster aging, everyone in it slowed), then one last surge of age. |
+
+If you're aging, the screen slowly loses its colour, your view sinks as your back bends, and an AGE meter tells you whether you're running hot or cool.
+
+## Vitamin C (Legendary)
+
+A green jester-helmet head with drooping curled horns, a red face with orange spiral eyes, and gold hex nuts with C-shaped holes hanging on pink rings. Below the collar there's no body, just a trailing mass of long pale arms like a jellyfish. Its hands leave faint, squishy fingerprints on whatever they touch. Touch one and your body goes soft: you sag, wobble, slow down, hit weaker and take more damage. At 100 you melt into a puddle and can't move (NPCs for 10 seconds, players for 3). The prints only work close to whoever made them, so get far away and you firm back up. Your own prints glow for you and look faint to everyone else, and they never affect you.
+
+| Key | Move |
+| --- | --- |
+| M1 | Many Hands. A slap barrage that softens them and leaves a print. |
+| 1 | Handprint Room. Its arms burst out and slap every wall and floor around you, and anyone close. |
+| 2 | Long Reach. One arm shoots out 16 m. Grab a person and drag them back to you, or grab a wall and pull yourself to it. |
+| 3 | Fold. On someone 50+ soft, the hands sink in and fold them like dough; the softer they are, the harder it hits. On a puddle, they stretch it up like taffy and slap it into the nearest wall, leaving the shape of a body pressed into it. On someone firmer, it's just a quick slap barrage. |
+| 4 | Hands Everywhere. It dives into the ground. For 6 seconds arms burst out of the floor around everyone near you, grabbing their legs and printing everything. At the end, anyone 70+ soft melts. |
+
+Both are in the Mysterious Arrow pool. They're the first Legendary Stands, so arrows now roll Legendary too.
+
 **Grabs follow your aim.** Every grab now follows where you look, up and down as well as left and right: HUSTLE, Star Platinum's chokehold, Hermit Purple, The Hand, White Snake and Star Platinum: The World. Look up to lift them, look down to drop them to the floor. The Stand holding them moves with them. This works on players too.
 
 ## The Roka farm

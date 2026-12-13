@@ -157,6 +157,12 @@ const CMM = {
 
 /* ---------------- effects ---------------- */
 const CMX = {
+  /* a hit that i-frames stopped: a small pale flash where it would have landed */
+  _blkT: 0,
+  block(p) {
+    const now = performance.now(); if (now - this._blkT < 180) return; this._blkT = now;
+    FX.ring(p.clone().add(V3(0, 1.1, 0)), '#e8fff0', 0.7, 0.22);
+  },
   _glow: null,
   glowTex() {
     if (this._glow) return this._glow;
@@ -551,7 +557,9 @@ const CMK = {
     if (!StandCtl.summoned && this.busy()) this.reset();
   },
   casing() { },
-  onDamage(d, from) { if (this.invT > 0 || this.cut) return 0; return d; },
+  /* i-frames: nothing outside the move can hit you while one of its animations plays. Losing a Karate round still hurts. */
+  iframes() { return !!(this.invT > 0 || this.up || this.floatDown || this.kar || this.lunge || this.inv || this.cut); },
+  onDamage(d, from) { if (this._selfHit) return d; if (this.iframes()) { if (from) CMX.block(Player.pos); return 0; } return d; },
   preMove() {
     const P = Player;
     // coming back down after Up: quick, but slow at the very end so the landing doesn't hurt
@@ -757,7 +765,7 @@ const CMK = {
       Player.kick -= 0.02;
     } else if (res === 'them') {
       K.losses++; K.act = 5;
-      Player.damage(7, x.pos.clone()); Player.kick -= 0.04; K.msg = K.msg || 'TOO SLOW';
+      this._selfHit = true; try { Player.damage(7, x.pos.clone()); } finally { this._selfHit = false; } Player.kick -= 0.04; K.msg = K.msg || 'TOO SLOW';
       if (x.hum && !G3.isP(x)) x._krtP = performance.now() + 300;
       Sfx.punch(Player.pos);
     } else { K.msg = 'NOBODY MOVED'; }

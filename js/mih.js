@@ -545,7 +545,9 @@ const MIHK = {
     if (!StandCtl.summoned && this.busy()) this.reset();
   },
   casing() { },
-  onDamage(d) { return this.run || (this.us && this.us.ph !== 'kick') ? 0 : d; },
+  /* i-frames: nothing can hit you while one of the moves' animations plays (Universal Reset only while you cast it) */
+  iframes() { return !!(this.run || this.us || this.ls || (this.act === 6 && this.actT > 0)); },
+  onDamage(d, from) { if (this.iframes()) { if (from && typeof CMX !== 'undefined') CMX.block(Player.pos); return 0; } return d; },
   preMove() {
     const P = Player;
     const U = this.us;
@@ -885,6 +887,16 @@ Object.assign(KITS, { mih: MIHK });
     if (!kind && UR.resetDeath) UR.resetDeath = false;
     return r;
   };
+  /* i-frames against other players too: while your own move's animation plays, their grabs, holds,
+     pins and knockbacks don't take you (a release still goes through). Every kit that has iframes() gets this. */
+  SK.iframed = function () { const K = StandCtl.kit(); return !!(K && K.iframes && StandCtl.summoned && K.iframes()); };
+  if (typeof PHold !== 'undefined') {
+    const pho0 = PHold.on;
+    PHold.on = function (m, d) {
+      if (d && !d.rel && SK.iframed()) return;
+      return pho0.apply(this, arguments);
+    };
+  }
   /* the owner of a person makes them kneel when a teammate's Let's Split lands */
   if (typeof SX !== 'undefined') {
     const sxa0 = SX.apply;
@@ -900,7 +912,7 @@ Object.assign(KITS, { mih: MIHK });
     Coop.onDmg = function (m) {
       const d = (m && m.data) || {};
       if (!m.sameTab && d.t === this.me() && this.live() && !OpenWorld.downing) {
-        if (StandCtl.id === 'mih' && MIHK.run) return;
+        if (SK.iframed && SK.iframed()) return;   // i-frames: any kit's animated move
         if (d.k === 'mihk') {
           const rp = this.remotes.get(m.peer); if (!rp) return;
           if (Player.protT > 0 && Player.protT < 5) return;
