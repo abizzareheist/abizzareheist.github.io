@@ -190,6 +190,57 @@ Press **P** to strike a random JoJo pose. The camera swings out to a third-perso
 
 The Grateful Dead is bigger now, about a third larger, and still walks on its claws.
 
+## Burning
+
+Fire is new. Anyone set alight burns for a few seconds, with flames on their head, shoulders, hands and knees and smoke rising off them, and keeps taking damage until it goes out. People on fire panic and flail. Fire left on the ground sets alight anyone who walks through it, explosions start fires, and anyone soaked (November Rain's water) won't catch at all.
+
+If you're on fire, the edges of your screen glow orange and flames lick up from the bottom of your view. Hold **C** (crouch) to stop, drop and roll, which puts it out three times faster. Water puts it out at once, and rain helps. Your own fire never burns you. The flames fade and flicker gently rather than flashing.
+
+## Magician's Red (Legendary)
+
+A muscular salmon-skinned body with the head of a fiery bird: a red comb, a hooked yellow beak that opens when it breathes fire, and fierce eyes. Its legs are wrapped in flames above curled red boots, and it has dark bands on its wrists and clawed hands. It shapes fire.
+
+| Key | Move |
+| --- | --- |
+| M1 | Flame Punch. A burning punch that sets them alight. |
+| 1 | Crossfire Hurricane. Three flaming ankhs fly from its beak, curve toward people, burst where they land and leave fire on the ground. |
+| 2 | Red Bind. Ropes of fire shoot out and tie up whoever you aim at (up to 20 m). They're held and burning for 3 seconds, then the ropes snap with a blast. You can't be hurt while it holds them. |
+| 3 | Life Detector. A cross of flame floats in its hands. For 12 seconds everything alive within 15 m shows through walls with its distance, even the invisible, and the arm of the cross pointing their way grows. 3 again puts it out. |
+| 4 | Crossfire Hurricane Special. It breathes one giant ankh that splits into eight smaller ones, and each hunts down someone nearby. You can't be hurt while it breathes. |
+
+## Hierophant Green (Legendary)
+
+A green body with a pattern of veins like the skin of a melon, with white armor on its shoulders, chest, knees and shins, a white mask over its mouth and yellow eyes. It glows faintly, floats with one knee raised, and holds its hands together to gather emeralds between them. It's made of strings.
+
+| Key | Move |
+| --- | --- |
+| M1 | Emerald Shot. Flicks three emeralds. |
+| 1 | Emerald Splash. A burst of sixteen emeralds. |
+| 2 | Tentacle. Its body unwinds into a string that catches whoever you aim at, lifts them, slams them down and drags them to you. Aim at a wall instead and it pulls you there. |
+| 3 | Barrier. Strings stretch across everything within 20 m for 30 seconds. Anyone who touches one gets shot from both ends of it. 3 again pulls them back. |
+| 4 | 20 m Emerald Splash. It rises over you, every string fires at everyone inside the web at once, then one huge wave of emeralds. |
+
+**Ricochets.** Fire emeralds into your Barrier and they bounce off the strings toward the nearest enemy you can see. Each bounce makes them faster and hit harder, up to five bounces, with a green flash and a ping where they hit the string.
+
+## Silver Chariot (Legendary)
+
+A knight in silver plate armor with a visored helm, spiked round shoulder guards and a cup-hilted rapier. Under the armor is a slim dark body with a gold ribcage, a finned helmet, one big round shoulder guard and gold rings at its joints.
+
+It has two modes. Press **4** and the armor bursts off and clatters to the ground; press 4 again and it flies back on.
+
+- **Heavy (armor on):** you take 25% less damage.
+- **Light (armor off):** you move 30% faster, every attack is quicker and it leaves afterimages, but you take 30% more damage. Its Hora Rush comes from every side at once.
+
+| Key | Move |
+| --- | --- |
+| M1 | Rapier. Thrusts and slashes in a combo. While the blade is out, it bashes with the hilt. |
+| 1 | Hora Rush. A storm of thrusts. In light mode, its afterimages surround them and stab from every side. |
+| 2 | Sword Launch. The blade fires off the hilt, goes through people, ricochets off walls twice, then flies back. Press 2 again to call it early. |
+| 3 | En Garde. A one-second parry. Bullets glance off, fireballs and emeralds are cut out of the air, and anyone who swings at you is run through. |
+| 4 | Armor off / armor on. Taking it off knocks back everyone close. You can't be hurt while the armor comes off or goes on. |
+
+All three are in the Mysterious Arrow pool as Legendary Stands.
+
 ## The Roka farm
 
 A green door in Darby's vault leads to an orchard of Roka trees. These are tall trunks wrapped tight like rope, long thorny branches, a green bud closed over the top, and spiky pink rokas hanging off the branches. The farm is a small idle tycoon that earns a little extra money.
@@ -230,7 +281,7 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | W A S D | Move (swim in deep water) |
 | Shift | Run, or swim harder |
 | Space | Jump |
-| C | Crouch |
+| C | Crouch (on fire: hold to roll the flames out) |
 | E | Use, talk, get in cars, climb ladders |
 | V | Pick up or set down the thing in front of you (click throws it) |
 | Left mouse | Shoot, punch, Stand attack |
