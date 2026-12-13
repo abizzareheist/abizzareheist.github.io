@@ -425,7 +425,6 @@ const MDK = {
     StandCtl.cd.mdu = 28;
     this.tu = { t: 3.5 };
     Sfx.tone({ freq: 1500, type: 'square', gain: 0.03, dur: 0.02 });
-    FX.text(Player.pos.clone().add(V3(0, 2.0, 0)).addScaledVector(StandCtl.fwd(), 1.5), 'GO ON. SHOOT.', '#ff8fbf', 0.3, 1.2);
   },
   /* something from range was about to hit me: true = it doesn't */
   longHit(from, rp) {

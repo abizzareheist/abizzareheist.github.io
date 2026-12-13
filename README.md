@@ -100,11 +100,36 @@ Mandom isn't a fighter. It's a pink studded dome strapped to your right shoulder
 | 3 | The True Man's World: your eye flashes red, a tumbleweed rolls past, the screen turns gold and a bird flies overhead. Whoever you looked at the longest gets locked on. You draw a revolver (always the revolver) and your aim stays on their head. You get 4 seconds to land all 6 shots, 10 damage each. Land all six and they're stunned, holding their head, while you dash in and crack them with the revolver butt. CLONK: they ragdoll, and a player's screen blurs for 6 seconds. |
 | 4 | Well, this was truly unfortunate: you hold up the watch. If a ranged attack hits you (a shot, a throw, a blast, or anything from more than a few metres away), time rewinds to just before it landed and the shot comes again, but this time you dodge it. Then for 6 seconds every ranged hit that would land on you is dodged for 0 damage. Close-range hits still land. |
 
+## Evolutions and the Loca
+
+Some Stands can evolve. Evolved Stands get a new rarity above all the others, **Beyonder** (aqua). You can't roll them from an arrow. The only way to get one is a **Loca**: a heavy, ribbed fruit striped green and red.
+
+- Open your bag and click the Loca, then **Eat the Loca**. You have to be in the hideout: you walk to the middle of the room and take a bite, in the same scene as using an arrow.
+- **75%** your Stand evolves. **20%** nothing happens. **5%** your Stand is gone. It asks first, and suggests storing a copy with Darby before you eat.
+- So far: Star Platinum evolves into **Star Platinum: The World**. More evolutions are coming.
+
+## Star Platinum: The World (Beyonder)
+
+Star Platinum after a Loca: lavender-blue body, blue face, gold headband, white scarf and hand wraps, gold shoulder pads, big orange knee pads and white boots.
+
+| Key | Move |
+| --- | --- |
+| M1 | Punch. |
+| 1 | Time Blitz: hold 1 to see where you'll land (up to 11 m ahead, stops at walls). Let go and you blink there in a flash of stopped time; time doesn't actually stop. Anyone in your path gets grabbed by the neck by a second Star Platinum: The World for 3 seconds. Meanwhile you can move, put your Stand away, shoot them or punch them with your own fists. Then it kicks them away as a ragdoll. |
+| 2 | Panic Time Stop: time stops right away for 1.5 seconds, with no cinematic. |
+| 3 | I'm Wide Open: brace for up to 2.6 seconds. If a bullet or punch hits you, it doesn't land. Instead you appear behind the attacker, and Star Platinum: The World punches their back and breaks it with a knee. NPCs can never walk again. Players can't use their legs for 8 seconds. |
+| 4 | Yare Yare Daze: dash forward and grab the first person you reach by the neck, while it punches their face with both fists. Then you drop them and it drop kicks them sideways as a ragdoll. You appear right above them, and it spikes them into the ground, leaving a crater. You can't be hurt during the whole move. |
+
+It also moves freely in anyone else's stopped time, with no mashing needed.
+
+**Grabs follow your aim.** Every grab now follows where you look, up and down as well as left and right: HUSTLE, Star Platinum's chokehold, Hermit Purple, The Hand, White Snake and Star Platinum: The World. Look up to lift them, look down to drop them to the floor. The Stand holding them moves with them. This works on players too.
+
 ## The Roka farm
 
 A green door in Darby's vault leads to an orchard of Roka trees. These are tall trunks wrapped tight like rope, long thorny branches, a green bud closed over the top, and spiky pink rokas hanging off the branches. The farm is a small idle tycoon that earns a little extra money.
 
 - **Tooru** looks after the orchard. The first time you visit he introduces himself, then walks you through the basics when you start the farm. Click him (or his stall) to chat and sell, or press "How it works" to hear the basics again.
+- **Tooru's gift**: at the end of his tutorial, Tooru hands you a gift box to open on the spot. If you finished the tutorial before gifts existed, you get yours on your next visit. Inside: 50% a nice load of cash, 40% free rokas (30 minutes of your farm's picking, so it grows with your upgrades), 5% a FAT stack of cash, 5% a Loca.
 - **Workers** walk out to the trees, pick the ripe rokas with their tools, carry them back in baskets and tip them into the bin. You can watch every trip, and the fruit grows back.
 - **Click what you want to upgrade.** There's no big menu. Each upgrade card opens only when you click the thing it belongs to (Esc, the X or a click on empty ground closes it):
   - a worker: hire more workers, faster working, better tools (garden shears up to golden shears), bigger baskets
