@@ -178,6 +178,18 @@ Both are in the Mysterious Arrow pool. They're the first Legendary Stands, so ar
 
 **Grabs follow your aim.** Every grab now follows where you look, up and down as well as left and right: HUSTLE, Star Platinum's chokehold, Hermit Purple, The Hand, White Snake and Star Platinum: The World. Look up to lift them, look down to drop them to the floor. The Stand holding them moves with them. This works on players too.
 
+## JoJo poses
+
+Press **P** to strike a random JoJo pose. The camera swings out to a third-person shot, low and from the front, so you can see yourself. Move the mouse to swing the camera around you.
+
+- There are 26 poses: pointing straight at the camera, a hand over the face with the back arched, a knee up high, arms crossed in an X, fixing your hair with a hand on your hip, a high kick, a deep bow, a hero landing, and more. Each one is picked at random, can be flipped left to right, and varies a little each time.
+- If your Stand is out, it strikes a pose of its own. It can hang upside down over your head, tumble in the air, circle you, lounge on its side, tower over you or copy your pose. Stands without a human body float, spin and tilt instead.
+- Summon your Stand mid-pose and it appears already posed.
+- Press P again to change pose (there's a short hidden cooldown). Moving, jumping, crouching, attacking, using a move or item, or getting hit ends the pose.
+- Purple menacing letters drift up around anyone posing. Everyone sees your poses, and you see theirs.
+
+The Grateful Dead is bigger now, about a third larger, and still walks on its claws.
+
 ## The Roka farm
 
 A green door in Darby's vault leads to an orchard of Roka trees. These are tall trunks wrapped tight like rope, long thorny branches, a green bud closed over the top, and spiky pink rokas hanging off the branches. The farm is a small idle tycoon that earns a little extra money.
@@ -231,6 +243,7 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | 3 / 4 (casing) | Your two casing moves |
 | G / H / B | Use the utility in that slot (C4: throw it, or plant it on whoever or whatever is in front of you) |
 | X | Set off every C4 charge you have out |
+| P | Strike a random JoJo pose |
 | Esc | Pause (can't be rebound) |
 
 While your Stand is out, the gun and fist squares at the bottom are hidden. The panel on the right lists your Stand's moves with their keys and cooldown bars.

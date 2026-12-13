@@ -470,8 +470,10 @@ const GDM = {
       tubes.push(g);
     }
     hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-    const root = new THREE.Group(); root.add(hum.root); hum.root.position.y = -0.22;
-    return { root, hum, j: J, M, X, eyes, claws, tubes, kit: 'gd', kind: 'gd', side: 1, preview: { s: 0.85, y: 0.1 }, idle(t, dt) { GDM.pose(this, 0, t, dt || 1 / 60); } };
+    // a big Stand: the whole body scaled up, lifted so its lowest claw stays where it was
+    const GS = 1.32, baseY = -0.22 + 0.334 * (GS - 1);
+    const root = new THREE.Group(); root.add(hum.root); hum.root.scale.setScalar(GS); hum.root.position.y = baseY;
+    return { root, hum, j: J, M, X, eyes, claws, tubes, baseY, kit: 'gd', kind: 'gd', side: 1, preview: { s: 0.66, y: 0.1 }, idle(t, dt) { GDM.pose(this, 0, t, dt || 1 / 60); } };
   },
   /* 0 walking on its hands · 1 claw swipe · 2 scuttle · 3 gripping a face · 4 letting the haze out
      5 eyes open (Body Heat) · 6 rearing up · 7 claws into the ground */
@@ -496,8 +498,8 @@ const GDM = {
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
     // a slow heave while it waits, a bob as it walks
-    if (act === 0) m.hum.root.position.y = -0.22 + Math.sin(t * 1.7) * 0.02 + Math.abs(Math.sin(w)) * a * 0.06;
-    else m.hum.root.position.y = damp(m.hum.root.position.y, -0.22, 10, dt);
+    if (act === 0) m.hum.root.position.y = m.baseY + Math.sin(t * 1.7) * 0.02 + Math.abs(Math.sin(w)) * a * 0.06;
+    else m.hum.root.position.y = damp(m.hum.root.position.y, m.baseY, 10, dt);
     // claws: open on the ground, closed round a face
     const c = m._curl = damp(m._curl || 0, curl, 12, dt);
     for (const k of ['L', 'R']) for (const F of m.claws[k]) { F.f.rotation.x = F.base - c * 0.35; F.j.rotation.x = -c * 0.9; }
