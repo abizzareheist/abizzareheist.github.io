@@ -1158,7 +1158,7 @@ const OpenWorld = {
       const d = Math.hypot(e.pos.x - P.x, e.pos.z - P.z);
       e.root.visible = d < (e.ow === 'ped' ? 70 : 115);
       if (e.dead) continue;
-      if (e.ow === 'ped') { if (e.clerk || e.shopper) { if (d > 95) { if (e.shop && e.shop.clerk === e) e.shop.clerk = null; Enemies.remove(e); } continue; } if (d > 95) { Enemies.remove(e); continue; } peds++; }
+      if (e.ow === 'ped') { if (e.clerk || e.shopper || e._venue) { if (d > 95 && !e._venue) { if (e.shop && e.shop.clerk === e) e.shop.clerk = null; Enemies.remove(e); } continue; } if (d > 95) { Enemies.remove(e); continue; } peds++; }
       else if (e.ow === 'cop') { if (d > (S ? 140 : 100)) { Enemies.remove(e); continue; } cops++; }
       else if (e.ow === 'assassin' && d > 150) Enemies.remove(e);
     }

@@ -282,9 +282,9 @@ const OAHU = {
     { name: 'Middle St', x: -150, z0: -150, z1: 90 }, { name: 'Kalihi St', x: -90, z0: -150, z1: 90 }, { name: 'Mokauea St', x: -30, z0: -150, z1: 90 },
     { name: 'Gulick Ave', x: 30, z0: -150, z1: 90 }, { name: 'Puuhale Rd', x: 90, z0: -150, z1: 90 }, { name: 'Waiakamilo Rd', x: 150, z0: -150, z1: 90 },
     { name: 'Kalihi Kai Rd', x: 210, z0: -150, z1: 90 }, { name: 'Sand Island Rd', x: 270, z0: -150, z1: 90 },
-    { name: 'Aolele St', x: -222, z0: 30, z1: 116 },
+    { name: 'Aolele St', x: -222, z0: 30, z1: 116 }, { name: 'Lagoon Dr', x: -338, z0: -150, z1: 116 },
     { name: 'Kam IV Rd', z: -150, x0: -150, x1: 270 }, { name: 'School St', z: -90, x0: -150, x1: 270 }, { name: 'King St', z: -30, x0: -150, x1: 270 },
-    { name: 'Dillingham Blvd', z: 30, x0: -326, x1: 270 }, { name: 'Nimitz Hwy', z: 90, x0: -222, x1: 270 }
+    { name: 'Dillingham Blvd', z: 30, x0: -594, x1: 270 }, { name: 'Nimitz Hwy', z: 90, x0: -222, x1: 270 }
   ]
 };
 function oahuRoadAt(x, z) {
@@ -324,7 +324,7 @@ function buildOahu() {
   const W = newWorld({ bg: '#a9cde3', kind: 'oahu' });
   const S = W.scene;
   S.fog = new THREE.Fog('#c4d8e4', 180, 1700);
-  W.bounds = { minX: -332, maxX: 476, minZ: -158, maxZ: 123.4 };
+  W.bounds = { minX: -600, maxX: 476, minZ: -158, maxZ: 123.4 };
   const B = new Batch(W);
   const rr = mulberry32(20261204);
   const rf = (a, b) => a + rr() * (b - a), ri = (a, b) => a + Math.floor(rr() * (b - a + 1)), rp = a => a[Math.floor(rr() * a.length)];
@@ -390,16 +390,16 @@ function buildOahu() {
 
   /* ---------- the ground ---------- */
   // (the strip along the sea wall leaves a gap where Keehi Beach runs down into the water)
-  B.plane(M.asph, -336, -175, 1700, 123.4, 0, 9, { big: true });
+  B.plane(M.asph, -602, -175, 1700, 123.4, 0, 9, { big: true });
   B.plane(M.asph, -336, 123.4, -150, 126, 0, 9); B.plane(M.asph, -96, 123.4, 1700, 126, 0, 9, { big: true });
-  B.plane(std('#ffffff', 1, 0, { map: OT.grass() }), -470, -175, -336, 126, 0, 8, { big: true });
+  // (the grass that ran west of here is the new airport now: airport.js)
   B.plane(std('#ffffff', 1, 0, { map: OT.grass() }), -900, -175, 1700, -158.2, 0.02, 8, { big: true });
   // sea wall along the south shore and the harbour edge to the west
-  B.box(M.conc, 350, 2.0, 2.0, -325, -1.1, 125.0, { uv: [4, 4], big: true, cast: false });
+  B.box(M.conc, 192, 2.0, 2.0, -246, -1.1, 125.0, { uv: [4, 4], big: true, cast: false });
   B.box(M.conc, 1796, 2.0, 2.0, 802, -1.1, 125.0, { uv: [4, 4], big: true, cast: false });
-  B.box(M.conc, 2, 2.0, 302, -471, -1.1, -24, { uv: [4, 4], cast: false });
+  B.box(M.conc, 2, 2.0, 361, -603, -1.1, 5.5, { uv: [4, 4], cast: false });
   // edges of the playable area: retaining wall north, sound wall east, airport fence west, sea rail south
-  B.box(M.concD, 820, 2.4, 1.2, 72, 0, -159.4, { uv: [4, 2.4], col: true });
+  B.box(M.concD, 1086, 2.4, 1.2, -61, 0, -159.4, { uv: [4, 2.4], col: true });
   B.box(M.conc, 1.4, 5.2, 300, 477.2, 0, -16, { uv: [4, 5.2], col: true });
 
   /* ---------- road network, markings, crosswalks ---------- */
@@ -449,6 +449,9 @@ function buildOahu() {
   blocks.push({ x0: -216, x1: -156, z0: 36, z1: 84, kind: 'rental', id: 'rental' });
   blocks.push({ x0: -332, x1: -156, z0: -158, z1: 24, kind: 'airind', id: 'airind' });
   blocks.push({ x0: -332, x1: -228, z0: 36, z1: 123, kind: 'airport', id: 'airport' });
+  // the bigger map: air cargo row north of Dillingham, the main terminal south of it (airport.js)
+  blocks.push({ x0: -594, x1: -344, z0: -158, z1: 24, kind: 'airind', id: 'cargo' });
+  blocks.push({ x0: -594, x1: -344, z0: 36, z1: 104, kind: 'airport', id: 'hnl' });
   blocks.push({ x0: -216, x1: -156, z0: -158, z1: -156, kind: 'none', id: 'none' });
   const blockAt = (i, j) => blocks.find(b => b.i === i && b.j === j);
   for (const b of blocks) {
@@ -1014,7 +1017,7 @@ function buildOahu() {
       for (const s of [0, 1]) { if (along) B.box(M.conc, x1 - x0, 0.9, 0.4, (x0 + x1) / 2, deckY, s ? z1 - 0.2 : z0 + 0.2, { big: true }); else B.box(M.conc, 0.4, 0.9, z1 - z0, s ? x1 - 0.2 : x0 + 0.2, deckY, (z0 + z1) / 2, { big: true }); }
     };
     deck(-1600, -67, -171, -53); deck(-185, -260, -171, -67);
-    const pillar = (x, z, alongX) => { B.box(M.conc, 2.2, deckY - 1.2, 2.2, x, 0, z, x > -335 && z > -160 ? { col: true } : {}); B.box(M.conc, alongX ? 2.6 : 10, 1.0, alongX ? 10 : 2.6, x, deckY - 2.2, z); };
+    const pillar = (x, z, alongX) => { B.box(M.conc, 2.2, deckY - 1.2, 2.2, x, 0, z, x > -605 && z > -160 ? { col: true } : {}); B.box(M.conc, alongX ? 2.6 : 10, 1.0, alongX ? 10 : 2.6, x, deckY - 2.2, z); };
     for (let x = -190; x > -1600; x -= 32) pillar(x, -60, true);
     for (let z = -95; z > -260; z -= 32) pillar(-178, z, false);
     // cars on the viaduct
@@ -1099,7 +1102,7 @@ function buildOahu() {
     for (let s = a0 + 4; s <= a1 - 4; s += 29) {
       const x = ns ? r.x + off2 : s, z = ns ? s : r.z + off2;
       if ((ns && net.nodes.some(n => n.x === r.x && Math.abs(n.z - z) < 8.5)) || (!ns && net.nodes.some(n => n.z === r.z && Math.abs(n.x - x) < 8.5))) { prev = null; continue; }
-      if (x < -332 || z < -158) { prev = null; continue; }
+      if (x < -598 || z < -158 || (x < -336 && z > 24)) { prev = null; continue; }
       const P = prop('pole', x, z, { y0: 0, h: 10, r: 0.17, mass: 400, brk: 10, spans: [] });
       B.cyl(M.pole, 0.12, 0.17, 10, x, 0, z, 7, { part: P }); propBox(P, 0.18);
       B.box(M.pole, ns ? 2.2 : 0.14, 0.14, ns ? 0.14 : 2.2, x, 9.1, z, { part: P });
@@ -1374,6 +1377,8 @@ function buildOahu() {
 
   // the beach, piers, lighthouse, hotel and fountain plaza (landmarks.js)
   if (typeof Landmarks !== 'undefined') Landmarks.build(LK);
+  // the main airport terminal, apron, runway and air cargo row on the new west end (airport.js)
+  if (typeof AirportHNL !== 'undefined') { try { AirportHNL.build(Object.assign({}, SK, { S, M, blocks, int, poi, loc, palmB, tree, fence, wall, glassPane, parkSpot, mk, prop, propBox, rr, ri, rp, fac, TILE })); } catch (e) { console.warn('AirportHNL', e); } }
   // the Naza Space Center (naza.js)
   if (typeof NazaSite !== 'undefined') NazaSite.build(Object.assign({}, SK, { S, blocks, int, poi, loc, palmB, tree, fence, wall, glassPane, parkSpot, rr, ri, rp }));
 

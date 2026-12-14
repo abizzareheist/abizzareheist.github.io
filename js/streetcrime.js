@@ -418,7 +418,7 @@ const SC = {
     if (this.nextT > 0 || busy >= 2) return;
     this.nextT = rand(35, 65);
     const P = Player.pos, r = Math.random(), type = r < 0.45 ? 'mug' : r < 0.72 ? 'robbery' : 'murder';
-    const free = e => e.ow === 'ped' && !e.dead && !e.kd && !e.clerk && !e.shopper && !e._sc && !e._duo && e.ps === 'walk' && e.kindP !== 'jog' && !e.done;
+    const free = e => e.ow === 'ped' && !e.dead && !e.kd && !e.clerk && !e.shopper && !e._venue && !e._sc && !e._duo && e.ps === 'walk' && e.kindP !== 'jog' && !e.done;
     const peds = Enemies.list.filter(free);
     const dP = e => Math.hypot(e.pos.x - P.x, e.pos.z - P.z);
     if (type === 'robbery') {
