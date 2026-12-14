@@ -40,7 +40,7 @@ const BIND_ACTIONS = [
   ['Honk', 'Car horn', 'KeyH', 'Other'],
   ['KeyG', 'Throw carried loot (heists)', 'KeyG', 'Other'],
   ['KeyJ', 'Quest log', 'KeyJ', 'Other'],
-  ['KeyT', 'Spawn menu (training room)', 'KeyT', 'Other']
+  ['KeyT', 'Training panel (training room)', 'KeyT', 'Other']
 ];
 const BIND_NAMES = {
   Space: 'Space', ShiftLeft: 'L Shift', ShiftRight: 'R Shift', ControlLeft: 'L Ctrl', ControlRight: 'R Ctrl', AltLeft: 'L Alt', AltRight: 'R Alt',

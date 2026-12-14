@@ -258,13 +258,77 @@ const HGE = {
 };
 
 /* ======================= the web of strings ======================= */
+/* Each string is drawn like a laser: a bright, near-white green core with a soft green glow round it.
+   It's a flat strip that always turns to face you, and it never gets thinner than a couple of pixels,
+   so strings far away stay crisp lines instead of flickering out. One draw for a whole web. */
+const HGW_VS = `
+attribute vec3 aA;
+attribute vec3 aB;
+attribute vec2 aW;
+uniform float uPx;
+varying float vX;
+varying float vG;
+varying float vU;
+varying float vL;
+varying float vSeed;
+void main() {
+  vec3 dir = aB - aA;
+  vec3 P = aA + dir * position.x;
+  vec3 toCam = cameraPosition - P;
+  vec3 side = cross(dir, toCam);
+  float sl = length(side);
+  side = sl > 1e-6 ? side / sl : vec3(0.0, 1.0, 0.0);
+  float hw = max(0.045, length(toCam) * uPx) * aW.x * (1.0 + 0.8 * aW.y);
+  P += side * position.y * hw;
+  vX = position.y; vG = aW.y; vU = position.x; vL = length(dir); vSeed = aA.x * 1.7 + aB.z * 0.9;
+  gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.0);
+}`;
+const HGW_FS = `
+uniform float uT;
+varying float vX;
+varying float vG;
+varying float vU;
+varying float vL;
+varying float vSeed;
+void main() {
+  float x = abs(vX);
+  float inner = 1.0 - smoothstep(0.03, 0.13, x);
+  float core = 1.0 - smoothstep(0.1, 0.34, x);
+  float halo = exp(-x * 3.0) * (1.0 - smoothstep(0.7, 1.0, x));
+  // a slow, faint light running along the string (no flashing)
+  float run = 0.9 + 0.1 * sin(vU * vL * 0.8 - uT * 3.0 + vSeed);
+  vec3 green = vec3(0.1, 0.95, 0.28);
+  // a white-green hot line in the middle of a vivid green core
+  vec3 col = mix(green * 1.15, vec3(0.8, 1.0, 0.75) * 1.2, inner * (0.75 + 0.25 * vG));
+  // the core covers what's behind it, and the glow tints it a little, so strings still read against bright daylight walls
+  float a = max(core * 0.96, halo * 0.3) * run;
+  vec3 rgb = col * core * run * (1.0 + 0.4 * vG) + green * halo * (1.0 - core) * (0.5 + 0.45 * vG) * run;
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(rgb, a);
+}`;
 const HGW = {
-  webs: new Map(), geo: null, mat: null, hot: null,
+  webs: new Map(), bgeo: null, bmat: null,
   mats() {
-    if (this.geo) return;
-    this.geo = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true);
-    this.mat = new THREE.MeshBasicMaterial({ color: '#5cff8e', transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending });
-    this.hot = new THREE.MeshBasicMaterial({ color: '#e6ffe9', transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+    if (this.bmat) return;
+    // one strip, 24 steps along it and two sides across; each string is an instance stretched between its ends
+    const g = new THREE.BufferGeometry(), N = 24, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { pos.push(i / N, -1, 0, i / N, 1, 0); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    this.bgeo = g;
+    this.bmat = new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uPx: { value: 0.006 } }, vertexShader: HGW_VS, fragmentShader: HGW_FS,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
+    });
+  },
+  beams(n) {
+    const g = new THREE.InstancedBufferGeometry();
+    g.index = this.bgeo.index; g.setAttribute('position', this.bgeo.getAttribute('position'));
+    const dyn = (k) => new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n) * k), k).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('aA', dyn(3)); g.setAttribute('aB', dyn(3)); g.setAttribute('aW', dyn(2));
+    g.instanceCount = n;
+    const m = new THREE.Mesh(g, this.bmat); m.frustumCulled = false; m.renderOrder = 4;
+    return m;
   },
   /* where strings can be tied: shot out in every direction from c, to the first wall (or down to the ground) */
   anchors(c, n) {
@@ -295,11 +359,10 @@ const HGW = {
   },
   make(key, pairs, life, mine, from) {
     this.mats(); this.drop(key);
-    const g = new THREE.Group(); R.scene.add(g);
+    const g = this.beams(pairs.length); R.scene.add(g);
     const strings = pairs.map(([a, b], i) => {
-      const o = new THREE.Mesh(this.geo, this.mat); o.frustumCulled = false; g.add(o);
       const d = b.clone().sub(a), L = d.length();
-      return { i, a, b, d: d.normalize(), L, alive: true, glow: 0, m: o, k: 0, dl: rand(0, 0.25) };
+      return { i, a, b, d: d.normalize(), L, alive: true, glow: 0, gk: 0, cut: 0, k: 0, dl: rand(0, 0.25) };
     });
     const W = { key, g, strings, t: 0, life, mine, from: from ? from.clone() : null, c: from ? from.clone() : pairs.length ? pairs[0][0].clone() : V3(), chk: 0, hot: new Map() };
     if (strings.length) { const c = V3(); for (const s of strings) c.add(s.a).add(s.b); W.c = c.multiplyScalar(1 / (strings.length * 2)); if (from) W.c.lerp(from, 0.5); }
@@ -308,6 +371,9 @@ const HGW = {
   drop(key) {
     const W = this.webs.get(key); if (!W) return;
     if (W.g.parent) W.g.parent.remove(W.g);
+    // the strip shape is shared; only this web's own per-string data goes
+    for (const k of ['aA', 'aB', 'aW']) W.g.geometry.deleteAttribute(k);
+    W.g.geometry.dispose();
     this.webs.delete(key);
   },
   /* the first live string an emerald's step passes over */
@@ -326,25 +392,38 @@ const HGW = {
   snap(key, i) {
     const W = this.webs.get(key); if (!W) return;
     const S = W.strings[i]; if (!S || !S.alive) return;
-    S.alive = false;
-    const o = S.m, mid = S.a.clone().lerp(S.b, 0.5);
+    S.alive = false; S.cut = 0.3;   // it thins away over a third of a second
+    const mid = S.a.clone().lerp(S.b, 0.5);
     FX.particles(mid, 5, FX.geo.spark, FX.mat('#8dffb0', true), 3, 0.25, 4);
-    FX.add(o, 0.3, (q) => { const k = q.t / q.life; o.scale.x = o.scale.z = 0.012 * (1 - k); });
   },
   update(dt) {
+    if (this.bmat) {
+      this.bmat.uniforms.uT.value += dt;
+      // at least ~4 pixels of glow either side, whatever the distance
+      const cam = R.camera; this.bmat.uniforms.uPx.value = 4.2 * 2 * Math.tan((cam.fov || 70) * Math.PI / 360) / Math.max(300, innerHeight);
+    }
     for (const [key, W] of this.webs) {
       W.t += dt;
       if (W.t > W.life) { this.drop(key); if (key === 'me' && Coop.live && Coop.live()) Coop.emit('fx', { k: 'hgx', i: -1 }); continue; }
-      const fade = Math.min(1, (W.life - W.t) / 1.5);
+      const fade = Math.min(1, (W.life - W.t) / 1.5), G = W.g.geometry;
+      const A = G.getAttribute('aA'), B = G.getAttribute('aB'), Wd = G.getAttribute('aW');
       for (const S of W.strings) {
-        if (!S.alive) continue;
-        if (S.k < 1) S.k = Math.min(1, Math.max(0, (W.t - S.dl) / 0.35));
-        const kk = smooth(S.k), a = W.from && S.k < 1 ? W.from.clone().lerp(S.a, kk) : S.a, b = W.from && S.k < 1 ? W.from.clone().lerp(S.b, kk) : S.b;
-        const o = S.m, L = a.distanceTo(b);
-        o.position.copy(a).lerp(b, 0.5); o.quaternion.setFromUnitVectors(_hgY, _hgV.copy(b).sub(a).normalize());
-        const th = (S.glow > 0 ? 0.02 : 0.011) * fade; o.scale.set(th, Math.max(0.01, L), th);
-        if (S.glow > 0) { S.glow -= dt; o.material = this.hot; } else o.material = this.mat;
+        const j = S.i;
+        let w = 0;
+        if (S.alive) {
+          if (S.k < 1) S.k = Math.min(1, Math.max(0, (W.t - S.dl) / 0.35));
+          w = fade;
+        } else if (S.cut > 0) { S.cut = Math.max(0, S.cut - dt); w = fade * S.cut / 0.3; }
+        if (w <= 0) { Wd.setXY(j, 0, 0); continue; }
+        const kk = smooth(S.k), a = W.from && S.k < 1 ? _hgV.copy(W.from).lerp(S.a, kk) : S.a;
+        A.setXYZ(j, a.x, a.y, a.z);
+        const b = W.from && S.k < 1 ? _hgV.copy(W.from).lerp(S.b, kk) : S.b;
+        B.setXYZ(j, b.x, b.y, b.z);
+        if (S.glow > 0) S.glow -= dt;
+        S.gk = damp(S.gk, S.glow > 0 ? 1 : 0, 14, dt);
+        Wd.setXY(j, w, S.gk);
       }
+      A.needsUpdate = true; B.needsUpdate = true; Wd.needsUpdate = true;
       if (W.mine) this.trip(W, dt);
     }
   },

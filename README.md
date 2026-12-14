@@ -212,6 +212,8 @@ A muscular salmon-skinned body with the head of a fiery bird: a red comb, a hook
 
 A green body with a pattern of veins like the skin of a melon, with white armor on its shoulders, chest, knees and shins, a white mask over its mouth and yellow eyes. It glows faintly, floats with one knee raised, and holds its hands together to gather emeralds between them. It's made of strings.
 
+Its strings look like green lasers: a pale, bright core with a soft green glow, thin and crisp from far away. They brighten for a moment when something touches them.
+
 | Key | Move |
 | --- | --- |
 | M1 | Emerald Shot. Flicks three emeralds. |
@@ -240,6 +242,27 @@ It has two modes. Press **4** and the armor bursts off and clatters to the groun
 | 4 | Armor off / armor on. Taking it off knocks back everyone close. You can't be hurt while the armor comes off or goes on. |
 
 All three are in the Mysterious Arrow pool as Legendary Stands.
+
+## Training panel: try any Stand
+
+In the training room, press **T** for the training panel. As well as sending in Howler agents, it lists every Stand in the game, sorted by rarity, and anyone can pick one to try. Press R to summon it.
+
+- **No cooldowns** and **Can't be hurt** switches for testing.
+- **Your own Stand** puts yours back.
+- Nothing is saved. When you leave the training room, your own Stand comes back (or none, if you don't have one yet), and both switches turn off.
+
+## Voice chat
+
+Proximity voice chat: players near you in Oahu and on your heists hear you, louder the closer they are. Full volume within 5 m, fading out at 60 m, and coming from where they stand. A small sound sign shows over the head of whoever is talking, and a mic light at the bottom left turns green while you're heard.
+
+- After you customize your look, the game asks "Would you like to be able to speak?". Players already past that are asked once when they next come back.
+- Settings, Voice chat: turn your mic on or off, set how loud others are (0 to 200%), and turn calling out your Stand on or off.
+- You only send sound while you're talking. Hearing others needs no mic.
+- It needs a browser with WebCodecs (Chrome or Edge). On claude.ai, the page isn't allowed to use your microphone, so there you can hear others but not talk; the GitHub Pages copy has both.
+
+### Calling out your Stand
+
+With your mic on and your Stand put away, say its name and it comes out. English, Japanese, and English in a Japanese accent all work ("Silver Chariot", "シルバーチャリオッツ", "Silva Charioto"). Only your own Stand's name counts, matched by how it sounds. It uses the browser's speech recognition (claude.ai's dictation on claude.ai).
 
 ## The Roka farm
 
@@ -289,12 +312,13 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | F | Reload |
 | Q | Next gun |
 | 1 / 2 | Gun / fists |
-| R | Summon your Stand |
+| R | Summon your Stand (or, with voice chat on, say its name) |
 | 1 2 3 4 (Stand out) | Stand moves |
 | 3 / 4 (casing) | Your two casing moves |
 | G / H / B | Use the utility in that slot (C4: throw it, or plant it on whoever or whatever is in front of you) |
 | X | Set off every C4 charge you have out |
 | P | Strike a random JoJo pose |
+| T (training room) | Training panel: send in agents, or try out any Stand |
 | Esc | Pause (can't be rebound) |
 
 While your Stand is out, the gun and fist squares at the bottom are hidden. The panel on the right lists your Stand's moves with their keys and cooldown bars.

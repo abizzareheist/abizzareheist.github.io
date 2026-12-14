@@ -769,10 +769,10 @@ const Training = {
     Sfx.ambience('training');
     Player.maxHp = 100; Player.reset(W.spawn, W.yaw); Player.loadout({}); StandCtl.setup();
     HUD.show({ vitals: true, ammo: true, hotbar: true, xhair: true, stand: !!StandCtl.id, objective: true });
-    UI.objective('Training room', 'T: summon Howler agents · R: Stand · 1 gun · 2 fists · Esc: pause');
+    UI.objective('Training room', 'T: training panel (agents, try any Stand) · R: Stand · 1 gun · 2 fists · Esc: pause');
     Game.fps = true;
     await UI.fade(false, 600);
-    UI.dlg.say('Paco Lovelantes', 'Press T and I\'ll send in some Howler punks. Go wild, hermano.', { pitch: 200, auto: 2800 }).then(() => UI.dlg.hide());
+    UI.dlg.say('Paco Lovelantes', 'Press T and I\'ll send in some Howler punks, or let you try out any Stand. Go wild, hermano.', { pitch: 200, auto: 2800 }).then(() => UI.dlg.hide());
     await Game.requestControl();
   },
   civs: [],
@@ -790,7 +790,7 @@ const Training = {
     setTimeout(() => { Game.suppressPause = false; }, 300);
     const spawn = (type, n = 1) => { for (let i = 0; i < n; i++) { const sp = pick(this.W.enemySpots).clone().add(V3(rand(-1.5, 1.5), 0, rand(-1.5, 1.5))); Enemies.add(new Enemy(type, sp, { yaw: 0 })); FX.puff(sp.clone().add(V3(0, 1, 0)), '#9a95a8', 2, 1); } Sfx.whoosh(); };
     UI.openMenu({
-      who: 'Summon', sub: 'Paco sends in Howler agents for practice', render: (b) => {
+      who: 'Training panel', sub: 'Send in Howler agents, or try out any Stand', render: (b) => {
         const g = h('div', { class: 'grid' });
         const card = (t, d, fn) => g.append(h('div', { class: 'box card', onclick: () => { Sfx.click(); fn(); } }, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)));
         card('Standing dummy', 'Does not move or fight back.', () => spawn('dummy'));
@@ -802,6 +802,7 @@ const Training = {
         card(Player.stealth ? 'Stop casing practice' : 'Casing practice', Player.stealth ? 'Back to normal training: mask off, bystanders leave.' : 'Unmasked, with bystanders around. Try your Stand\'s casing moves on 3 and 4. Shift masks up.', () => this.casing(!Player.stealth));
         card('Heal and refill', 'Full health, armor and ammo.', () => { Player.hp = Player.maxHp; Player.armor = Player.maxArmor; if (Player.gun) { Player.gun.mag = Player.gun.def.mag; Player.gun.reserve = Player.gun.def.reserve; } StandCtl.cd = { punch: 0, barrage: 0, special: 0 }; });
         b.append(g, h('div', { class: 'muted', style: 'font-size:13px;margin-top:12px' }, 'Task progress only counts during heists.'));
+        if (typeof TryStand !== 'undefined') TryStand.section(b);
         b.append(h('button', { class: 'btn gold', style: 'margin-top:12px', onclick: () => { UI.closeMenu(); } }, 'Back to training'));
       }, onClose: () => { if (Game.mode === this) { $('#clickPlay').hidden = false; Game.requestControl(); } }
     });
