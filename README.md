@@ -256,6 +256,7 @@ In the training room, press **T** for the training panel. As well as sending in 
 Proximity voice chat: players near you in Oahu and on your heists hear you, louder the closer they are. Full volume within 5 m, fading out at 60 m, and coming from where they stand. A small sound sign shows over the head of whoever is talking, and a mic light at the bottom left turns green while you're heard.
 
 - After you customize your look, the game asks "Would you like to be able to speak?". Players already past that are asked once when they next come back.
+- Press **T** any time you can play to turn your mic on or off (you can rebind it). Once you mute it, the mic light shows a red, crossed-out mic. In the training room T opens the training panel instead; nobody can hear you there anyway.
 - Settings, Voice chat: turn your mic on or off, set how loud others are (0 to 200%), and turn calling out your Stand on or off.
 - You only send sound while you're talking. Hearing others needs no mic.
 - It needs a browser with WebCodecs (Chrome or Edge). On claude.ai, the page isn't allowed to use your microphone, so there you can hear others but not talk; the GitHub Pages copy has both.
@@ -318,7 +319,7 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | G / H / B | Use the utility in that slot (C4: throw it, or plant it on whoever or whatever is in front of you) |
 | X | Set off every C4 charge you have out |
 | P | Strike a random JoJo pose |
-| T (training room) | Training panel: send in agents, or try out any Stand |
+| T | Voice chat: mic on / off (in the training room: the training panel, to send in agents or try any Stand) |
 | Esc | Pause (can't be rebound) |
 
 While your Stand is out, the gun and fist squares at the bottom are hidden. The panel on the right lists your Stand's moves with their keys and cooldown bars.

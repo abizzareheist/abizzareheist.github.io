@@ -224,16 +224,42 @@ const VC = {
       else P.pan.setPosition(x, y, z);
     }
   },
-  /* my mic light, bottom left: grey while quiet, green while I'm heard */
+  /* my mic light, bottom left: grey while quiet, green while I'm heard, red and crossed out once I've muted it */
+  everOn: false, icon: '',
   hud(r) {
-    const show = this.state === 'on' && !!r && !$('#hud').hidden;
+    if (this.state === 'on') this.everOn = true;
+    const muted = !VCS.get().mic && this.everOn;
+    const show = (this.state === 'on' || muted) && !!r && !$('#hud').hidden;
     if (!this.el) {
       if (!show) return;
       this.css();
-      this.el = h('div', { id: 'vcMe', title: 'Voice chat' }); this.el.innerHTML = VC_MIC_SVG; document.body.append(this.el);
+      this.el = h('div', { id: 'vcMe', title: 'Voice chat' }); document.body.append(this.el);
     }
     this.el.hidden = !show;
-    if (show) this.el.classList.toggle('on', this.live);
+    if (!show) return;
+    const icon = muted ? 'off' : 'on';
+    if (icon !== this.icon) { this.icon = icon; this.el.innerHTML = muted ? VC_MUTE_SVG : VC_MIC_SVG; this.el.classList.toggle('mute', muted); }
+    this.el.classList.toggle('on', !muted && this.live);
+  },
+  /* the mic key (T unless rebound): mic on or off, from anywhere you can play.
+     Runs inside the key press itself, since claude.ai's dictation can only start there. */
+  toggleMic() {
+    const on = !VCS.get().mic, key = typeof Binds !== 'undefined' ? Binds.label('VoiceMic') : 'T';
+    VCS.set('asked', true); VCS.set('mic', on);
+    Sfx.click && Sfx.click();
+    if (on) {
+      VCall.off = false; VCall.failAt = 0;
+      if (VCall.eng === 'dict') VCall.kick(true);
+      UI.toast('Turning your mic on...', '', 1200);
+      this.enableMic().then(ok => {
+        if (!VCS.get().mic) return;
+        VCall.kick(true);
+        UI.toast(ok ? `Mic on: players near you can hear you. ${key} mutes it.` : this.why, ok ? 'gold' : '', ok ? 2400 : 5200);
+      });
+    } else {
+      this.stopMic(); this.state = 'off'; this.why = ''; VCall.stop();
+      UI.toast(`Mic off: nobody can hear you. ${key} turns it back on.`, '', 2400);
+    }
   },
   css() {
     if ($('#vcCss')) return;
@@ -241,6 +267,7 @@ const VC = {
 #vcMe{position:fixed;left:max(22px,env(safe-area-inset-left,0px));bottom:118px;z-index:12;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(10,9,8,.7);border:1px solid rgba(255,255,255,.16);pointer-events:none;transition:background-color .15s,border-color .15s,box-shadow .15s}
 #vcMe svg{width:16px;height:16px}
 #vcMe.on{background:rgba(20,70,36,.85);border-color:#55f08a;box-shadow:0 0 10px rgba(85,240,138,.55)}
+#vcMe.mute{background:rgba(60,14,14,.8);border-color:#e05a4f}
 #vcAsk{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(5,4,8,.62);backdrop-filter:blur(2px);padding:16px;font-family:var(--ui)}
 #vcAsk .box{max-width:470px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 #vcAsk .t{font:900 21px/1.2 var(--ui);color:var(--gold);letter-spacing:.02em}
@@ -262,7 +289,7 @@ const VC = {
       const el = h('div', { id: 'vcAsk' }, h('div', { class: 'box' }, icon,
         h('div', { class: 't' }, 'Would you like to be able to speak?'),
         h('div', { class: 'd' }, 'Allowing your microphone turns on proximity voice chat: players near you in Oahu and on your heists hear you, louder the closer they are. With your Stand put away, you can also call out its name to summon it.'),
-        h('div', { class: 'n' }, 'You can change this, and how loud others are, any time in Settings.'),
+        h('div', { class: 'n' }, `Press ${typeof Binds !== 'undefined' ? Binds.label('VoiceMic') : 'T'} any time to turn your mic on or off. Settings has this too, and how loud others are.`),
         h('div', { class: 'row' }, yes, no)));
       yes.onclick = e => {
         e.preventDefault(); Sfx.click && Sfx.click();
@@ -285,6 +312,8 @@ const VC = {
   }
 };
 const _vcF = new THREE.Vector3(), _vcU = new THREE.Vector3();
+// the same microphone, crossed out
+const VC_MUTE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffd9d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#ffd9d4" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/><path d="M4 3l16 18" stroke="#e05a4f" stroke-width="2.6"/></svg>';
 // a microphone, drawn (no emoji or font glyphs)
 const VC_MIC_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e8f5ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#e8f5ea" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>';
 
@@ -470,6 +499,17 @@ const VCall = {
   };
   addEventListener('pointerdown', onGesture, true);
   addEventListener('keydown', onGesture, true);
+  // the mic key: only while playing (not in menus or text boxes), and not in the training room, where T is its panel
+  const micKey = (code, e) => {
+    if (typeof Binds === 'undefined' || !Binds.is(code, 'VoiceMic')) return;
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (typing || !Game.fps || UI.menuOpen || VC.asking || $('#vcAsk')) return;
+    if (typeof Training !== 'undefined' && Game.mode === Training) return;
+    if (typeof Player !== 'undefined' && !Player.enabled) return;
+    VC.toggleMic();
+  };
+  addEventListener('keydown', e => { if (!e.repeat) micKey(e.code, e); }, true);
+  addEventListener('mousedown', e => micKey('Mouse' + e.button, e), true);
   setTimeout(() => VCall.init(), 600);
 
   // someone talking: a small sound sign over their head
@@ -535,7 +575,7 @@ const VCall = {
         VC.enableMic().then(() => { VCall.kick(true); note.textContent = VC.statusLine(); });
       } else { VCS.set('mic', false); VC.stopMic(); VC.state = 'off'; VC.why = ''; VCall.stop(); note.textContent = VC.statusLine(); }
     };
-    grp.append(h('label', { class: 'setTog' }, h('span', {}, 'Use my microphone'), mic), note);
+    grp.append(h('label', { class: 'setTog' }, h('span', {}, `Use my microphone (${typeof Binds !== 'undefined' ? Binds.label('VoiceMic') : 'T'} turns it on and off while you play)`), mic), note);
     const vol = h('input', { type: 'range', min: 0, max: 2, step: 0.05, value: s.vol });
     const out = h('span', { style: 'min-width:44px;text-align:right' }, Math.round(s.vol * 100) + '%');
     vol.oninput = () => { VC.setVol(+vol.value); out.textContent = Math.round(+vol.value * 100) + '%'; };
