@@ -248,6 +248,54 @@ It has two modes. Press **4** and the armor bursts off and clatters to the groun
 
 All three are in the Mysterious Arrow pool as Legendary Stands.
 
+## Pearl Jam (Epic)
+
+A crew of little tomato critters with drippy caps and striped stems, riding on your shoulder. Pearl Jam never hurts anyone. It's a chef: it whips up a dish and throws it, and whoever catches it eats it. Every dish cures something and leaves you stronger. Trust the chef.
+
+| Key | Move |
+| --- | --- |
+| M1 | A word from the chef: a compliment, or advice on what to eat first. |
+| 1 | Caprese salad. |
+| 2 | Spaghetti alla puttanesca. |
+| 3 | A cold fruit popsicle. |
+| 4 | Lamb chop with apple sauce. |
+
+Dishes that miss land on a plate on the ground. Walk up and press **E** to eat it yourself. What happens after the first bite is between you and the chef.
+
+## Kiss (Legendary)
+
+A plum-suited fighter with a gold head crowned by four tubes, a pink scarf and gold armor. Kiss puts lip-shaped stickers on things. Anything with a sticker on it becomes two. Peel the sticker off and the copy snaps back into the original, hard.
+
+| Key | Move |
+| --- | --- |
+| M1 | Punch. |
+| 1 | Throw a sticker. On a car, a crate, a prop or a wall, it makes a copy beside it. On the floor, a pillar shoots up (stand on it and it flings you). On a person, they grow a second head, arm or leg. Up to four at once. |
+| 2 | Peel. Every copy snaps home. A copied body part tears back into place; a copied object slams into the original and crushes anyone caught between them. |
+| 3 | Self sticker. Kiss slaps one on you and leaves a copy of you behind. Press 3 again to be yanked back to it, flattening anyone in the way. |
+| 4 | Rush. Kiss grabs whoever is in front of you, slaps a sticker on their face, pummels them, then rips it off. |
+
+## Death 13 (Mythical)
+
+A grinning reaper that only exists in dreams: a dark purple cloak with nobody inside, gold shoulders, three gold rings at the collar, a pink fishnet front, gold gauntlets, a clown mask with empty eyes and a red nose, a tall mitre, and a huge silver scythe.
+
+Out in the world no Stand comes out at all. **R** gives you a sleep spray.
+
+- **Hold M1** on someone for about six seconds. They get drowsy, slow down and yawn, then collapse asleep. Nobody can hurt a sleeper, not even you, and a sleeping player can't call their Stand.
+- **E** beside a sleeper: you lie down too, and you both wake up in their dream, a pastel carnival with a Ferris wheel, a carousel, a big top and balloons everywhere. Find them.
+- **R** in the dream summons Death 13. You can't be hurt in there. They can't use their Stand.
+
+| Key | Move |
+| --- | --- |
+| M1 | Scythe. |
+| 1 | Birdcage. A gold birdcage drops on them and holds them. |
+| 2 | Claw Machine. A giant claw grabs them, hauls them up high and lets go. |
+| 3 | Anything Can Happen. A jack-in-the-box launches them, a strongman's mallet flattens them, balloons carry them off and pop, or the carousel horses stampede. |
+| 4 | LALI-HO! Death 13 rises up behind them, huge, and brings the scythe down. |
+
+The dream lasts 15 seconds. Then you both wake up where you fell asleep, and every wound from the dream is real. If they died in there, they don't wake up. The spray needs 30 seconds after a dream.
+
+Pearl Jam, Kiss and Death 13 are all in the Mysterious Arrow pool.
+
 ## Training panel: try any Stand
 
 In the training room, press **T** for the training panel. As well as sending in Howler agents, it lists every Stand in the game, sorted by rarity, and anyone can pick one to try. Press R to summon it.
