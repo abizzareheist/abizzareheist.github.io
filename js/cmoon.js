@@ -310,42 +310,52 @@ const GF = {
     }
   },
   /* cars: off the road and sideways into whatever is there */
-  flipCar(c, g, byMe) {
-    if (!c || c.disposed || c.driver === 'player') return;
-    c._gf = { g: V3(g.x, 0, g.z).normalize(), fv: 0, dist: 0, landed: false, t: 0, y0: c.y, byMe: !!byMe };
+  flipCar(c, g, byMe, by) {
+    if (!c || c.disposed) return;
+    c._gf = { g: V3(g.x, 0, g.z).normalize(), fv: 0, dist: 0, landed: false, t: 0, y0: c.y, byMe: !!byMe, by: by || null };
     this.cars.add(c); c.air = true; c.vy = 0; c.vel.set(0, 0, 0); c.parkBrake = false;
+    if (c === OpenWorld.car) UI.toast('Gravity turned sideways, car and all!', 'gold', 2200);
   },
   unflipCar(c) { if (!c._gf) return; delete c._gf; this.cars.delete(c); c.air = true; c.vy = 0; c.vel.multiplyScalar(0.2); },
+  /* the car I'm driving isn't moved by Traffic: it falls in driveUpdate, the same way */
+  mineCar(c) { return c === OpenWorld.car; },
   carPre(dt) {
     for (const c of this.cars) {
-      if (c.disposed || !Traffic.cars.includes(c) || c.driver === 'player') { this.cars.delete(c); if (c._gf) delete c._gf; continue; }
-      const F = c._gf; F.t += dt; c.air = true;
-      if (!F.landed) F.fv = Math.min(F.fv + 17 * dt, 30);
-      const v = F.landed ? 0.4 : F.fv;
-      c.vel.set(F.g.x * v, 0, F.g.z * v);
-      c.vy = 21 * dt + clamp(F.y0 + 1.1 - c.y, -1, 1) * 2.5;
-      c.yawRate = 0; c.pitchV = 0; c.rollV = 0;
-      const f = c.fwd(_cmV), rgt = c.right(_cmV2), gf = F.g.dot(f), gr = F.g.dot(rgt);
-      let tp = 0, tr = 0; if (Math.abs(gf) > Math.abs(gr)) tp = gf > 0 ? -Math.PI / 2 : Math.PI / 2; else tr = -gr > 0 ? Math.PI / 2 : -Math.PI / 2;
-      c.pitch = damp(c.pitch, tp, 5, dt); c.roll = damp(c.roll, tr, 5, dt);
-      F.px = c.pos.x; F.pz = c.pos.z;
+      if (c.disposed || !Traffic.cars.includes(c)) { this.cars.delete(c); if (c._gf) delete c._gf; continue; }
+      if (!this.mineCar(c)) this.carPreOne(c, dt);
     }
   },
+  carPreOne(c, dt) {
+    const F = c._gf; F.t += dt; c.air = true;
+    if (!F.landed) F.fv = Math.min(F.fv + 17 * dt, 30);
+    const v = F.landed ? 0.4 : F.fv;
+    c.vel.set(F.g.x * v, 0, F.g.z * v);
+    c.vy = 21 * dt + clamp(F.y0 + 1.1 - c.y, -1, 1) * 2.5;
+    c.yawRate = 0; c.pitchV = 0; c.rollV = 0;
+    const f = c.fwd(_cmV), rgt = c.right(_cmV2), gf = F.g.dot(f), gr = F.g.dot(rgt);
+    let tp = 0, tr = 0; if (Math.abs(gf) > Math.abs(gr)) tp = gf > 0 ? -Math.PI / 2 : Math.PI / 2; else tr = -gr > 0 ? Math.PI / 2 : -Math.PI / 2;
+    c.pitch = damp(c.pitch, tp, 5, dt); c.roll = damp(c.roll, tr, 5, dt);
+    F.px = c.pos.x; F.pz = c.pos.z;
+  },
   carPost(dt) {
-    for (const c of this.cars) {
-      const F = c._gf; if (!F || F.px == null) continue;
-      const moved = (c.pos.x - F.px) * F.g.x + (c.pos.z - F.pz) * F.g.z;
-      if (!F.landed) {
-        if (moved > 0) F.dist += moved;
-        if (F.fv > 2 && moved < F.fv * dt * 0.3) {
-          F.landed = true; const p = V3(c.pos.x, c.y + 1, c.pos.z);
-          if (F.byMe || !Coop.live()) c.hit(clamp((F.dist - 2) * 9, 0, 500), p, { crash: true, byPlayer: F.byMe });
-          if (c.impact) try { c.impact(Math.min(20, F.fv), null); } catch (e) { }
-          CMX.dust(p, 14); CMX.thud(p, 0.8); F.fv = 0; F.dist = 0;
-        } else if (F.dist > 85 || F.t > 9) this.unflipCar(c);
-      }
-      if (c._gf && F.t > this.MAX) this.unflipCar(c);
+    for (const c of this.cars) if (c._gf && !this.mineCar(c)) this.carPostOne(c, dt);
+  },
+  carPostOne(c, dt) {
+    const F = c._gf; if (!F || F.px == null) return;
+    const moved = (c.pos.x - F.px) * F.g.x + (c.pos.z - F.pz) * F.g.z, mine = this.mineCar(c);
+    if (!F.landed) {
+      if (moved > 0) F.dist += moved;
+      if (F.fv > 2 && moved < F.fv * dt * 0.3) {
+        F.landed = true; const p = V3(c.pos.x, c.y + 1, c.pos.z), dmg = clamp((F.dist - 2) * 9, 0, 500);
+        // whoever owns the car decides what the crash does to it: the caster for traffic, me for the car I'm in
+        if (mine && F.by && Coop.remotes.get(F.by)) Coop.hitBy = { peer: F.by, n: Coop.remotes.get(F.by).n, t: performance.now() };
+        if (F.byMe || mine || !Coop.live()) c.hit(dmg, p, { crash: true, byPlayer: F.byMe });
+        if (c.impact) try { c.impact(Math.min(20, F.fv), null); } catch (e) { }
+        if (mine && OpenWorld.car === c && dmg > 20 && Player.hurtInCar) Player.hurtInCar(clamp(dmg * 0.12, 0, 45), p);
+        CMX.dust(p, 14); CMX.thud(p, 0.8); F.fv = 0; F.dist = 0;
+      } else if (F.dist > 85 || F.t > 9) this.unflipCar(c);
     }
+    if (c._gf && F.t > this.MAX) this.unflipCar(c);
   },
   /* loose things: street furniture breaks free, debris and dropped goods fly too */
   flipBody(B, g, byMe) { if (!B || B._gf) return; B._gf = { g: V3(g.x, 0, g.z).normalize(), t: 0, byMe: !!byMe }; this.bodies.add(B); if (B.wake) B.wake(); B.life = Math.max(B.life, B.t + 40); },
@@ -362,10 +372,11 @@ const GF = {
     }
   },
   /* flip, or put back, the cars and things in a radius (mine, or a message about someone else's) */
-  things(p, r, fb, on, byMe) {
+  things(p, r, fb, on, byMe, by) {
     if (typeof Traffic !== 'undefined' && Traffic.cars) for (const c of Traffic.cars) {
-      if (xzDist(c.pos, p) > r + 2) continue;
-      if (on) this.flipCar(c, this.dir(p, c.pos, fb), byMe); else this.unflipCar(c);
+      // putting gravity back also reaches the cars that caster threw, however far they went
+      if (xzDist(c.pos, p) > r + 2 && !(!on && c._gf && by && c._gf.by === by)) continue;
+      if (on) this.flipCar(c, this.dir(p, c.pos, fb), byMe, by); else this.unflipCar(c);
     }
     if (typeof Destruct === 'undefined' || !Destruct.bodies) return;
     if (on) {
@@ -928,6 +939,17 @@ Object.assign(KITS, { cmoon: CMK });
     return r;
   };
   if (typeof Traffic !== 'undefined') { const tu0 = Traffic.update; Traffic.update = function (dt) { if (GF.cars.size) GF.carPre(dt); const r = tu0.apply(this, arguments); if (GF.cars.size) GF.carPost(dt); return r; }; }
+  // the car I'm driving falls sideways too, with me in it: the wheel and pedals do nothing until it lands
+  if (typeof Car !== 'undefined') {
+    const sim0 = Car.prototype.sim;
+    Car.prototype.sim = function (dt, thr, st, hand) {
+      if (!this._gf || this !== OpenWorld.car || !GF.cars.has(this)) return sim0.apply(this, arguments);
+      GF.carPreOne(this, dt);
+      const F = this._gf, r = sim0.call(this, dt, F && F.landed ? thr * 0.15 : 0, F && F.landed ? st * 0.3 : 0, false);
+      if (this._gf) GF.carPostOne(this, dt);
+      return r;
+    };
+  }
   if (typeof Destruct !== 'undefined') { const du0 = Destruct.update; Destruct.update = function (dt) { try { GF.bodyPre(dt); } catch (e) { } return du0.apply(this, arguments); }; }
   // every frame: input first (Invert can take some of it away), then the camera and the clean-up
   const gf0 = Game.frame;
@@ -1067,8 +1089,13 @@ Object.assign(KITS, { cmoon: CMK });
     const on0 = PHold.on;
     PHold.on = function (m, d) {
       const r = on0.apply(this, arguments);
-      if (Array.isArray(d.gf) && d.gf.length === 2 && d.gf.every(Number.isFinite)) GF.flipE(Player, V3(d.gf[0], 0, d.gf[1]), false);
-      else if (d.gf === 0 && Player._gf) GF.unflipE(Player);
+      if (Array.isArray(d.gf) && d.gf.length === 2 && d.gf.every(Number.isFinite)) {
+        // in a car (or on a bike) the whole thing goes sideways with me in it
+        const myCar = Game.mode === OpenWorld && OpenWorld.car;
+        if (myCar) { if (!myCar._gf) GF.flipCar(myCar, V3(d.gf[0], 0, d.gf[1]), false, m.peer); }
+        else GF.flipE(Player, V3(d.gf[0], 0, d.gf[1]), false);
+      }
+      else if (d.gf === 0) { if (Player._gf) GF.unflipE(Player); if (OpenWorld.car && OpenWorld.car._gf) GF.unflipCar(OpenWorld.car); }
       if (Number.isFinite(+d.vy) && d.vy !== undefined && d.vy !== null) { if (Player._gf) GF.unflipE(Player); this.h = null; Player.vel.y = clamp(+d.vy, -40, 20); Player.onGround = false; }
       if (d.kq) KRTV.on(m, d);
       if (d.cmi) CMI.on(d);
@@ -1103,7 +1130,7 @@ Object.assign(KITS, { cmoon: CMK });
         if (m.sameTab || !this.live() || !v3ok(d.p)) return;
         const p = V3(d.p[0], d.p[1], d.p[2]); if (p.distanceTo(Player.pos) > 150) return;
         const f = Array.isArray(d.f) ? V3(+d.f[0] || 0, 0, +d.f[1] || 1) : V3(0, 0, 1);
-        GF.things(p, clamp(+d.r || 16, 4, 20), f, !!d.s, false);
+        GF.things(p, clamp(+d.r || 16, 4, 20), f, !!d.s, false, m.peer);
         GF.npcs(p, clamp(+d.r || 16, 4, 20), f, !!d.s, m.peer);
         if (d.s) CMX.wave(p, '#7dff6a'); return;
       }

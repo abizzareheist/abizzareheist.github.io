@@ -688,6 +688,11 @@ const OpenWorld = {
     if (Math.abs(R.camera.fov - wantFov) > 0.3) R.setFov(damp(R.camera.fov, wantFov, 3, dt));
     if (on && Input.pressed('Honk')) this.honk(c);
     if (on && Input.pressed('KeyE') && !this.carIntOpt) this.exitCar();
+    else if (on && this.carIntOpt) {
+      // parked in a bay that has its own hold-E action: a quick tap of E still gets you out
+      if (Input.pressed('KeyE')) this._eTap = 0;
+      if (this._eTap != null) { if (Input.held('KeyE')) { this._eTap += dt; if (this._eTap > 0.35) this._eTap = null; } else { this._eTap = null; this.exitCar(); } }
+    } else this._eTap = null;
     // traffic offences only matter if a cop sees them
     if (c.speed > 23) this.crime('speeding');
     let jn = null; for (const n of this.W.net.nodes) if (n.light && Math.abs(c.pos.x - n.x) < 6.5 && Math.abs(c.pos.z - n.z) < 6.5) { jn = n; break; }
@@ -773,7 +778,7 @@ const OpenWorld = {
         Combat.damageEnemy(e, v * 11, { dir, force: v * 0.45, push: dir.clone().multiplyScalar(0.6), byMe, kind: 'car' });
         Sfx.punch(e.pos); c.vel.multiplyScalar(0.9); c.hit(v * 2, null, {});
       }
-      if (!this.car && !this.downing && Player.protT <= 0 && Math.abs(Player.pos.x - c.pos.x) < reach && Math.abs(Player.pos.z - c.pos.z) < reach && c.contains(Player.pos, 0.25) && v > 4) {
+      if (!this.car && !(typeof Ride !== 'undefined' && Ride.on) && !this.downing && Player.protT <= 0 && Math.abs(Player.pos.x - c.pos.x) < reach && Math.abs(Player.pos.z - c.pos.z) < reach && c.contains(Player.pos, 0.25) && v > 4) {
         Player.damage(v * 2.4, c.pos); Player.protT = 0.7; const d = Player.pos.clone().sub(c.pos); d.y = 0; d.normalize();
         if (v > 9 && !StreetLife.tum) {
           // a real hit sends you over the hood and down the road

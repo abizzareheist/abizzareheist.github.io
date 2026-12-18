@@ -296,6 +296,15 @@ The dream lasts 15 seconds. Then you both wake up where you fell asleep, and eve
 
 Pearl Jam, Kiss and Death 13 are all in the Mysterious Arrow pool.
 
+## Multiplayer fixes: cars and Stands
+
+- **Riding as a passenger:** the driver speeding up no longer runs you over from inside the car. Nothing in the street can knock you out of your seat, and other cars don't hit you through the doors.
+- **Getting out of a car:** pressing E in a stopped car could put you straight back in, because the same key press also hit "Get in" (or "Ride with" for passengers). The press is now used up when you get out. In the plate-swap bay, a quick tap of E gets you out and holding E still swaps the plates.
+- **No more knockdowns in a car:** blasts and Stand knockbacks no longer start a tumble while you sit in a car. On a motorcycle you come off the bike first, then roll.
+- **C-MOON's Gravity Shift reaches drivers:** it throws the car sideways with the driver still inside. It also works on a car that was already thrown before someone got in, and putting gravity back reaches every car that caster threw, however far it flew. Everyone sees the car tip over the same way.
+- **Parked cars match for everyone:** each parking spot now holds the same car on every screen. When someone takes a car, it leaves the kerb for everyone else. When they get out, it stays where they left it instead of vanishing. A car a Stand throws follows the thrower's screen, so it lands in the same place for everybody.
+- Every Stand was run against a second player: all 23, every move, with no errors on either screen.
+
 ## Training panel: try any Stand
 
 In the training room, press **T** for the training panel. As well as sending in Howler agents, it lists every Stand in the game, sorted by rarity, and anyone can pick one to try. Press R to summon it.

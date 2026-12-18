@@ -437,7 +437,7 @@ const CarPvp = {
   update(dt) {
     const OW = OpenWorld; if (!Coop.live() || !Coop.cars.size) return;
     for (const [peer, t] of this.cd) if (t - dt <= 0) this.cd.delete(peer); else this.cd.set(peer, t - dt);
-    const me = OW.car, foot = !me && !OW.downing && !StreetLife.tum && Player.hp > 0 && !(typeof Sea !== 'undefined' && Sea.swimming);
+    const me = OW.car, riding = typeof Ride !== 'undefined' && Ride.on, foot = !me && !riding && !OW.downing && !StreetLife.tum && Player.hp > 0 && !(typeof Sea !== 'undefined' && Sea.swimming);
     for (const [peer, C] of Coop.cars) {
       const rp = Coop.remotes.get(peer); if (!rp || !rp.cv) continue;
       const p = C.m.root.position;
@@ -474,7 +474,7 @@ const CarPvp = {
     }
     // I drove into them: thump
     if (me && me.speed > 4.5) for (const rp of Coop.remotes.values()) {
-      if (rp.cv || rp.dn || rp.rg || this.cd.has('me' + rp.peer)) continue;
+      if (rp.cv || rp.dn || rp.rg || (typeof Ride !== 'undefined' && Ride.of(rp)) || this.cd.has('me' + rp.peer)) continue;
       const c = Math.cos(me.yaw), s = Math.sin(me.yaw), ox = rp.pos.x - me.pos.x, oz = rp.pos.z - me.pos.z;
       if (Math.abs(ox * c - oz * s) < me.T.w / 2 + 0.35 && Math.abs(ox * s + oz * c) < me.T.len / 2 + 0.35 && Math.abs(rp.pos.y - me.y) < 1.6) {
         this.cd.set('me' + rp.peer, 1.2); Sfx.noise({ type: 'lowpass', freq: 380, gain: 0.6, dur: 0.16 }); OW.shake(0.35); me.vel.multiplyScalar(0.88);
@@ -608,10 +608,16 @@ const CarPvp = {
     for (const [, s] of near) {
       if (added >= room) break;
       if (!early) { if (looks++ > 10) break; if (PvpView.seen(s.x, OAHU.SLAB, s.z, 3)) continue; }
-      const r = Math.random(), type = s.type || (s.types ? pick(s.types) : r < 0.56 ? 'compact' : r < 0.82 ? 'suv' : r < 0.9 && s.kind !== 'street' ? 'truck' : 'moto');
-      const fam = s.fixed && s.type === 'compact';
-      s.car = Traffic.add(new Car(type, { x: s.x, z: s.z, yaw: s.yaw, color: s.color, driver: null, spot: s, locked: fam ? false : undefined }));
-      if (fam) s.car.family = true;
+      // every screen rolls the same car for the same spot (see MPCars in mpfix.js), so the street looks the same to everyone
+      const idx = this.spots.indexOf(s);
+      const mk = () => {
+        const r = Math.random(), type = s.type || (s.types ? pick(s.types) : r < 0.56 ? 'compact' : r < 0.82 ? 'suv' : r < 0.9 && s.kind !== 'street' ? 'truck' : 'moto');
+        const fam = s.fixed && s.type === 'compact';
+        s.car = Traffic.add(new Car(type, { x: s.x, z: s.z, yaw: s.yaw, color: s.color, driver: null, spot: s, locked: fam ? false : undefined }));
+        if (fam) s.car.family = true;
+      };
+      if (typeof MPCars !== 'undefined') MPCars.seeded('spot' + idx + ':' + MPCars.hour(), mk); else mk();
+      s.car.sid = 'p' + idx;
       added++;
     }
   };

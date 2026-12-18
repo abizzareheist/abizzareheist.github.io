@@ -167,7 +167,7 @@ const Ride = {
   stop(why) {
     if (!this.on) return;
     const C = Coop.cars.get(this.peer);
-    this.on = false;
+    this.on = false; delete Input.down.KeyE;   // the same E must not "Ride with" them again
     if (C) { const ps = Seat.pseat(C.m.dummy).getWorldPosition(V3()), ds = C.m.dummy.getWorldPosition(V3()), out = V3(ps.x - ds.x, 0, ps.z - ds.z); if (out.lengthSq() < 1e-4) out.set(1, 0, 0); out.normalize(); const p = ps.addScaledVector(out, C.T.w / 2 + 0.5); Player.pos.set(p.x, C.m.root.position.y, p.z); Player.vel.set(C.vel.x * 0.4, 0, C.vel.z * 0.4); Player.yaw = Math.atan2(-out.x, -out.z); }
     this.peer = null;
     Player.pitch = -0.05; Player.camLock = false; Player.onGround = true;
@@ -259,7 +259,8 @@ const PJack = {
   Car.prototype.dispose = function () { if (!this.T.bike) { Seat.clear(this.dummy); Seat.clear(this.dummy, 'pas'); Seat.npc.delete(this); } return cd0.apply(this, arguments); };
   // getting out of my car: my body goes with me
   const ex0 = OpenWorld.exitCar;
-  OpenWorld.exitCar = function () { const c = this.car; const r = ex0.apply(this, arguments); if (c && !c.T.bike) { const o = c.dummy.userData.occ; if (o && o.who === 'me') Seat.clear(c.dummy); Seat.clear(c.dummy, 'pas'); } return r; };
+  // the E that got you out is used up: the "Get in" prompt right beside the door must not put you straight back in
+  OpenWorld.exitCar = function () { const c = this.car; const r = ex0.apply(this, arguments); if (c && !this.car) delete Input.down.KeyE; if (c && !c.T.bike) { const o = c.dummy.userData.occ; if (o && o.who === 'me') Seat.clear(c.dummy); Seat.clear(c.dummy, 'pas'); } return r; };
   // another player's car going away takes its people with it
   if (typeof Coop !== 'undefined') {
     const dc0 = Coop.dropCar;
@@ -294,6 +295,17 @@ const PJack = {
   // riding replaces walking
   const pu0 = Player.update;
   Player.update = function (dt) { if (Ride.on && Game.mode === OpenWorld) return Ride.update(dt); return pu0.apply(this, arguments); };
+  // a passenger is inside the car: nothing in the street can knock them over in there
+  if (typeof StreetLife !== 'undefined' && StreetLife.startTumble) {
+    const st0 = StreetLife.startTumble;
+    StreetLife.startTumble = function () {
+      if (Ride.on) return;
+      // in a car you stay in your seat; off a bike you come off it properly before you roll
+      const c = Game.mode === OpenWorld && OpenWorld.car;
+      if (c) { if (!c.T.bike) return; OpenWorld.exitCar(true); }
+      return st0.apply(this, arguments);
+    };
+  }
   // the doors of another player's car: driver's side pulls them out, passenger's side gets in with them
   const fo0 = OpenWorld.footOptions;
   OpenWorld.footOptions = function () {

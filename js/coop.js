@@ -60,7 +60,7 @@ const Coop = {
       p: [+P.x.toFixed(2), +(c ? c.y : P.y).toFixed(2), +P.z.toFixed(2)], r: +Player.yaw.toFixed(2), pi: +Player.pitch.toFixed(2),
       hp: Math.round(Player.hp), st: 0, w: Player.slot, sh: Player.shots, bag: 0, bt: 0, rv: 0, mk: 0,
       sd: StandCtl.summoned ? [StandCtl.id, StandCtl.skin || ''] : 0, sa: StandCtl.summoned ? StandCtl.act : 0,
-      cv: c ? [c.type, c.color, +c.yaw.toFixed(2), +c.vel.x.toFixed(1), +c.vel.z.toFixed(1)] : 0, dn: OW.downing ? 1 : 0,
+      cv: c ? [c.type, c.color, +c.yaw.toFixed(2), +c.vel.x.toFixed(1), +c.vel.z.toFixed(1), +(c.pitch || 0).toFixed(2), +(c.roll || 0).toFixed(2)] : 0, dn: OW.downing ? 1 : 0,
       sw: typeof Sea !== 'undefined' && Sea.swimming ? 1 : 0,
       // knocked flat or dead: where every limb of the ragdoll is, so others see the same fall
       rg: typeof RagSync !== 'undefined' ? RagSync.points() : 0,
@@ -162,6 +162,10 @@ const Coop = {
     C.pos.copy(root.position);
     const yawNow = rp.cv[2] || 0;
     C.yaw = dampAngle(C.yaw, yawNow, 14, dt); root.rotation.y = C.yaw;
+    // tipped over or thrown sideways: the body leans the way theirs does
+    const pW = clamp(+rp.cv[5] || 0, -3.2, 3.2), rW = clamp(+rp.cv[6] || 0, -3.2, 3.2);
+    C.pitch = dampAngle(C.pitch || 0, pW, 10, dt); C.roll = dampAngle(C.roll || 0, rW, 10, dt);
+    if (C.m.tilt) C.m.tilt.rotation.set(C.pitch, 0, C.roll);
     // the wheels roll with the road
     const sp = Math.hypot(vx, vz), fwd = vx * Math.sin(C.yaw) + vz * Math.cos(C.yaw);
     C.spin += fwd / Math.max(0.2, T.wr) * dt;
