@@ -141,17 +141,19 @@ White Snake after a Loca. Green head with a horn, red eyes with spiky yellow las
 
 ## Made in Heaven (Beyonder)
 
-C-Moon after another Loca. Half horse, half humanoid: a white and silver horse with gold clock faces on its head and cheeks and gold and blue ornaments. A muscular humanoid torso rises from its back, holding red reins. The head is teal, with a crown of pink and white feathers.
+C-Moon after another Loca. The front half of a white horse with a humanoid fused on at the waist: clock faces all over it, a feathered crown, and a gold ribbed cable arching out of its back. Time itself speeds up, and only you keep pace.
+
+**Time Acceleration (passive).** Moving, hitting and killing wind up the speedometer at the bottom of the screen. The faster it runs, the faster you run, hit and recover, and past half way you slip attacks without trying. It winds down when you stand still.
 
 | Key | Move |
 | --- | --- |
-| M1 | Punch. |
-| 1 | Unimaginable Speed. Run a circle so fast that anyone touching it is knocked away, or knocked back inside. Then you close in on a random person inside and hit them with a flurry of hoof kicks. They're so fast the blood only comes after they land. |
-| 2 | Let's Split. Dash in a straight line. Whoever you hit stands there, kneels, then their head splits into three quarters and they collapse and die. |
-| 3 | Where Do You Think You're Going? Start slow, then go incredibly fast for 10 seconds, or until you press 3 again to cancel. Anyone you hit takes damage and is thrown aside. Walls you run into get a hole the shape of your body, and cars and motorcycles you hit break instantly. You can't be hurt, and you leave a trail and afterimages. If you don't cancel it, it ends with a 360 sweep so fast it looks like only the afterimages did it. Anyone caught takes heavy damage, and anyone it kills is cut in half. |
-| 4 | Universal Reset (open world only, 5 minute cooldown). The sun starts moving, sets, the moon rises, and it repeats faster and faster for a minute. Eventually the sky is one streak with day and night at once. Your HUD clock blurs and shows how fast time is going. Meanwhile you run faster and your attacks and throws are much quicker. If you're still alive after the minute, everyone starts taking heavy damage. The whole map swirls into a black hole at the centre, buildings and cars included, and everything dies. Then: "The universe... has reset." If you die first, the sun and moon keep racing but slow back to normal. |
+| M1 | Unseen Strikes. You close the gap on whoever you look at, then chop, chop, hooves, and it is behind them with their throat open. The blood comes late. |
+| 1 | Blink of an Eye. The world goes dark and still, you cut through everyone in view, and you are back where you started before anyone bleeds. Then every cut lands at once. |
+| 2 | Knife Storm. Dozens of knives hang in the air all around somebody, then all of them arrive. |
+| 3 | Where Do You Think You're Going? It bends a palm tree back and slings you into godspeed for 8 seconds: up walls, over water, through people and cars. Press 3 again to stop dead with a boom. |
+| 4 | Universal Reset (Oahu only). Locked until you have taken ten lives with Made in Heaven; another player counts as three. Time races, day and night streak past, and a black hole opens in the sky. If you are still standing when it is ready, everyone floats up off the ground and into it: people, cars and you. Then the universe starts over. Taking you down stops it. |
 
-**Animated moves protect you.** While C-Moon or Made in Heaven is in a locked move (Up, Karate, Invert's lunge and cutscene, the gravity cast, Unimaginable Speed, Let's Split, the run, the Universal Reset cast), nothing can hurt or stun you: not NPCs, bullets or other players. A move's own cost still applies, so losing a karate round still hurts.
+**Animated moves protect you.** While C-Moon or Made in Heaven is in a locked move (Up, Karate, Invert's lunge and cutscene, the gravity cast, Blink of an Eye, Knife Storm, the run, Universal Reset), nothing can hurt or stun you: not NPCs, bullets or other players. A move's own cost still applies, so losing a karate round still hurts.
 
 ## The Grateful Dead (Legendary)
 
@@ -182,6 +184,13 @@ A green jester-helmet head with drooping curled horns, a red face with orange sp
 Both are in the Mysterious Arrow pool. They're the first Legendary Stands, so arrows now roll Legendary too.
 
 **Grabs follow your aim.** Every grab now follows where you look, up and down as well as left and right: HUSTLE, Star Platinum's chokehold, Hermit Purple, The Hand, White Snake and Star Platinum: The World. Look up to lift them, look down to drop them to the floor. The Stand holding them moves with them. This works on players too.
+
+## Stand looks
+
+Every humanoid Stand now has a real build (chest, stomach, back, arms and legs with muscle lines) and was checked against its reference, idle and in every attack pose. Their moves did not change.
+
+- Rebuilt: The World (tread straps, diving tanks, clock faces on its hands), Killer Queen (flat crown and plate ears, studded leather, skulls), White Snake (blade crown, collar, GACT bands, loincloth), The Hand (blinder helmet, spiked shoulders, the towel with its money signs), Silver Chariot (full knight's armour), Hierophant Green (emerald body, tube shoulders, white face guard), Mattekudasai (a hopping green bird robot) and Smooth Operators (four yellow robots on tank treads).
+- Reshaped: Magician's Red, C-Moon, The Grateful Dead, Mandom (a net of studs over the dome) and Vitamin C (a mantle of gold nuts).
 
 ## JoJo poses
 

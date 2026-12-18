@@ -16,7 +16,7 @@
        hunts whoever is nearest and blows up when it reaches them
    ===================================================================== */
 STANDS.kq = {
-  name: 'Killer Queen', rarity: 'pinnacle', pal: ['#dccbe6', '#5a2b6e', '#e2b443'], feat: 'kq9', kit: 'kq', cry: 'KILLER QUEEN!', ability: 'Bombs', front: true,
+  name: 'Killer Queen', rarity: 'pinnacle', pal: ['#efd2e6', '#5a2b6e', '#e2b443'], feat: 'kq9', kit: 'kq', cry: 'KILLER QUEEN!', ability: 'Bombs', front: true,
   desc: 'Click to punch. 1 is Touch: a short dash you cannot be hurt during. Anything you brush past (people, cops, players, cars, signs, bins, anything you could pick up) becomes a bomb for 10 seconds. 2 sets down a bomb rock; whoever steps on it sets it off, and it crumbles after 20 seconds. 3 detonates every bomb at once. 4 sends out Sheer Heart Attack for 10 seconds: it chases whoever is closest and explodes when it reaches them.'
 };
 if (!ARROW_POOL.includes('kq')) ARROW_POOL.push('kq');
@@ -44,6 +44,7 @@ function kqSkullTex() {
 }
 
 const KQM = {
+  SG: new THREE.SphereGeometry(1, 8, 6),
   mats(standId, skinId) {
     const M = standMats(standId, skinId), pal = M.pal;
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.48, metalness: 0.08 }, o || {}));
@@ -55,7 +56,7 @@ const KQM = {
       purple: std(purple, { roughness: 0.55, emissive: purple, emissiveIntensity: 0.08 }),
       purpleD: std(SF.mix(purple, '#000000', 0.38), { roughness: 0.6 }),
       gold: std(gold, { metalness: 0.65, roughness: 0.3, emissive: gold, emissiveIntensity: 0.12 }),
-      tan: std('#c9a46a', { roughness: 0.75 }),
+      leather: std(SF.mix(purple, '#0d0a12', 0.82), { roughness: 0.34, metalness: 0.22 }), leatherD: std(SF.mix(purple, '#0d0a12', 0.66), { roughness: 0.42, metalness: 0.18 }), ink: std(SF.mix(skin, '#5c2358', 0.72), { roughness: 0.7 }), wrap: std('#f7f4ee', { roughness: 0.85 }),
       stud: std('#e8e2d2', { metalness: 0.85, roughness: 0.22 }),
       skull: new THREE.MeshStandardMaterial({ map: kqSkullTex(), metalness: 0.6, roughness: 0.32, emissive: gold, emissiveIntensity: 0.1 })
     };
@@ -64,62 +65,75 @@ const KQM = {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.95, r * 0.24, 28), [X.gold, X.skull, X.gold]);
     m.position.set(x, y, z); m.quaternion.setFromUnitVectors(V3(0, 1, 0), n.clone().normalize()); par.add(m); return m;
   },
+  /* Killer Queen: a pale pink, hard-muscled body with a cat's head: a flat crown and two tall pointed ears that
+     carry on from the sides of the face. Black studded leather for the gloves, the crossed belts and the boots,
+     a gold skull on each shoulder, at the buckle, the hips and the backs of the gloves, four short spikes down the
+     back, and white wrapping round the thumbs. */
   model(standId, skinId) {
     const X = this.mats(standId, skinId);
     const hum = new Humanoid({
-      skin: X.skinC, skinMat: X.skin, shirtMat: X.skin, pantsMat: X.skin, shoeMat: X.purple, gloveMat: X.skin, body: 'm', muscle: true,
-      height: 1.07, bulk: 1.22, chestW: 1.08, arm: 1.35, leg: 1.12, sleeves: 'none', hair: 'Bald', hiFace: true,
+      skin: X.skinC, skinMat: X.skin, shirtMat: X.skin, pantsMat: X.skin, shoeMat: X.leather, gloveMat: X.leather, body: 'm', muscle: true,
+      height: 1.09, bulk: 1.24, chestW: 1.14, arm: 1.36, leg: 1.1, sleeves: 'none', hair: 'Bald', hiFace: true,
       face: { skin: X.skinC, eyes: 'Fierce', eyeColor: '#ff4fa8', mouth: 'Neutral', hairColor: '#3a1f48', browColor: '#3a1f48', brow: 1.2, glow: true, lipLine: '#4a2a5c' },
       headMat: tex => new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.08, roughness: 0.45 })
     });
-    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup, L = d.torsoLen;
+    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup, E = Buff.E, sp = J.spine, W = d.tw;
     { const ft = hum.faceTex, fg = (ft.canvas || ft.image).getContext('2d'), k = ft.faceScale || 1; fg.setTransform(k, 0, 0, k, 0, 0); KQM.face(fg, X.skinC); fg.setTransform(1, 0, 0, 1, 0, 0); ft.needsUpdate = true; }
-    const U = new THREE.SphereGeometry(1, 22, 16);
-    const E = (par, mat, x, y, z, sx, sy, sz, ax = 0, ay = 0, az = 0) => { const m = mesh(U, mat, par, x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(ax, ay, az); return m; };
+    Buff.noEars(hum); const { fz } = Buff.body(hum, { mat: X.skin, line: X.ink, hips: X.leather, waist: 0.64, chest: 1.05 });
     const ring = (par, mat, R0, tube, x, y, z, ax = Math.PI / 2) => { const t = mesh(new THREE.TorusGeometry(R0, tube, 8, 32), mat, par, x, y, z); t.rotation.x = ax; return t; };
-    const studs = (par, R0, y, n, sz = 0.008, zs = 1, x0 = 0, z0 = 0) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; E(par, X.stud, x0 + Math.sin(a) * R0, y, z0 + Math.cos(a) * R0 * zs, sz, sz, sz); } };
-    const sp = J.spine;
-    /* ---- chest and abs, a little darker where the muscle shadows ---- */
-    for (const s of [1, -1]) {
-      E(sp, X.skin, s * 0.062, hum.spineY(0.72), hum.surfZ(0.72, s * 0.062) - 0.03, 0.082, 0.058, 0.035, 0.1, 0, -s * 0.15);
-      for (const py of [0.3, 0.41, 0.52]) E(sp, X.skin, s * 0.036, hum.spineY(py), hum.surfZ(py, s * 0.036) - 0.018, 0.034, 0.036, 0.02);
-    }
-    E(sp, X.skinD, 0, hum.spineY(0.62), hum.surfZ(0.62, 0) - 0.008, 0.006, 0.07, 0.01);
-    /* ---- the studded belt, tan strap, gold skull buckle and purple shorts ---- */
+    const stud = (par, x, y, z, s = 0.0085) => { const m = mesh(KQM.SG, X.stud, par, x, y, z); m.scale.setScalar(s); return m; };
+    /* ---- the belts: one level, one slung across it, skulls at the buckle and hips ---- */
     const hp = J.hips, pw = d.pw, pd = d.pd;
-    mesh(roundedBox(pw * 1.1, 0.2, pd * 1.16, 0.07), X.purple, hp, 0, 0.0, 0);
-    const belt = ring(hp, X.purpleD, 1, 0.13, 0, 0.1, 0); belt.scale.set(pw * 0.56, pd * 0.62, 0.22);
-    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; if (Math.abs(Math.sin(a)) < 0.25 && Math.cos(a) > 0) continue; E(hp, X.stud, Math.sin(a) * pw * 0.57, 0.1, Math.cos(a) * pd * 0.63, 0.009, 0.009, 0.009); }
-    const strap = ring(hp, X.tan, 1, 0.07, 0, 0.04, 0); strap.scale.set(pw * 0.58, pd * 0.64, 0.24); strap.rotation.set(Math.PI / 2, 0.22, 0);
-    KQM.disc(hp, X, 0.048, 0, 0.1, pd * 0.64 + 0.008, V3(0, 0.08, 1));
+    for (const [y, tilt, rx, rz, hh] of [[0.085, 0, 0.53, 0.6, 0.06], [0.02, 0.2, 0.57, 0.65, 0.05]]) {
+      const g = grp(hp, 0, y, 0); g.rotation.z = tilt;
+      const b = mesh(new THREE.CylinderGeometry(1, 1, hh, 40, 1, true), X.leatherD, g); b.scale.set(pw * rx, 1, pd * rz);
+      for (const yy of [-1, 1]) { const t = ring(g, X.leather, 1, 0.03, 0, yy * hh * 0.5, 0); t.scale.set(pw * rx, pd * rz, 0.22); }
+      for (let i = 0; i < 20; i++) { const a = (i + 0.5) / 20 * TAU; stud(g, Math.sin(a) * pw * (rx + 0.015), 0, Math.cos(a) * pd * (rz + 0.015), 0.0095); }
+    }
+    mesh(roundedBox(pw * 1.0, 0.12, pd * 1.06, 0.06), X.leather, hp, 0, -0.03, 0);
+    KQM.disc(hp, X, 0.062, 0, 0.055, pd * 0.68 + 0.012, V3(0, 0.05, 1)).scale.set(0.86, 1, 1.18);
+    for (const s of [1, -1]) KQM.disc(hp, X, 0.04, s * pw * 0.5, 0.02, pd * 0.42, V3(s * 0.8, 0, 0.75));
+    /* ---- four short spikes between the shoulder blades and the small of the back ---- */
+    for (const [py, h1] of [[0.9, 0.06], [0.76, 0.085], [0.61, 0.085], [0.46, 0.06]]) { const z = -hum.surfZ(py, 0) - 0.012, c = mesh(new THREE.ConeGeometry(0.023, h1, 10), X.stud, sp, 0, hum.spineY(py), z - h1 * 0.36); c.rotation.x = -Math.PI / 2 - 0.15; ring(sp, X.leather, 0.024, 0.006, 0, hum.spineY(py), z, 0); }
     /* ---- arms ---- */
     const ua = d.ua, fa = d.fa, fr = d.fr, ur = d.ur;
     for (const s of [1, -1]) {
       const k = s === 1 ? 'L' : 'R', sh = J['sh' + k], el = J['el' + k], hand = J['hand' + k];
-      E(sh, X.skin, s * 0.01, -0.01, 0, ur * 1.55, ur * 1.45, ur * 1.45);
-      KQM.disc(sh, X, 0.074, s * ur * 1.62, 0.02, 0, V3(s, 0.45, 0));
-      for (const y of [0.22, 0.34, 0.46, 0.58]) ring(el, X.skinD, fr * 1.08, 0.0065, 0, -fa * y, 0);
-      mesh(new THREE.CylinderGeometry(fr * 1.32, fr * 1.26, fa * 0.2, 20), X.purple, el, 0, -fa * 0.86, 0);
-      for (const y of [0.8, 0.92]) studs(el, fr * 1.34, -fa * y, 7, 0.0075);
-      KQM.disc(hand, X, 0.026, s * 0.03, -0.045, 0.0, V3(s, 0, 0.15));
-      /* ---- legs: shorts, diamond knee plates, purple boots with skull discs ---- */
-      const hip = J['hip' + k], kn = J['knee' + k], th = d.thigh, shn = d.shin, tr = d.tr, sr = d.sr;
-      mesh(capsule(tr * 1.2, th * 0.26), X.purple, hip, 0, -th * 0.17, 0);
-      ring(hip, X.purpleD, tr * 1.2, 0.012, 0, -th * 0.33, 0);
-      const kp = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), X.skinD); kp.scale.set(0.058, 0.08, 0.022); kp.position.set(0, 0.0, sr * 1.15 + 0.012); kn.add(kp);
-      const kr = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), X.purple); kr.scale.set(0.068, 0.092, 0.016); kr.position.set(0, 0.0, sr * 1.1 + 0.006); kn.add(kr);
-      mesh(new THREE.CylinderGeometry(sr * 1.26, sr * 1.18, shn * 0.5, 20), X.purple, kn, 0, -shn * 0.75, 0);
-      ring(kn, X.purpleD, sr * 1.3, 0.012, 0, -shn * 0.5, 0);
-      KQM.disc(kn, X, 0.036, 0, -shn * 0.62, sr * 1.28, V3(0, 0.1, 1));
-      KQM.disc(J['foot' + k], X, 0.026, s * 0.052, -0.035, 0.03, V3(s, 0.2, 0));
+      // the sun-rimmed skull on the shoulder
+      { const g = grp(sh, s * ur * 1.72, ur * 0.12, ur * 0.12); g.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(s, 0.3, 0.3).normalize());
+        for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, c = mesh(new THREE.ConeGeometry(0.014, 0.03, 4), X.gold, g, Math.sin(a) * 0.062, 0.002, Math.cos(a) * 0.062); c.rotation.set(Math.cos(a) * Math.PI / 2, 0, -Math.sin(a) * Math.PI / 2); }
+        KQM.disc(g, X, 0.056, 0, 0.004, 0, V3(0, 1, 0)); }
+      // ribbed sleeves above the elbow and on the forearm, as if the skin were quilted
+      for (const y of [0.6, 0.72, 0.84]) { const t = ring(sh, X.skinD, ur * (1.28 - y * 0.12), 0.0048, 0, -ua * y, 0); t.scale.y = 1.06; }
+      for (const y of [0.2, 0.33, 0.46]) ring(el, X.skinD, fr * (1.42 - y * 0.42), 0.0048, 0, -fa * y, 0.002);
+      // the gauntlet: black leather, studded rims, loose strap round the wrist, skull on the back of the hand
+      mesh(new THREE.CylinderGeometry(fr * 1.46, fr * 1.16, fa * 0.32, 22), X.leather, el, 0, -fa * 0.8, 0);
+      for (const y of [0.64, 0.95]) { const R0 = fr * (y < 0.8 ? 1.48 : 1.2); ring(el, X.leatherD, R0, 0.009, 0, -fa * y, 0); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; stud(el, Math.sin(a) * (R0 + 0.006), -fa * y, Math.cos(a) * (R0 + 0.006), 0.0075); } }
+      { const t = ring(el, X.leatherD, fr * 1.5, 0.008, 0, -fa * 0.79, 0); t.rotation.set(Math.PI / 2 + 0.3, 0, s * 0.2); }
+      KQM.disc(hand, X, 0.029, s * 0.036, -0.045, -0.002, V3(s, 0.05, 0));
+      for (let i = 0; i < 4; i++) stud(hand, s * 0.032, -0.083, 0.024 - i * 0.016, 0.0062);
+      { const th = mesh(capsule(0.0155, 0.032), X.wrap, hand, 0, -0.052, 0.05); th.rotation.x = 0.5; for (const y of [-0.012, 0, 0.012]) ring(hand, X.skinD, 0.016, 0.0022, 0, -0.052 + y, 0.05 - y * 0.5, Math.PI / 2 + 0.5); }
+      /* ---- legs: knee plates and tall studded boots ---- */
+      const kn = J['knee' + k], shn = d.shin, sr = d.sr;
+      { const kp = mesh(new THREE.OctahedronGeometry(1, 0), X.leather, kn, 0, 0.01, sr * 1.02); kp.scale.set(0.06, 0.08, 0.034); const k2 = mesh(new THREE.OctahedronGeometry(1, 0), X.gold, kn, 0, 0.01, sr * 1.02 + 0.016); k2.scale.set(0.034, 0.046, 0.026); }
+      mesh(new THREE.CylinderGeometry(sr * 1.42, sr * 1.12, shn * 0.56, 22), X.leather, kn, 0, -shn * 0.7, -0.004);
+      for (const y of [0.43, 0.72]) { const R0 = sr * (y < 0.5 ? 1.45 : 1.3); ring(kn, X.leatherD, R0, 0.01, 0, -shn * y, -0.004); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; stud(kn, Math.sin(a) * (R0 + 0.007), -shn * y, Math.cos(a) * (R0 + 0.007) - 0.004, 0.008); } }
+      KQM.disc(kn, X, 0.032, 0, -shn * 0.57, sr * 1.4, V3(0, 0.1, 1));
+      KQM.disc(J['foot' + k], X, 0.024, s * 0.052, -0.03, 0.02, V3(s, 0.2, 0));
+      for (let i = 0; i < 4; i++) stud(J['foot' + k], (i - 1.5) * 0.022, 0.004, 0.1 - Math.abs(i - 1.5) * 0.012, 0.0075);
     }
-    /* ---- head: cat ears ---- */
+    /* ---- head: the sides run straight up into the ears, the crown between them is flat ---- */
+    hum.headMesh.scale.set(0.9, 1.1, 0.96);
+    { const g = new THREE.CylinderGeometry(0.8 * r, 0.93 * r, 0.62 * r, 30, 1); mesh(g, X.skin, A, 0, 0.56 * r, -0.03 * r).scale.set(1.02, 1, 1.02); ring(A, X.skinD, 0.81 * r, 0.022 * r, 0, 0.87 * r, -0.03 * r); }
     for (const s of [1, -1]) {
-      const ear = grp(A, s * r * 0.58, r * 0.74, -r * 0.06); ear.rotation.set(-0.12, 0, -s * 0.42);
-      const o = mesh(new THREE.ConeGeometry(r * 0.27, r * 0.62, 4), X.skin, ear, 0, r * 0.26, 0); o.rotation.y = Math.PI / 4; o.scale.set(1, 1, 0.55);
-      const i = mesh(new THREE.ConeGeometry(r * 0.17, r * 0.44, 4), X.purpleD, ear, 0, r * 0.22, r * 0.06); i.rotation.y = Math.PI / 4; i.scale.set(1, 1, 0.3);
+      const ear = grp(A, s * 0.6 * r, 0.8 * r, -0.04 * r); ear.rotation.set(-0.06, s * 0.2, 0);
+      Buff.plate(ear, X.skin, [[-0.36 * r * s, -0.12 * r], [0.3 * r * s, -0.3 * r], [0.34 * r * s, 0.98 * r]].sort((a, b) => s * (a[0] - b[0]) || a[1] - b[1]), 0.3 * r, 0, 0, 0, 0.12);
+      Buff.plate(ear, X.leather, [[-0.16 * r * s, 0.02 * r], [0.2 * r * s, -0.06 * r], [0.26 * r * s, 0.66 * r]].sort((a, b) => s * (a[0] - b[0]) || a[1] - b[1]), 0.04 * r, s * 0.02 * r, 0, 0.16 * r, 0.12);
+      mesh(new THREE.ConeGeometry(0.035 * r, 0.16 * r, 6), X.leather, ear, s * 0.33 * r, 1.0 * r, 0);
+      for (const y of [-0.02, -0.16]) Buff.seam(A, X.ink, [V3(s * 0.93 * r, (y + 0.1) * r, 0.2 * r), V3(s * 0.96 * r, y * r, 0.0), V3(s * 0.92 * r, (y + 0.06) * r, -0.3 * r)], 0.016 * r, 8);
     }
-    hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    void fz; void W;
+    Buff.still(hum.root); weldStand(hum.root);
     return { root: hum.root, hum, j: J, M: X.M, kit: 'kq', kind: 'kq', side: 1, idle(t, dt) { KQM.pose(this, 0, t, dt || 1 / 60); } };
   },
   /* the face: pale, pink cat eyes with slit pupils and a dark wing toward the temples, thin purple lips */
@@ -130,22 +144,22 @@ const KQM = {
     g.lineCap = 'round'; g.lineJoin = 'round';
     const line = (w, c, p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); g.stroke(); };
     for (const s of [-1, 1]) {
-      const x = cx + s * ex;
+      const x = cx + s * ex; g.save(); g.translate(x, ey); g.rotate(-s * 0.1); g.scale(1.32, 1.6); g.translate(-x, -ey);
       g.fillStyle = 'rgba(90,40,110,0.18)'; g.beginPath(); g.ellipse(x, ey, 20, 12, 0, 0, T2); g.fill();
       g.beginPath(); g.moveTo(x - s * 14, ey + 2); g.quadraticCurveTo(x, ey - 9, x + s * 15, ey - 4); g.quadraticCurveTo(x + s * 2, ey + 7, x - s * 14, ey + 2); g.closePath();
-      g.fillStyle = '#fdf2fa'; g.fill();
+      g.fillStyle = '#ffc4e2'; g.fill();
       g.save(); g.clip();
       g.fillStyle = '#ff4fa8'; g.beginPath(); g.arc(x + s * 1, ey - 1, 6, 0, T2); g.fill();
       g.fillStyle = '#ffd0ea'; g.beginPath(); g.arc(x + s * 2.5, ey - 3, 1.6, 0, T2); g.fill();
       g.fillStyle = '#2a0a24'; g.beginPath(); g.ellipse(x + s * 1, ey - 1, 1.3, 5, 0, 0, T2); g.fill();
       g.restore();
-      line(3.4, '#2e1238', [x - s * 14, ey + 2, x, ey - 9, x + s * 15, ey - 4]);
+      line(3.4, '#7a1f58', [x - s * 14, ey + 2, x, ey - 9, x + s * 15, ey - 4]);
       // the wing back toward the temple, and the line under the eye
-      g.fillStyle = '#2e1238'; g.beginPath(); g.moveTo(x + s * 12, ey - 5); g.lineTo(x + s * 30, ey - 12); g.lineTo(x + s * 15, ey + 1); g.closePath(); g.fill();
-      line(1.6, 'rgba(46,18,56,0.6)', [x - s * 10, ey + 8, x, ey + 11, x + s * 12, ey + 6]);
-      line(2.2, 'rgba(46,18,56,0.55)', [x - s * 2, ey + 18, x + s * 2, ey + 24, x + s * 1, ey + 30]);
-      // brows: a thin hard line
-      line(2.6, '#3a1f48', [cx + s * 10, ey - 15, cx + s * 26, ey - 22, cx + s * 44, ey - 17]);
+      g.fillStyle = '#7a1f58'; g.beginPath(); g.moveTo(x + s * 12, ey - 5); g.lineTo(x + s * 30, ey - 12); g.lineTo(x + s * 15, ey + 1); g.closePath(); g.fill();
+      line(1.6, 'rgba(122,31,88,0.6)', [x - s * 10, ey + 8, x, ey + 11, x + s * 12, ey + 6]);
+      line(2.2, 'rgba(122,31,88,0.55)', [x - s * 2, ey + 18, x + s * 2, ey + 24, x + s * 1, ey + 30]);
+      g.restore();
+      line(3.2, '#8a2f68', [cx + s * 8, ey - 13, cx + s * 26, ey - 27, cx + s * 52, ey - 31]);
     }
     line(1.6, 'rgba(60,20,80,0.5)', [cx + 3, ey + 4, cx + 6, ey + 18, cx + 5, ey + 28]);
     line(1.5, 'rgba(60,20,80,0.45)', [cx - 6, ey + 30, cx, ey + 33, cx + 6, ey + 30]);

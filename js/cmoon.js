@@ -100,15 +100,17 @@ const CMM = {
     const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: CMX.glowTex(), color: '#7dff6a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     eye.scale.setScalar(0.32); eye.position.set(r * 0.33, r * 0.12, r * 0.95); A.add(eye);
     // the yoke over the shoulders, ringed with arrows
+    Buff.noEars(hum);
+    const { fz } = Buff.body(hum, { mat: X.body, arms: X.green, line: std('#6d6a94', { roughness: 0.7 }), glutes: false, waist: 0.56, chest: 1.04 });
     const sp = J.spine, ny = hum.spineY(0.95);
-    const yk = mesh(new THREE.CylinderGeometry(d.tw * 0.66, d.tw * 0.8, 0.075, 30, 1), X.green, sp, 0, ny - 0.02, 0); yk.scale.z = 0.72;
+    const yk = mesh(new THREE.CylinderGeometry(d.tw * 0.66, d.tw * 0.8, 0.075, 30, 1), X.green, sp, 0, ny + 0.004, 0); yk.scale.z = 0.8;
     for (let i = 0; i < 12; i++) {
       const a = (i / 11 - 0.5) * 2.5, side = Math.sin(a) >= 0 ? 1 : -1;
       CMM.arrow(sp, X.green, Math.sin(a) * d.tw * 0.74, ny + 0.02, Math.cos(a) * d.tw * 0.5 * (i % 2 ? 1 : -1), 0.15 * (i % 2 ? 1 : -1), -side * (0.3 + Math.abs(Math.sin(a)) * 0.5), 1.1);
     }
     // straps across the chest and the ACTG band
-    for (const s of [1, -1]) { const st = mesh(new THREE.BoxGeometry(0.042, d.torsoLen * 0.6, 0.014), X.green, sp, s * 0.05, hum.spineY(0.66), hum.surfZ(0.66, s * 0.05) + 0.006); st.rotation.z = s * 0.5; }
-    const bd = mesh(new THREE.CylinderGeometry(d.tw * 0.5, d.tw * 0.5, 0.06, 28, 1, true), X.band, sp, 0, hum.spineY(0.8), 0.006); bd.scale.z = (hum.surfZ(0.8, 0) + 0.006) / (d.tw * 0.5);
+    for (const s of [1, -1]) { const st = mesh(new THREE.BoxGeometry(0.042, d.torsoLen * 0.6, 0.014), X.green, sp, s * 0.056, hum.spineY(0.68), fz(0.09, hum.spineY(0.74)) + 0.004); st.rotation.z = s * 0.5; }
+    const bd = mesh(new THREE.CylinderGeometry(d.tw * 0.5, d.tw * 0.5, 0.06, 28, 1, true), X.band, sp, 0, hum.spineY(0.8), 0.006); bd.scale.z = (fz(0.1, hum.spineY(0.78)) + 0.012) / (d.tw * 0.5);
     // the fuzzy belt with a gold buckle and an arrow under it; the skirt
     const hp = J.hips, pw = d.pw, pd = d.pd;
     const belt = mesh(new THREE.TorusGeometry(1, 0.17, 8, 28), X.fuzz, hp, 0, 0.06, 0); belt.rotation.x = Math.PI / 2; belt.scale.set(pw * 0.6, pd * 0.68, 0.16);
@@ -128,7 +130,7 @@ const CMM = {
       const ft = J['foot' + k];
       if (ft) CMM.arrow(ft, X.green, 0, 0.03, 0.08, Math.PI / 2 - 0.2, 0, 0.9);
     }
-    hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); weldStand(hum.root);
     return { root: hum.root, hum, j: J, M, X, eye, kit: 'cmoon', kind: 'cmoon', side: 1, idle(t, dt) { CMM.pose(this, 0, t, dt || 1 / 60); } };
   },
   /* 0 idle · 1 punch · 2 grab · 3 holding them up · 4 throwing them down · 5 karate stance · 6 karate punch

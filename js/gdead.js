@@ -442,22 +442,27 @@ const GDM = {
       if (hum['bicep' + k]) hum['bicep' + k].position.y *= kA;
     }
     const ua = d.ua * kA, fa = d.fa * kA;
-    // the pointed purple nose
-    const ns = mesh(new THREE.ConeGeometry(r * 0.16, r * 0.42, 4), X.nose, A, 0, r * 0.02, r * 0.98); ns.rotation.x = Math.PI / 2 + 0.35; ns.scale.set(1, 1, 0.55);
+    // heavy shoulders and back over those long arms, pinched at the waist
+    Buff.noEars(hum); let fz; { const a = d.ua, b = d.fa; d.ua = ua; d.fa = fa; fz = Buff.body(hum, { mat: X.body, line: std('#5b5a96', { roughness: 0.7 }), glutes: false, waist: 0.58, chest: 1.12, k: 1.06 }).fz; d.ua = a; d.fa = b; }
+    for (const s of [1, -1]) { const b = Buff.E(J.spine, X.body, s * d.tw * 0.5, hum.spineY(0.98), -0.05, d.tw * 0.62, 0.075, 0.11, 0.2, 0, -s * 0.22); void b; }
+    // below the ribs it just tapers off: no hips, only the open end the tubes hang out of
+    { const p = J.hips.children.find(o => o.isMesh); if (p) p.visible = false; Buff.E(J.hips, X.body, 0, 0.05, 0, d.pw * 0.43, 0.12, d.pd * 0.52); Buff.E(J.hips, X.body, 0, -0.03, 0.005, d.pw * 0.36, 0.1, d.pd * 0.46); const o = mesh(new THREE.CylinderGeometry(1, 0.8, 0.04, 20), X.hole, J.hips, 0, -0.105, 0.005); o.scale.set(d.pw * 0.25, 1, d.pd * 0.32); for (const s of [1, -1]) Buff.seam(J.hips, X.hole, [V3(s * d.pw * 0.4, 0.06, d.pd * 0.22), V3(s * d.pw * 0.26, -0.03, d.pd * 0.42), V3(s * d.pw * 0.06, -0.1, d.pd * 0.36)], 0.0034, 10); }
+    // the purple oval that runs from the middle of the face down to the chin, ridged, where a nose and mouth would be
+    { const n = mesh(new THREE.SphereGeometry(1, 20, 14), X.nose, A, 0, -r * 0.3, r * 0.84); n.scale.set(r * 0.26, r * 0.5, r * 0.3); n.rotation.x = 0.22; for (const y of [0.02, -0.2, -0.42, -0.62]) { const t = mesh(new THREE.TorusGeometry(r * 0.2, r * 0.022, 6, 18, Math.PI), X.hole, A, 0, y * r, r * (1.0 + y * 0.12)); t.rotation.set(Math.PI / 2 + 0.2, 0, 0); } }
     // eyes all over the body
     const EG = new THREE.PlaneGeometry(1, 0.5), eyes = [];
     const eye = (par, x, y, z, ry, rz, s) => { const e = new THREE.Mesh(EG, X.eye); e.position.set(x, y, z); e.rotation.set(0, ry, rz); e.scale.setScalar(s); par.add(e); eyes.push(e); return e; };
     const sp = J.spine;
-    for (const [py, x, rz, s] of [[0.8, 0.08, 0.5, 0.13], [0.8, -0.08, -0.5, 0.13], [0.62, 0.1, -0.3, 0.12], [0.62, -0.1, 0.3, 0.12], [0.44, 0.05, 0.15, 0.11], [0.44, -0.05, -0.15, 0.11], [0.92, 0, 0, 0.1]]) eye(sp, x, hum.spineY(py), hum.surfZ(py, x) + 0.004, Math.atan2(x * 1.6, 1), rz, s);
-    for (const [py, x, rz] of [[0.75, 0.07, -0.4], [0.75, -0.07, 0.4], [0.5, 0.06, 0.3], [0.5, -0.06, -0.3]]) eye(sp, x, hum.spineY(py), -hum.surfZ(py, x) - 0.004, Math.PI + Math.atan2(-x * 1.6, 1), rz, 0.11);
+    for (const [py, x, rz, s] of [[0.8, 0.08, 0.5, 0.13], [0.8, -0.08, -0.5, 0.13], [0.62, 0.1, -0.3, 0.12], [0.62, -0.1, 0.3, 0.12], [0.44, 0.05, 0.15, 0.11], [0.44, -0.05, -0.15, 0.11], [0.92, 0, 0, 0.1]]) eye(sp, x, hum.spineY(py), fz(x, hum.spineY(py)) + 0.008, Math.atan2(x * 1.6, 1), rz, s);
+    for (const [py, x, rz] of [[0.75, 0.07, -0.4], [0.75, -0.07, 0.4], [0.5, 0.06, 0.3], [0.5, -0.06, -0.3]]) eye(sp, x, hum.spineY(py), -hum.surfZ(py, x) - 0.034, Math.PI + Math.atan2(-x * 1.6, 1), rz, 0.11);
     for (const s of [1, -1]) {
       const k = s === 1 ? 'L' : 'R', sh = J['sh' + k], el = J['el' + k], hd = J['hand' + k];
       // the hands become claws
       hd.children.forEach(o => { if (o.isMesh) o.visible = false; });
-      for (const [y, a, rz] of [[-ua * 0.25, 0.4, 0.6], [-ua * 0.55, 1.4, -0.5], [-ua * 0.8, -0.5, 0.4]]) eye(sh, Math.sin(a * s) * d.ur * 1.04, y, Math.cos(a * s) * d.ur * 1.04, a * s, rz * s, 0.095);
-      for (const [y, a, rz] of [[-fa * 0.25, 0.3, -0.5], [-fa * 0.5, 1.5, 0.5], [-fa * 0.75, -0.6, -0.4]]) eye(el, Math.sin(a * s) * d.fr * 1.05, y, Math.cos(a * s) * d.fr * 1.05, a * s, rz * s, 0.08);
+      for (const [y, a, rz] of [[-ua * 0.25, 0.4, 0.6], [-ua * 0.55, 1.4, -0.5], [-ua * 0.8, -0.5, 0.4]]) eye(sh, Math.sin(a * s) * d.ur * (1.5 + y / ua * 0.5), y, Math.cos(a * s) * d.ur * (1.5 + y / ua * 0.5), a * s, rz * s, 0.095);
+      for (const [y, a, rz] of [[-fa * 0.25, 0.3, -0.5], [-fa * 0.5, 1.5, 0.5], [-fa * 0.75, -0.6, -0.4]]) eye(el, Math.sin(a * s) * d.fr * (1.42 + y / fa * 0.48), y, Math.cos(a * s) * d.fr * (1.42 + y / fa * 0.48), a * s, rz * s, 0.08);
       // screw holes at the shoulder, the elbow and the wrist
-      for (const [par, rr, y] of [[sh, d.ur * 1.25, 0], [el, d.fr * 1.08, -0.01], [hd, d.fr * 0.95, 0.03]]) { const ho = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), X.hole, par, s * rr, y, 0); ho.rotation.z = Math.PI / 2; }
+      for (const [par, rr, y] of [[sh, d.ur * 1.8, 0.01], [el, d.fr * 1.12, -0.01], [hd, d.fr * 0.95, 0.03]]) { const ho = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), X.hole, par, s * rr, y, 0); ho.rotation.z = Math.PI / 2; }
     }
     const claws = { L: this.claw(J.handL, X.claw, X.dark, 1), R: this.claw(J.handR, X.claw, X.dark, -1) };
     // tubes hanging from the waist: two segmented purple, one dark, one thin
@@ -469,7 +474,7 @@ const GDM = {
       if (seg) for (let i = 1; i < 9; i++) { const u = i / 9, p = cv.getPointAt(u), tg = cv.getTangentAt(u); const ring = mesh(new THREE.TorusGeometry(rad * 1.05, rad * 0.3, 5, 12), X.hole, g, p.x, p.y, p.z); ring.quaternion.setFromUnitVectors(V3(0, 0, 1), tg); }
       tubes.push(g);
     }
-    hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); for (const e of eyes) e.userData.dyn = true; weldStand(hum.root);
     // a big Stand: the whole body scaled up, lifted so its lowest claw stays where it was
     const GS = 1.32, baseY = -0.22 + 0.334 * (GS - 1);
     const root = new THREE.Group(); root.add(hum.root); hum.root.scale.setScalar(GS); hum.root.position.y = baseY;

@@ -18,7 +18,7 @@
        whatever it touches is erased outright
    ===================================================================== */
 STANDS.hand = {
-  name: 'The Hand', rarity: 'mythical', pal: ['#f2f4f8', '#2f6fd6', '#e8b93a'], feat: 'hand9', kit: 'hand', cry: 'THE HAND!', ability: 'Erasure', front: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13],
+  name: 'The Hand', rarity: 'mythical', pal: ['#f2f4f8', '#2549c8', '#e8b93a'], feat: 'hand9', kit: 'hand', cry: 'THE HAND!', ability: 'Erasure', front: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13],
   desc: 'Click to punch. 1 Erasure: wind up and swipe. Up close it hits hard; further out the space between you is erased and a whole group lands in front of you. 2 Erasure Combo: grab, kick, erase them back, three punches, erase them back again, heavy blow. 3 You IDIOT!: a slow punch; hit it while it comes and it catches your hand and slaps you away. 4 Oi, I had an idea: a very long cooldown; anything the swipe touches is erased. Anyone The Hand kills is simply gone.'
 };
 if (!ARROW_POOL.includes('hand')) ARROW_POOL.push('hand');
@@ -73,78 +73,108 @@ const THM = {
       M, white: std(pal[0], { roughness: 0.4 }), whiteD: std(SF.mix(pal[0], pal[1], 0.18), { roughness: 0.45 }),
       blue: std(pal[1], { roughness: 0.4, emissive: pal[1], emissiveIntensity: 0.12 }), blueD: std(SF.mix(pal[1], '#000000', 0.35), { roughness: 0.5 }),
       gold: std(pal[2], { metalness: 0.75, roughness: 0.28, emissive: pal[2], emissiveIntensity: 0.12 }),
-      pad: std('#dfe8f6', { roughness: 0.75 }), eye: new THREE.MeshStandardMaterial({ color: '#ffe14a', emissive: '#ffcf1f', emissiveIntensity: 1.4 })
+      pad: std('#dfe8f6', { roughness: 0.75 }), towel: std('#f6f8fc', { roughness: 0.9 }), slot: std('#0c1020', { roughness: 0.6 }), cyan: std('#8fdcf4', { roughness: 0.4, emissive: '#3aa8d0', emissiveIntensity: 0.25 }), eye: new THREE.MeshStandardMaterial({ color: '#ffe14a', emissive: '#ffcf1f', emissiveIntensity: 1.4 })
     };
   },
   sign(ch, col) {
     const t = Tex.make(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = "bold 54px 'Dela Gothic One', Arial, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#123a80'; g.strokeText(ch, 32, 35); g.fillStyle = col; g.fillText(ch, 32, 35); }, { repeat: false });
     return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
   },
+  /* under the helmet: white cheeks, a hard line either side of the nose, full pale lips */
   face(g, skin) {
-    const W = 512, H = 256, cx = 128;
+    const W = 512, H = 256, cx = 128, my = 166;
     g.clearRect(0, 0, W, H); g.fillStyle = skin; g.fillRect(0, 0, W, H);
-    // the tube mask: soft ribs across the lower face
-    for (let y = 128; y < 210; y += 13) { const gr = g.createLinearGradient(0, y, 0, y + 13); gr.addColorStop(0, 'rgba(255,255,255,0.4)'); gr.addColorStop(0.5, 'rgba(160,175,200,0.18)'); gr.addColorStop(1, 'rgba(90,110,150,0.4)'); g.fillStyle = gr; g.fillRect(cx - 70, y, 140, 13); }
-    // a blue line up the middle and around the eyes
-    g.fillStyle = '#2f6fd6'; g.fillRect(cx - 3, 20, 6, 82);
-    for (const s of [-1, 1]) {
-      const x = cx + s * 32, y = 112;
-      g.fillStyle = '#1b2a48'; g.beginPath(); g.ellipse(x, y, 22, 11, s * 0.12, 0, Math.PI * 2); g.fill();
-      const gr = g.createRadialGradient(x, y, 1, x, y, 16); gr.addColorStop(0, '#fff6b0'); gr.addColorStop(0.5, '#ffd21f'); gr.addColorStop(1, 'rgba(255,190,20,0)');
-      g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 17, 8, s * 0.12, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#2f6fd6'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 24, 13, s * 0.12, 0, Math.PI * 2); g.stroke();
-    }
+    const gr = g.createLinearGradient(0, 110, 0, 215); gr.addColorStop(0, 'rgba(70,90,150,0.35)'); gr.addColorStop(0.35, 'rgba(120,140,190,0.08)'); gr.addColorStop(1, 'rgba(90,110,160,0.3)'); g.fillStyle = gr; g.fillRect(0, 100, W, 130);
+    g.lineCap = 'round'; g.strokeStyle = '#33406a'; g.lineWidth = 2.2;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 13, 128); g.quadraticCurveTo(cx + s * 22, 146, cx + s * 30, my + 4); g.stroke(); g.beginPath(); g.moveTo(cx + s * 4, 142); g.quadraticCurveTo(cx + s * 8, 147, cx + s * 11, 141); g.stroke(); }
+    g.fillStyle = '#d9deea'; g.beginPath(); g.moveTo(cx - 22, my); g.quadraticCurveTo(cx - 8, my - 9, cx, my - 5); g.quadraticCurveTo(cx + 8, my - 9, cx + 22, my); g.quadraticCurveTo(cx, my + 14, cx - 22, my); g.fill();
+    g.strokeStyle = '#2b3558'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(cx - 22, my); g.quadraticCurveTo(cx, my + 2, cx + 22, my); g.stroke(); g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 11, my + 14); g.quadraticCurveTo(cx, my + 18, cx + 11, my + 14); g.stroke();
+  },
+  /* The Hand: white and blue armour. A tall white helmet like a pair of blinders, open down the front over a dark
+     face with two lamp eyes and white lips; big blue shoulders studded with gold spikes; a white towel round the neck
+     with a $ on one end and a ¥ on the other; a segmented gold belt slung low; blue legs striped in pale cyan. The right
+     hand is the one that matters: a web of lines across the palm round two raised pads. */
+  web(col) {
+    if (this._web) return this._web;
+    const t = Tex.make(128, 128, (g, w) => {
+      const c = w / 2; g.fillStyle = '#eef4fb'; g.fillRect(0, 0, w, w); g.strokeStyle = col; g.lineWidth = 2.6;
+      for (const r of [14, 28, 42, 56]) { g.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * TAU, x = c + Math.cos(a) * r, y = c + Math.sin(a) * r; if (i) { const b = (i - 0.5) / 8 * TAU; g.quadraticCurveTo(c + Math.cos(b) * r * 0.82, c + Math.sin(b) * r * 0.82, x, y); } else g.moveTo(x, y); } g.stroke(); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(a) * 64, c + Math.sin(a) * 64); g.stroke(); }
+    }, { repeat: false });
+    return (this._web = t);
   },
   model(standId, skinId) {
     const X = this.mats(standId, skinId), wc = X.M.pal[0];
     const hum = new Humanoid({
-      skin: wc, skinMat: X.white, shirtMat: X.white, pantsMat: X.white, shoeMat: X.blue, gloveMat: X.white, body: 'm', muscle: true,
-      height: 1.09, bulk: 1.28, chestW: 1.12, arm: 1.32, leg: 1.1, sleeves: 'none', hair: 'Bald', hiFace: true,
+      skin: wc, skinMat: X.white, shirtMat: X.blue, pantsMat: X.blue, shoeMat: X.white, gloveMat: X.white, body: 'm', muscle: true,
+      height: 1.1, bulk: 1.24, chestW: 1.14, arm: 1.32, leg: 1.08, sleeves: 'long', hair: 'Bald', hiFace: true,
       face: { skin: wc, eyes: 'Fierce', eyeColor: '#ffd21f', mouth: 'Neutral', hairColor: '#2f6fd6', browColor: '#2f6fd6', glow: true },
       headMat: tex => new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.12, roughness: 0.4 })
     });
-    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup;
+    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup, sp = J.spine, W = d.tw, E = Buff.E;
     { const ft = hum.faceTex, fg = (ft.canvas || ft.image).getContext('2d'), k = ft.faceScale || 1; fg.setTransform(k, 0, 0, k, 0, 0); THM.face(fg, wc); fg.setTransform(1, 0, 0, 1, 0, 0); ft.needsUpdate = true; }
-    const U = new THREE.SphereGeometry(1, 20, 14);
-    const E = (par, mat, x, y, z, sx, sy, sz) => { const m = mesh(U, mat, par, x, y, z); m.scale.set(sx, sy, sz); return m; };
-    const sp = J.spine;
-    // the tube mask: rings round the jaw, a rounded helmet over the top with a blue crest
-    for (let i = 0; i < 4; i++) { const t = mesh(new THREE.TorusGeometry(r * (0.95 - i * 0.035), r * 0.1, 8, 28), i % 2 ? X.whiteD : X.white, A, 0, -r * (0.2 + i * 0.17), r * 0.02); t.rotation.x = Math.PI / 2; }
-    mesh(new THREE.SphereGeometry(r * 1.06, 26, 12, 0, TAU, 0, Math.PI * 0.4), X.white, A, 0, r * 0.08, -r * 0.02);
-    mesh(new THREE.TorusGeometry(r * 1.0, r * 0.05, 6, 30), X.whiteD, A, 0, r * 0.4, -r * 0.02).rotation.x = Math.PI / 2;
-    const crest = mesh(new THREE.TorusGeometry(r * 1.08, r * 0.07, 6, 24, Math.PI * 0.8), X.blue, A, 0, r * 0.08, -r * 0.02); crest.rotation.set(0, Math.PI / 2, Math.PI * 0.1);
-    for (const s of [-1, 1]) E(A, X.eye, s * r * 0.33, r * 0.06, r * 0.86, r * 0.17, r * 0.08, r * 0.05);
-    // chest and abs, a blue line down the middle, $ and ¥ on the pecs, blue down the sides
-    for (const s of [1, -1]) {
-      E(sp, X.white, s * 0.066, hum.spineY(0.72), hum.surfZ(0.72, s * 0.066) - 0.03, 0.088, 0.062, 0.036);
-      for (const py of [0.3, 0.41, 0.52]) E(sp, X.whiteD, s * 0.038, hum.spineY(py), hum.surfZ(py, s * 0.038) - 0.018, 0.034, 0.036, 0.02);
-      const side = mesh(new THREE.BoxGeometry(0.03, d.torsoLen * 0.55, d.tw * 0.4), X.blue, sp, s * d.tw * 0.49, hum.spineY(0.45), 0); side.rotation.z = s * 0.05;
+    Buff.noEars(hum);
+    const { fz } = Buff.body(hum, { mat: X.blue, arms: X.blue, legs: X.blue, line: X.blueD, waist: 0.64, chest: 1.05 });
+    const ring = (par, mat, R0, tube, x, y, z) => { const t = mesh(new THREE.TorusGeometry(R0, tube, 8, 30), mat, par, x, y, z); t.rotation.x = Math.PI / 2; return t; };
+    const on = (x, py) => { const y = hum.spineY(py); return V3(x, y, fz(x, y)); };
+    /* ---- the helmet: two tall side walls, a flat lid, a dark slot between them ---- */
+    {
+      const g = grp(A, 0, 0.12 * r, 0);
+      mesh(new THREE.CylinderGeometry(1.0 * r, 1.02 * r, 1.5 * r, 30, 1, false, Math.PI * 0.2, Math.PI * 1.6), X.white, g, 0, 0.35 * r, -0.04 * r);
+      mesh(new THREE.CylinderGeometry(0.97 * r, 1.0 * r, 0.1 * r, 30), X.white, g, 0, 1.12 * r, -0.04 * r);
+      ring(g, X.whiteD, 1.0 * r, 0.035 * r, 0, 1.08 * r, -0.04 * r);
+      for (const s of [1, -1]) {
+        const w = mesh(roundedBox(0.2 * r, 1.72 * r, 0.95 * r, 0.06 * r), X.white, g, s * 0.66 * r, 0.26 * r, 0.62 * r); w.rotation.y = s * 0.1;
+        Buff.seam(g, X.whiteD, [V3(s * 0.77 * r, 1.05 * r, 0.75 * r), V3(s * 0.79 * r, 0.3 * r, 0.8 * r), V3(s * 0.77 * r, -0.52 * r, 0.75 * r)], 0.014 * r, 6);
+        for (const x of [0.24, 0.44]) mesh(new THREE.BoxGeometry(0.05 * r, 0.5 * r, 0.05 * r), X.white, g, s * x * r, 0.83 * r, 0.98 * r);
+        // cheek plates that close the jaw
+        const ck = mesh(roundedBox(0.34 * r, 0.42 * r, 0.16 * r, 0.05 * r), X.white, g, s * 0.5 * r, -0.62 * r, 0.82 * r); ck.rotation.set(0.12, s * 0.5, s * 0.22);
+        // the lamps
+        const l = mesh(new THREE.SphereGeometry(0.17 * r, 18, 12), X.eye, g, s * 0.27 * r, 0.06 * r, 0.9 * r); l.scale.set(1, 0.66, 0.5); l.rotation.z = s * 0.24;
+        ring(g, X.blueD, 0.18 * r, 0.028 * r, s * 0.27 * r, 0.06 * r, 0.93 * r).rotation.set(0, 0, s * 0.24);
+      }
+      mesh(new THREE.BoxGeometry(1.2 * r, 0.2 * r, 0.16 * r), X.white, g, 0, 1.05 * r, 0.93 * r);
+      mesh(new THREE.BoxGeometry(1.16 * r, 1.05 * r, 0.1 * r), X.slot, g, 0, 0.42 * r, 0.84 * r);
+      Buff.plate(g, X.white, [[-0.08 * r, 0.34 * r], [0.08 * r, 0.34 * r], [0.13 * r, -0.2 * r], [0, -0.3 * r], [-0.13 * r, -0.2 * r]], 0.08 * r, 0, 0, 0.97 * r);
     }
-    mesh(new THREE.BoxGeometry(0.03, d.torsoLen * 0.7, 0.01), X.blue, sp, 0, hum.spineY(0.5), hum.surfZ(0.5, 0) + 0.004);
-    const dol = THM.sign('$', '#e8b93a'), yen = THM.sign('¥', '#e8b93a'), pl = new THREE.PlaneGeometry(0.11, 0.11);
-    for (const [s, mat] of [[1, dol], [-1, yen]]) { const m = mesh(pl, mat, sp, s * 0.08, hum.spineY(0.72), hum.surfZ(0.72, s * 0.08) + 0.012); m.rotation.y = -s * 0.25; }
-    // the gold chain belt
-    const hp = J.hips, pw = d.pw, pd = d.pd, link = new THREE.TorusGeometry(0.022, 0.006, 6, 12);
-    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, m = mesh(link, X.gold, hp, Math.sin(a) * pw * 0.58, 0.08 + Math.sin(i * 1.7) * 0.004, Math.cos(a) * pd * 0.64); m.rotation.set(i % 2 ? Math.PI / 2 : 0, a, 0); }
-    mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 16).rotateX(Math.PI / 2), X.gold, hp, 0, 0.08, pd * 0.66);
+    /* ---- chest: a white panel down the front between blue sides, and the towel ---- */
+    { const n = 10; for (let i = 0; i < n; i++) { const a = on(0, 0.08 + i * 0.075), b = on(0, 0.08 + (i + 1) * 0.075), w = W * lerp(0.36, 0.5, i / n), m = mesh(new THREE.BoxGeometry(w, a.distanceTo(b) * 1.08, 0.012), X.white, sp, 0, (a.y + b.y) / 2, (a.z + b.z) / 2 + 0.004); m.rotation.x = Math.atan2(b.z - a.z, b.y - a.y); } }
+    const dol = THM.sign('$', '#e8b93a'), yen = THM.sign('¥', '#e8b93a'), pl = new THREE.PlaneGeometry(0.1, 0.1);
     for (const s of [1, -1]) {
-      const k = s === 1 ? 'L' : 'R', sh = J['sh' + k], el = J['el' + k], hand = J['hand' + k], ur = d.ur, fr = d.fr, fa = d.fa;
-      // blue shoulder pads with a gold rim and three gold spikes
-      E(sh, X.blue, s * 0.012, ur * 0.35, 0, ur * 1.95, ur * 1.25, ur * 1.8);
-      { const rim = mesh(new THREE.TorusGeometry(1, 0.06, 6, 24), X.gold, sh, s * 0.012, ur * 0.1, 0); rim.rotation.x = Math.PI / 2; rim.scale.set(ur * 1.92, ur * 1.78, ur * 1.2); }
-      for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(0.02, 0.1, 8), X.gold, sh, s * (0.012 + ur * 0.55), ur * 1.55 + 0.035, (i - 1) * ur * 0.9); c.rotation.set((i - 1) * -0.35, 0, -s * 0.55); }
-      // blue forearms with white cuffs, the round palm pad
-      mesh(new THREE.CylinderGeometry(fr * 1.18, fr * 1.08, fa * 0.6, 18), X.blue, el, 0, -fa * 0.55, 0);
-      mesh(new THREE.TorusGeometry(fr * 1.16, 0.01, 6, 20), X.gold, el, 0, -fa * 0.86, 0).rotation.x = Math.PI / 2;
-      const pad = E(hand, X.pad, 0, -0.05, 0.03, s === -1 ? 0.05 : 0.04, 0.05, 0.022);
-      mesh(new THREE.TorusGeometry(s === -1 ? 0.05 : 0.04, 0.006, 6, 20), X.blue, hand, 0, -0.05, 0.045);
-      // legs: blue shins with a ¥ / $ on each thigh
-      const hip = J['hip' + k], kn = J['knee' + k], th = d.thigh, shn = d.shin, sr = d.sr, tr = d.tr;
-      mesh(new THREE.CylinderGeometry(sr * 1.24, sr * 1.12, shn * 0.55, 18), X.blue, kn, 0, -shn * 0.72, 0);
-      E(kn, X.blue, 0, 0, sr * 1.0, 0.055, 0.06, 0.03);
-      const m = mesh(pl, s > 0 ? dol : yen, hip, 0, -th * 0.42, tr * 1.08 + 0.006); m.scale.setScalar(0.8);
+      const pts = [V3(s * 0.2 * W, hum.spineY(1.0), -hum.surfZ(0.97, 0.2 * W) * 0.75 - 0.02), V3(s * 0.46 * W, hum.spineY(1.045), -0.01), on(s * 0.48 * W, 0.93).add(V3(0, 0, 0.034)), on(s * 0.43 * W, 0.78).add(V3(0, 0, 0.024)), on(s * 0.4 * W, 0.6).add(V3(0, 0, 0.03)), on(s * 0.4 * W, 0.47).add(V3(0, 0, 0.034))];
+      Buff.tread(sp, X.towel, pts, 20, 0.115, 0.018, p => V3(p.x * 0.3, Math.max(0, p.y - 0.8 * d.L) * 2, p.z), 0.4);
+      const e = on(s * 0.4 * W, 0.45); for (const y of [0.0, 0.016]) mesh(new THREE.BoxGeometry(0.117, 0.005, 0.02), X.blue, sp, e.x, e.y + 0.012 + y, e.z + 0.035);
+      const q = on(s * 0.41 * W, 0.6), sg = mesh(pl, s > 0 ? dol : yen, sp, q.x, q.y, q.z + 0.047); sg.renderOrder = 2;
     }
-    hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    /* ---- the gold belt, slung low in segments ---- */
+    const hp = J.hips, pw = d.pw, pd = d.pd;
+    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, m = mesh(roundedBox(0.056, 0.04, 0.026, 0.012), X.gold, hp, Math.sin(a) * pw * 0.6, 0.05 - 0.035 * (Math.cos(a) + 1) / 2, Math.cos(a) * pd * 0.68); m.rotation.y = a; }
+    Buff.plate(hp, X.white, [[-0.075, 0.03], [0.075, 0.03], [0.03, -0.17], [-0.03, -0.17]], 0.03, 0, 0, pd * 0.62);
+    for (const s of [1, -1]) {
+      const k = s === 1 ? 'L' : 'R', sh = J['sh' + k], el = J['el' + k], hand = J['hand' + k], ur = d.ur, ua = d.ua, fr = d.fr, fa = d.fa;
+      // blue shoulders with gold spikes standing all over them
+      E(sh, X.blue, s * ur * 0.3, ur * 0.35, 0, ur * 2.05, ur * 1.6, ur * 1.95);
+      { const g = grp(sh, s * ur * 0.3, ur * 0.3, 0), t = ring(g, X.blueD, 1, 0.05, 0, -ur * 0.5, 0); t.scale.set(ur * 1.96, ur * 1.86, ur * 1.5); }
+      for (const [a, b] of [[0.0, 0.35], [0.95, 0.75], [-0.95, 0.75], [0.5, 1.15], [-0.5, 1.15], [0, 0.95]]) { const n = V3(s * Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)), c = mesh(new THREE.ConeGeometry(0.018, 0.085, 10), X.gold, sh, s * ur * 0.3 + n.x * ur * 2.2, ur * 0.35 + n.y * ur * 1.78, n.z * ur * 2.1); c.quaternion.setFromUnitVectors(V3(0, 1, 0), n); }
+      // a white stripe round the outside of the arm, white bands at the elbow, a gold cuff
+      for (const [y, R0] of [[0.82, ur * 1.1], [0.92, ur * 1.06]]) ring(sh, X.white, R0, 0.011, 0, -ua * y, 0);
+      for (let i = 0; i < 6; i++) { const y = -fa * (0.12 + i * 0.115), m = mesh(new THREE.BoxGeometry(0.02, fa * 0.12, fr * 1.2), X.white, el, s * (fr * (1.5 - i * 0.07)), y, 0); m.rotation.z = -s * 0.1; }
+      { const c = grp(el, 0, -fa * 0.9, 0); mesh(new THREE.CylinderGeometry(fr * 1.34, fr * 1.28, 0.05, 22), X.gold, c); for (const y of [-0.026, 0.026]) ring(c, X.blue, fr * 1.33, 0.007, 0, y, 0); }
+      // the palms. On the right hand two webbed pads stand out of it: this is what erases
+      if (s === -1) {
+        const wm = new THREE.MeshStandardMaterial({ map: THM.web('#4aa9d8'), roughness: 0.5 });
+        for (const [y, R0] of [[-0.03, 0.03], [-0.078, 0.036]]) { const p = new THREE.Mesh(new THREE.SphereGeometry(R0, 22, 12, 0, TAU, 0, Math.PI / 2), wm); p.scale.set(1.15, 0.6, 1); p.position.set(0.018, y, 0); p.rotation.z = -Math.PI / 2; { const uv = p.geometry.attributes.uv, ps = p.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + ps.getX(i) / R0 / 2, 0.5 + ps.getZ(i) / R0 / 2); } hand.add(p); }
+      }
+      // legs: pale stripes down blue armour, white knees and boots
+      const hip = J['hip' + k], kn = J['knee' + k], ft = J['foot' + k], th = d.thigh, shn = d.shin, sr = d.sr, tr = d.tr;
+      E(hip, X.white, -s * tr * 0.5, -th * 0.42, tr * 0.06, tr * 0.72, th * 0.42, tr * 0.86);
+      for (const [x, z] of [[0.55, 1.02], [1.12, 0.4]]) Buff.seam(hip, X.cyan, [V3(s * tr * x, -th * 0.12, tr * z), V3(s * tr * (x + 0.06), -th * 0.45, tr * (z + 0.06)), V3(s * tr * x * 0.8, -th * 0.86, tr * z * 0.9)], 0.0075);
+      E(kn, X.white, 0, 0.005, sr * 0.8, sr * 0.8, sr * 1.05, sr * 0.6);
+      Buff.seam(kn, X.cyan, [V3(s * sr * 0.5, -shn * 0.12, sr * 0.98), V3(s * sr * 0.55, -shn * 0.35, sr * 0.95), V3(s * sr * 0.4, -shn * 0.6, sr * 0.95)], 0.0065);
+      mesh(new THREE.CylinderGeometry(sr * 1.24, sr * 1.08, shn * 0.4, 20), X.white, kn, 0, -shn * 0.78, 0); ring(kn, X.gold, sr * 1.26, 0.01, 0, -shn * 0.58, 0);
+      mesh(new THREE.BoxGeometry(0.104, 0.014, 0.255), X.blue, ft, 0, -0.07, 0.05);
+    }
+    Buff.still(hum.root); weldStand(hum.root);
     return { root: hum.root, hum, j: J, M: X.M, kit: 'hand', kind: 'thehand', side: 1, idle(t, dt) { THM.pose(this, 0, t, dt || 1 / 60); } };
   },
   /* 0 idle · 1 punch · 2 wind-up · 3 swipe · 4 left grab · 5 kick · 7 rush punch · 8 heavy blow · 9 slow punch · 10 catch · 11 slap · 12 the big wind-up · 13 the big swipe */

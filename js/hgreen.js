@@ -24,7 +24,7 @@
    Everything is drawn from code: no images, no emoji.
    ===================================================================== */
 STANDS.hg = {
-  name: 'Hierophant Green', rarity: 'legendary', pal: ['#2f9a4c', '#e9f1ea', '#f4d23c'], feat: 'hg9', kit: 'hg', cry: 'HIEROPHANT GREEN!', ability: 'Emerald Splash', front: [1, 2, 3, 4],
+  name: 'Hierophant Green', rarity: 'legendary', pal: ['#25bd54', '#eef3ea', '#f4d23c'], feat: 'hg9', kit: 'hg', cry: 'HIEROPHANT GREEN!', ability: 'Emerald Splash', front: [1, 2, 3, 4],
   desc: "A Stand made of strings. Click to flick emeralds. 1 Emerald Splash: a burst of sixteen emeralds. 2 Tentacle: catch whoever you aim at, lift them, slam them and drag them to you; aim at a wall and it pulls you there. 3 Barrier: strings stretch across everything within 20 m. Anyone who touches one gets shot from both ends of it, and your own emeralds ricochet off the strings toward the nearest enemy, faster and stronger every bounce. 4 20 m Emerald Splash: every string fires at everyone inside the web at once, then one huge wave."
 };
 if (!ARROW_POOL.includes('hg')) ARROW_POOL.push('hg');
@@ -57,17 +57,17 @@ function hgSegSeg(p1, q1, p2, q2) {
 /* ======================= the model ======================= */
 const HGM = {
   _melon: {},
-  /* glossy green with a pale web of lines over it (a melon's skin) */
+  /* emerald: bright cells that glow in the middle and go dark at their edges (a melon's skin, lit from inside) */
   melon(base) {
     if (this._melon[base]) return this._melon[base];
     return (this._melon[base] = Tex.make(256, 256, (g, w, hh) => {
       const id = g.createImageData(w, hh), D = id.data, rnd = mulberry32(4242), pts = [];
       for (let i = 0; i < 44; i++) pts.push([rnd() * w, rnd() * hh]);
-      const cb = new THREE.Color(base), cl = cb.clone().lerp(new THREE.Color('#d9ffd0'), 0.62), cd = cb.clone().multiplyScalar(0.62);
+      const cb = new THREE.Color(base), cl = cb.clone().multiplyScalar(0.3), cd = cb.clone().lerp(new THREE.Color('#b8ffb0'), 0.34);
       for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
         let d1 = 1e9, d2 = 1e9;
         for (const [px, py] of pts) { let dx = Math.abs(x - px); dx = Math.min(dx, w - dx); let dy = Math.abs(y - py); dy = Math.min(dy, hh - dy); const d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
-        const e = Math.sqrt(d2) - Math.sqrt(d1), k = e < 2.4 ? 1 - e / 2.4 : 0, sh = Math.min(1, Math.sqrt(d1) / 24) * 0.55;
+        const e = Math.sqrt(d2) - Math.sqrt(d1), k = clamp(1 - e / 7.5, 0, 1), sh = Math.pow(Math.max(0, 1 - Math.sqrt(d1) / 17), 1.4);
         const i = (y * w + x) * 4;
         D[i] = (lerp(lerp(cb.r, cd.r, sh), cl.r, k * 0.9)) * 255; D[i + 1] = (lerp(lerp(cb.g, cd.g, sh), cl.g, k * 0.9)) * 255; D[i + 2] = (lerp(lerp(cb.b, cd.b, sh), cl.b, k * 0.9)) * 255; D[i + 3] = 255;
       }
@@ -85,7 +85,7 @@ const HGM = {
     const tex = this.melon(pal[0]);
     return {
       M, pal,
-      body: std('#ffffff', { map: tex, roughness: 0.22, metalness: 0.08, emissive: pal[0], emissiveIntensity: 0.08 }),
+      body: std('#ffffff', { map: tex, roughness: 0.22, metalness: 0.08, emissive: '#0f8f3a', emissiveMap: tex, emissiveIntensity: 0.55 }),
       armor: std(pal[1], { roughness: 0.3, metalness: 0.22, emissive: pal[1], emissiveIntensity: 0.05, side: THREE.DoubleSide }),
       dark: std(SF.dark(pal[0], 0.4), { roughness: 0.4 }),
       eye: std(pal[2], { emissive: pal[2], emissiveIntensity: 0.9, roughness: 0.25 }),
@@ -99,40 +99,62 @@ const HGM = {
       height: 1.1, bulk: 0.96, chestW: 1.02, arm: 1.05, leg: 1.16, sleeves: 'none', hair: 'Bald', hiFace: true,
       face: { skin: X.pal[0], eyes: 'Fierce', eyeColor: X.pal[2], mouth: 'Neutral', hairColor: X.pal[0], browColor: X.pal[0] }
     });
-    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup, tw = d.tw;
+    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup;
     hum.headMesh.material = X.body;
-    // the face: narrow glowing eyes, a white mouth guard with a grille, a ridge over the crown, white discs for ears
+    Buff.noEars(hum);
+    const { fz } = Buff.body(hum, { mat: X.body, line: X.dark, k: 0.92, waist: 0.54, chest: 1.08, glutes: false });
+    const E = Buff.E, ch = J.chest, sp = J.spine, sy = py => hum.spineY(py), bar = (par, pts, r0, r1, m = X.armor) => mesh(taperTube(new THREE.CatmullRomCurve3(pts), 16, 10, u => lerp(r0, r1, u)), m, par);
+    // the face: a white brow, long slanted yellow eyes, a white guard from the cheeks down to the chin, a disc on the crown
+    E(A, X.dark, 0, 0.05 * r, 0.5 * r, 0.8 * r, 0.3 * r, 0.52 * r);
     for (const s of [-1, 1]) {
-      const e = mesh(new THREE.SphereGeometry(1, 14, 10), X.eye, A, s * 0.36 * r, 0.1 * r, 0.84 * r); e.scale.set(0.22 * r, 0.085 * r, 0.08 * r); e.rotation.set(0, s * 0.38, s * -0.22);
-      const ear = mesh(new THREE.CylinderGeometry(0.28 * r, 0.28 * r, 0.1 * r, 16), X.armor, A, s * 0.97 * r, 0.02 * r, 0); ear.rotation.z = Math.PI / 2;
+      E(A, X.eye, s * 0.33 * r, 0.06 * r, 0.9 * r, 0.2 * r, 0.085 * r, 0.1 * r, 0, s * 0.34, s * 0.34);
+      bar(A, [V3(s * 0.06 * r, 0.14 * r, 1.04 * r), V3(s * 0.36 * r, 0.27 * r, 0.96 * r), V3(s * 0.74 * r, 0.36 * r, 0.66 * r), V3(s * 0.96 * r, 0.3 * r, 0.2 * r)], 0.05 * r, 0.085 * r);
+      bar(A, [V3(s * 0.9 * r, -0.06 * r, 0.3 * r), V3(s * 0.78 * r, -0.36 * r, 0.58 * r), V3(s * 0.42 * r, -0.74 * r, 0.8 * r), V3(s * 0.1 * r, -0.98 * r, 0.82 * r)], 0.11 * r, 0.09 * r);
+      E(A, X.armor, s * 0.95 * r, 0.06 * r, 0, 0.12 * r, 0.3 * r, 0.3 * r); E(A, X.dark, s * 1.03 * r, 0.06 * r, 0, 0.07 * r, 0.17 * r, 0.17 * r);
     }
-    const guard = mesh(new THREE.SphereGeometry(r * 1.035, 24, 10, Math.PI / 2 - 0.78, 1.56, Math.PI * 0.56, Math.PI * 0.27), X.armor, A); void guard;
-    for (const x of [-0.18, 0, 0.18]) { const gl = mesh(new THREE.BoxGeometry(0.035 * r, 0.32 * r, 0.04 * r), X.dark, A, x * r, -0.42 * r, Math.sqrt(1 - x * x) * 0.97 * r); gl.rotation.x = -0.42; }
-    const ridge = mesh(new THREE.TorusGeometry(r * 1.02, 0.045 * r, 6, 22, Math.PI), X.armor, A); ridge.rotation.y = Math.PI / 2;
-    // white armour: a collar, wide epaulettes, a chest plate with a round emblem
-    const ch = J.chest, sp = J.spine;
-    mesh(new THREE.TorusGeometry(tw * 0.5, 0.022, 8, 24), X.armor, ch, 0, 0.0, 0).rotation.x = Math.PI / 2;
-    for (const s of [-1, 1]) {
-      const ep = mesh(roundedBox(0.15, 0.045, 0.16, 0.02), X.armor, ch, s * (tw + 0.035), 0.0, 0); ep.rotation.z = s * -0.3;
-      const st = mesh(roundedBox(0.04, 0.16, 0.03, 0.012), X.armor, sp, s * 0.07, hum.spineY(0.86), hum.surfZ(0.86, 0.07) + 0.005); st.rotation.set(-0.15, 0, s * 0.35);
+    { const n = mesh(roundedBox(0.15 * r, 0.82 * r, 0.16 * r, 0.06 * r), X.armor, A, 0, -0.38 * r, 0.99 * r); n.rotation.x = 0.12; E(A, X.armor, 0, -0.86 * r, 0.8 * r, 0.24 * r, 0.17 * r, 0.2 * r); }
+    for (const s of [-1, 1]) for (const x of [0.17, 0.31]) { const g = mesh(roundedBox(0.06 * r, 0.3 * r, 0.06 * r, 0.02 * r), X.armor, A, s * x * r, -0.5 * r, (1.0 - x * 0.42) * r); g.rotation.set(0.2, 0, s * -0.16); }
+    { const c = mesh(new THREE.CylinderGeometry(0.3 * r, 0.36 * r, 0.1 * r, 20), X.armor, A, 0, 1.07 * r, 0.18 * r); c.rotation.x = 0.2; const c2 = mesh(new THREE.CylinderGeometry(0.17 * r, 0.17 * r, 0.12 * r, 16), X.dark, A, 0, 1.085 * r, 0.183 * r); c2.rotation.x = 0.2; }
+    bar(A, [V3(0, 1.04 * r, -0.12 * r), V3(0, 0.72 * r, -0.8 * r), V3(0, 0.0, -1.06 * r), V3(0, -0.5 * r, -0.86 * r)], 0.09 * r, 0.06 * r);
+    // the neck: stacked white rings
+    for (let i = 0; i < 3; i++) mesh(new THREE.TorusGeometry(0.062 * d.sq + i * 0.004, 0.011, 8, 24), i % 2 ? X.dark : X.armor, J.neck, 0, 0.055 - i * 0.02, -0.006).rotation.x = Math.PI / 2;
+    // the shoulders: soft white tubes arching from the neck out over each arm, one behind the other
+    const tw2 = d.tw;
+    for (const s of [1, -1]) for (let i = 0; i < 5; i++) {
+      const z = 0.085 - i * 0.043, o = Math.abs(i - 1.8) * 0.012;
+      bar(ch, [V3(s * 0.055, -0.005 + o * 0.2, z * 0.8), V3(s * tw2 * 0.62, 0.058 - o, z), V3(s * (tw2 + 0.045), 0.048 - o, z * 1.12), V3(s * (tw2 + 0.108 - o), -0.03, z * 1.18)], 0.016, 0.0225);
+      E(ch, X.armor, s * (tw2 + 0.108 - o), -0.03, z * 1.18, 0.024, 0.027, 0.022);
     }
-    mesh(roundedBox(0.1, 0.13, 0.035, 0.014), X.armor, sp, 0, hum.spineY(0.7), hum.surfZ(0.7, 0) + 0.005);
-    const em = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 18), X.dark, sp, 0, hum.spineY(0.7), hum.surfZ(0.7, 0) + 0.025); em.rotation.x = Math.PI / 2;
-    const er = mesh(new THREE.TorusGeometry(0.03, 0.006, 6, 18), X.armor, sp, 0, hum.spineY(0.7), hum.surfZ(0.7, 0) + 0.03); void er;
-    // a white belt and plate at the hips
-    mesh(new THREE.TorusGeometry(d.pw * 0.56, 0.02, 8, 24), X.armor, J.hips, 0, 0.07, 0).rotation.x = Math.PI / 2;
-    mesh(roundedBox(0.13, 0.12, 0.04, 0.015), X.armor, J.hips, 0, -0.03, d.pd * 0.52);
-    // bands on the arms, gauntlets; knee caps and long shin guards; pointed white feet
+    // the chest: two white bars coming down off the shoulders into a pointed plate, two ribs under each arm
+    const zc = y => fz(0, y), yP = sy(0.74);
+    Buff.plate(sp, X.armor, [[-0.078, 0.05], [-0.028, 0.034], [0.028, 0.034], [0.078, 0.05], [0.062, -0.012], [0.02, -0.07], [-0.02, -0.07], [-0.062, -0.012]], 0.032, 0, yP, zc(yP) + 0.026, 0.24).rotation.x = -0.04;
+    { const e1 = mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.014, 18), X.dark, sp, 0, yP - 0.008, zc(yP) + 0.043); e1.rotation.x = Math.PI / 2; mesh(new THREE.TorusGeometry(0.021, 0.0055, 8, 20), X.armor, sp, 0, yP - 0.008, zc(yP) + 0.05); }
     for (const s of [1, -1]) {
-      const k = s === 1 ? 'L' : 'R';
-      mesh(new THREE.TorusGeometry(d.ur * 1.12, 0.012, 6, 16), X.armor, J['sh' + k], 0, -d.ua * 0.55, 0).rotation.x = Math.PI / 2;
-      mesh(new THREE.SphereGeometry(d.fr * 1.25, 10, 8), X.armor, J['el' + k], 0, 0, 0);
-      mesh(new THREE.CylinderGeometry(d.fr * 1.22, d.fr * 1.38, d.fa * 0.42, 12), X.armor, J['el' + k], 0, -d.fa * 0.72, 0);
-      mesh(new THREE.TorusGeometry(d.tr * 1.08, 0.014, 6, 16), X.armor, J['hip' + k], 0, -d.thigh * 0.3, 0).rotation.x = Math.PI / 2;
-      mesh(new THREE.SphereGeometry(d.sr * 1.45, 12, 10), X.armor, J['knee' + k], 0, 0, 0.012);
-      mesh(new THREE.CylinderGeometry(d.sr * 1.28, d.sr * 0.92, d.shin * 0.78, 12), X.armor, J['knee' + k], 0, -d.shin * 0.48, 0.008);
-      const toe = mesh(new THREE.ConeGeometry(0.04, 0.16, 8), X.armor, J['foot' + k], 0, -0.03, 0.16); toe.rotation.x = Math.PI / 2;
+      bar(sp, [V3(s * 0.066, yP + 0.032, fz(0.066, yP + 0.03) + 0.018), V3(s * tw2 * 0.62, sy(0.9), fz(s * tw2 * 0.62, sy(0.9)) + 0.018), V3(s * tw2 * 0.86, sy(0.985), 0.03)], 0.02, 0.024);
+      for (const [py, l] of [[0.6, 0.6], [0.49, 0.5]]) { const x0 = tw2 * 0.98 * (py > 0.55 ? 0.86 : 0.74), y = sy(py); bar(sp, [V3(s * x0 * 0.98, y + 0.035, -0.05), V3(s * x0 * 1.06, y + 0.012, 0.025), V3(s * x0 * l * 1.25, y - 0.012, fz(s * x0 * l * 1.25, y - 0.012) + 0.006)], 0.0165, 0.011); }
+      bar(sp, [V3(s * 0.05, sy(0.97), -0.075), V3(s * 0.075, sy(0.72), -hum.surfZ(0.72, 0.075) - 0.03), V3(s * 0.045, sy(0.38), -hum.surfZ(0.38, 0.045) - 0.014)], 0.02, 0.013);
     }
+    // the hips: a white belt and a smooth plate between the legs
+    { const b = mesh(new THREE.TorusGeometry(1, 0.1, 8, 30), X.armor, J.hips, 0, 0.066, 0); b.rotation.x = Math.PI / 2; b.scale.set(d.pw * 0.53, d.pd * 0.6, 0.2); }
+    Buff.plate(J.hips, X.armor, [[-0.075, 0.05], [0.075, 0.05], [0.098, 0.022], [0.034, -0.052], [0.02, -0.094], [-0.02, -0.094], [-0.034, -0.052], [-0.098, 0.022]], 0.036, 0, 0.004, d.pd * 0.56, 0.3);
+    E(J.hips, X.armor, 0, -0.075, d.pd * 0.3, 0.034, 0.05, 0.07); E(J.hips, X.armor, 0, 0.0, -d.pd * 0.5, 0.075, 0.07, 0.03);
+    for (const s of [1, -1]) {
+      const k = s === 1 ? 'L' : 'R', ring = (par, y, R0, w) => { const t = mesh(new THREE.TorusGeometry(R0, w, 8, 22), X.armor, par, 0, y, 0); t.rotation.x = Math.PI / 2; return t; };
+      bar(J.hips, [V3(s * 0.05, 0.03, d.pd * 0.6), V3(s * d.pw * 0.5, 0.0, d.pd * 0.42), V3(s * d.pw * 0.6, -0.02, 0)], 0.02, 0.016);
+      // white rings above the elbow, a cap on it, a flared gauntlet, studs down the back of the hand
+      ring(J['sh' + k], -d.ua * 0.8, d.ur * 1.12, 0.014); ring(J['sh' + k], -d.ua * 0.69, d.ur * 1.2, 0.011);
+      E(J['el' + k], X.armor, 0, 0, -d.fr * 0.45, d.fr * 1.08, d.fr * 1.25, d.fr * 0.95);
+      mesh(new THREE.CylinderGeometry(d.fr * 1.24, d.fr * 1.02, d.fa * 0.3, 18), X.armor, J['el' + k], 0, -d.fa * 0.82, 0); ring(J['el' + k], -d.fa * 0.67, d.fr * 1.24, 0.011); ring(J['el' + k], -d.fa * 0.97, d.fr * 1.06, 0.009);
+      E(J['hand' + k], X.armor, s * 0.026, -0.045, 0.004, 0.012, 0.03, 0.028);
+      // the legs: a ring on the thigh, a round cap on the knee, white greaves with a green strip, pointed shoes
+      ring(J['hip' + k], -d.thigh * 0.5, d.tr * 1.24, 0.013); ring(J['hip' + k], -d.thigh * 0.82, d.tr * 1.02, 0.013);
+      E(J['knee' + k], X.armor, 0, 0.008, d.sr * 0.72, d.sr * 1.0, d.sr * 1.25, d.sr * 0.74); E(J['knee' + k], X.dark, 0, 0.008, d.sr * 1.34, d.sr * 0.42, d.sr * 0.5, d.sr * 0.2);
+      { const g = mesh(new THREE.CylinderGeometry(d.sr * 1.52, d.sr * 1.0, d.shin * 0.68, 22), X.armor, J['knee' + k], 0, -d.shin * 0.5, -d.sr * 0.12); void g; ring(J['knee' + k], -d.shin * 0.16, d.sr * 1.5, 0.011); ring(J['knee' + k], -d.shin * 0.84, d.sr * 1.02, 0.012); }
+      E(J['knee' + k], X.armor, 0, -d.shin * 0.32, -d.sr * 0.5, d.sr * 1.36, d.shin * 0.34, d.sr * 1.2);
+      E(J['knee' + k], X.body, 0, -d.shin * 0.46, d.sr * 0.98, d.sr * 0.4, d.shin * 0.22, d.sr * 0.36);
+      const toe = mesh(new THREE.ConeGeometry(0.038, 0.13, 14), X.armor, J['foot' + k], 0, -0.03, 0.165); toe.rotation.x = Math.PI / 2; toe.scale.z = 0.7;
+    }
+    weldStand(hum.root);
     hum.root.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
     const glow = new THREE.Sprite(X.glow); glow.scale.setScalar(0.01);
     const root = new THREE.Group(); root.add(hum.root); root.add(glow);

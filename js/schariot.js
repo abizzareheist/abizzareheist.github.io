@@ -38,84 +38,99 @@ const SCM = {
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.4, metalness: 0.1 }, o || {}));
     return {
       M, pal,
-      silver: std(pal[0], { metalness: 0.88, roughness: 0.22, envMapIntensity: 1.2 }),
-      silverD: std(SF.dark(pal[0], 0.7), { metalness: 0.85, roughness: 0.3 }),
+      silver: std(SF.mix(pal[0], '#e6edf5', 0.6), { metalness: 0.42, roughness: 0.24, emissive: '#5d6b7c', emissiveIntensity: 0.22 }),
+      silverD: std(SF.dark(pal[0], 0.72), { metalness: 0.5, roughness: 0.3, emissive: '#39424e', emissiveIntensity: 0.2 }),
       body: std(pal[1], { roughness: 0.42, metalness: 0.18 }),
       face: std(SF.dark(pal[1], 0.5), { roughness: 0.35 }),
       gold: std(pal[2], { metalness: 0.82, roughness: 0.26 }),
       tube: std('#3f78d8', { roughness: 0.3, metalness: 0.2 }),
-      eye: std('#bfe4ff', { emissive: '#8fd0ff', emissiveIntensity: 0.9 }),
-      gem: std('#d23a4a', { metalness: 0.3, roughness: 0.12, emissive: '#7a0f1c', emissiveIntensity: 0.4 }),
+      eye: std('#ffe9a0', { emissive: '#f2c230', emissiveIntensity: 0.85 }),
+      gem: std('#1fa58a', { metalness: 0.3, roughness: 0.1, emissive: '#0b6a58', emissiveIntensity: 0.5 }),
       blade: std('#eef2f8', { metalness: 0.95, roughness: 0.12 })
     };
   },
+  /* Silver Chariot: a lean dark body under bright plate. A knight's helm with a hard brow, a green jewel and a
+     barred faceguard drawn down to points; a broad breastplate over a narrow banded waist; round shoulder shields
+     ringed with spikes; gauntlets, tassets, spiked knees and pointed feet; a rapier with a round bell guard. */
   model(standId, skinId) {
     const X = this.mats(standId, skinId);
     const hum = new Humanoid({
-      skin: X.pal[1], skinMat: X.body, shirtMat: X.body, pantsMat: X.body, shoeMat: X.silver, gloveMat: X.body, body: 'n',
-      height: 1.08, bulk: 0.9, chestW: 0.96, arm: 1.02, leg: 1.12, sleeves: 'none', hair: 'Bald', hiFace: true,
-      face: { skin: X.pal[1], eyes: 'Fierce', eyeColor: '#bfe4ff', mouth: 'Neutral', hairColor: X.pal[1], browColor: X.pal[1] }
+      skin: X.pal[1], skinMat: X.body, shirtMat: X.body, pantsMat: X.body, shoeMat: X.silver, gloveMat: X.silver, body: 'm',
+      height: 1.1, bulk: 0.96, chestW: 1.02, arm: 1.02, leg: 1.04, sleeves: 'none', hair: 'Bald', hiFace: true,
+      face: { skin: X.pal[1], eyes: 'Fierce', eyeColor: '#ffd84a', mouth: 'Neutral', hairColor: X.pal[1], browColor: X.pal[1] }
     });
-    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup, tw = d.tw, sp = J.spine;
+    const J = hum.j, d = hum.dim, r = hum.headR, A = hum.accGroup, W = d.tw, sp = J.spine, E = Buff.E;
     const armor = [], light = [];
     const ar = o => { armor.push(o); return o; }, li = o => { light.push(o); return o; };
-    const band = (rad, t0, t1, p0, pl, mat, par = A) => mesh(new THREE.SphereGeometry(rad, 28, 10, p0, pl, t0 * Math.PI, (t1 - t0) * Math.PI), mat, par);
-    // the helmet (always): a silver dome with a dark face plate and two pale eyes
+    Buff.noEars(hum);
+    const { fz } = Buff.body(hum, { mat: X.body, line: X.face, waist: 0.6, chest: 1.0, k: 0.92 });
+    const ring = (par, mat, R0, tube, x, y, z, ax = Math.PI / 2, ay = 0) => { const t = mesh(new THREE.TorusGeometry(R0, tube, 8, 30), mat, par, x, y, z); t.rotation.set(ax, ay, 0); return t; };
+    /* ---- the helm (always on) ---- */
     hum.headMesh.material = X.silver;
-    band(r * 1.012, 0.36, 0.72, Math.PI / 2 - 0.62, 1.24, X.face);
-    for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(1, 12, 8), X.eye, A, s * 0.3 * r, 0.12 * r, 0.93 * r); e.scale.set(0.16 * r, 0.06 * r, 0.05 * r); e.rotation.z = s * -0.12; }
-    // light only: a fin over the crown and a blue tube from the back of the head
+    { const f = mesh(new THREE.SphereGeometry(r * 1.015, 28, 10, Math.PI / 2 - 0.85, 1.7, 0.34 * Math.PI, 0.34 * Math.PI), X.face, A); void f; }
+    for (const s of [-1, 1]) {
+      const e = mesh(new THREE.SphereGeometry(1, 14, 10), X.eye, A, s * 0.3 * r, 0.1 * r, 0.93 * r); e.scale.set(0.19 * r, 0.085 * r, 0.07 * r); e.rotation.z = s * 0.26;
+      const p = mesh(new THREE.SphereGeometry(1, 8, 6), X.face, A, s * 0.27 * r, 0.095 * r, 1.0 * r); p.scale.setScalar(0.032 * r);
+    }
+    // without the armour: a fin over the crown and a blue tube from the back of the head
     const fin = li(mesh(new THREE.BoxGeometry(0.012, r * 0.42, r * 1.05), X.silver, A, 0, r * 0.98, -r * 0.08)); fin.rotation.x = 0.18;
     const tc = new THREE.CatmullRomCurve3([V3(0, r * 0.35, -r * 0.92), V3(0, -r * 0.2, -r * 1.35), V3(0, -r * 0.95, -r * 1.2), V3(0, -r * 1.5, -r * 0.7)]);
     li(mesh(new THREE.TubeGeometry(tc, 16, 0.016, 8, false), X.tube, A));
-    // armour on the head: a visor and jaw guard (an eye slit between), a crest, a jewel, cheek points
-    ar(band(r * 1.07, 0.06, 0.4, 0, TAU, X.silver));
-    ar(band(r * 1.07, 0.5, 0.82, Math.PI / 2 - 1.1, 2.2, X.silver));
-    for (const x of [-0.16, 0, 0.16]) { const g = ar(mesh(new THREE.BoxGeometry(0.008, r * 0.22, 0.008), X.silverD, A, x * r, -r * 0.3, r * 1.03)); g.rotation.x = -0.3; }
-    const crest = ar(mesh(new THREE.TorusGeometry(r * 1.08, r * 0.06, 6, 26, Math.PI), X.silver, A)); crest.rotation.y = Math.PI / 2;
-    ar(mesh(new THREE.OctahedronGeometry(r * 0.1, 0), X.gem, A, 0, r * 0.52, r * 0.95));
-    for (const s of [-1, 1]) { const c = ar(mesh(new THREE.ConeGeometry(r * 0.1, r * 0.42, 6), X.silver, A, s * r * 0.82, -r * 0.62, r * 0.42)); c.rotation.set(Math.PI, 0, s * -0.25); }
-    // light only: the gold ribcage, a sternum and gold rings round the joints, round silver hips, one big pauldron
-    li(mesh(new THREE.BoxGeometry(0.014, 0.16, 0.012), X.gold, sp, 0, hum.spineY(0.72), hum.surfZ(0.72, 0) + 0.004));
-    for (const py of [0.58, 0.66, 0.74, 0.82]) for (const s of [-1, 1]) {
-      const rb = li(mesh(roundedBox(0.075, 0.012, 0.012, 0.005), X.gold, sp, s * 0.048, hum.spineY(py), hum.surfZ(py, 0.048) - 0.002));
-      rb.rotation.set(0, s * -0.42, s * -0.38);
+    // with it: a ridged dome, a browplate that dips between the eyes, the jewel, bars down to points
+    ar(mesh(new THREE.SphereGeometry(r * 1.09, 30, 12, 0, TAU, 0, Math.PI * 0.42), X.silver, A));
+    ar(mesh(new THREE.SphereGeometry(r * 1.1, 30, 14, Math.PI / 2 + 0.95, TAU - 1.9, 0.36 * Math.PI, 0.46 * Math.PI), X.silver, A));
+    ar(Buff.plate(A, X.silver, [[-1.0 * r, 0.62 * r], [-0.5 * r, 0.82 * r], [0, 0.9 * r], [0.5 * r, 0.82 * r], [1.0 * r, 0.62 * r], [0.92 * r, 0.3 * r], [0.42 * r, 0.24 * r], [0.1 * r, 0.04 * r], [0, -0.22 * r], [-0.1 * r, 0.04 * r], [-0.42 * r, 0.24 * r], [-0.92 * r, 0.3 * r]], 0.1 * r, 0, 0, 0.98 * r)).rotation.x = -0.1;
+    for (let i = -2; i <= 2; i++) { const a = i * 0.27, b = ar(Buff.plate(A, X.silver, [[-0.1 * r, 0.02 * r], [0.1 * r, 0.02 * r], [0.085 * r, -0.5 * r], [0, (-0.86 + Math.abs(i) * 0.06) * r], [-0.085 * r, -0.5 * r]], 0.07 * r, Math.sin(a) * 1.04 * r, -0.14 * r, Math.cos(a) * 1.02 * r)); b.rotation.set(0.1, a, 0, 'YXZ'); }
+    for (const s of [-1, 1]) {
+      ar(Buff.plate(A, X.silver, [[-0.3 * r, 0.5 * r], [0.3 * r, 0.36 * r], [0.3 * r, -0.4 * r], [0.04 * r, -0.98 * r], [-0.24 * r, -0.34 * r]].map(p => [p[0] * s, p[1]]), 0.08 * r, s * 0.86 * r, -0.1 * r, 0.56 * r)).rotation.y = s * 1.05;
+      const w = ar(Buff.plate(A, X.silverD, [[0, -0.08 * r], [0.42 * r, 0.3 * r], [0.56 * r, 0.86 * r], [0.26 * r, 0.52 * r], [0, 0.22 * r]].map(p => [p[0], p[1]]), 0.06 * r, s * 1.02 * r, 0.16 * r, -0.05 * r)); w.rotation.y = s > 0 ? 0.5 : Math.PI - 0.5;
     }
+    for (const x of [-0.2, 0, 0.2]) { const c = ar(mesh(new THREE.TorusGeometry(r * 1.09, r * (x ? 0.028 : 0.05), 6, 26, Math.PI * 0.86), X.silver, A, x * r, 0.02 * r, 0)); c.rotation.set(0, Math.PI / 2, 0.14); }
+    ar(mesh(new THREE.SphereGeometry(r * 0.12, 16, 12), X.gem, A, 0, r * 0.56, r * 1.0)).scale.set(1, 1.35, 0.7); ar(ring(A, X.silverD, r * 0.14, r * 0.03, 0, r * 0.56, r * 1.0, 0)).scale.y = 1.3;
+    ar(mesh(new THREE.CylinderGeometry(0.082 * d.sq, 0.1 * d.sq, 0.07, 22), X.silverD, J.neck, 0, 0.0, 0));
+    /* ---- without the armour: gold ribs, gold rings round the joints, one big pauldron ---- */
+    li(mesh(new THREE.BoxGeometry(0.014, 0.16, 0.012), X.gold, sp, 0, hum.spineY(0.72), fz(0, hum.spineY(0.72)) + 0.006));
+    for (const py of [0.58, 0.66, 0.74, 0.82]) for (const s of [-1, 1]) { const rb = li(mesh(roundedBox(0.085, 0.012, 0.014, 0.005), X.gold, sp, s * 0.052, hum.spineY(py), fz(0.052, hum.spineY(py)) + 0.004)); rb.rotation.set(0, s * 0.3, s * -0.38); }
     for (const s of [1, -1]) {
       const k = s === 1 ? 'L' : 'R';
-      li(mesh(new THREE.TorusGeometry(d.fr * 1.2, 0.011, 6, 16), X.gold, J['el' + k], 0, -d.fa * 0.9, 0)).rotation.x = Math.PI / 2;
-      li(mesh(new THREE.TorusGeometry(d.tr * 1.1, 0.013, 6, 18), X.gold, J['hip' + k], 0, -d.thigh * 0.5, 0)).rotation.x = Math.PI / 2;
-      li(mesh(new THREE.TorusGeometry(d.sr * 1.3, 0.012, 6, 16), X.gold, J['knee' + k], 0, -0.01, 0)).rotation.x = Math.PI / 2;
+      li(ring(J['el' + k], X.gold, d.fr * 1.25, 0.011, 0, -d.fa * 0.9, 0)); li(ring(J['hip' + k], X.gold, d.tr * 1.3, 0.013, 0, -d.thigh * 0.5, 0)); li(ring(J['knee' + k], X.gold, d.sr * 1.35, 0.012, 0, -0.01, 0));
       li(mesh(new THREE.SphereGeometry(0.08, 16, 12), X.silver, J.hips, s * d.pw * 0.55, -0.03, 0)).scale.set(1, 0.9, 1.05);
     }
-    const pd = li(mesh(new THREE.SphereGeometry(0.115, 18, 12), X.silver, J.shR, -0.02, 0.025, 0)); pd.scale.set(1, 0.85, 1.05);
-    // armour on the body: a breastplate, plates over the belly, spiked round pauldrons
-    const cz = hum.surfZ(0.72, 0);
-    ar(mesh(new THREE.SphereGeometry(1, 22, 14), X.silver, sp, 0, hum.spineY(0.7), 0)).scale.set(tw * 1.3, 0.2, cz * 1.42);
-    ar(mesh(new THREE.BoxGeometry(0.012, 0.22, 0.012), X.silverD, sp, 0, hum.spineY(0.7), cz * 1.42 + 0.002));
-    for (const py of [0.42, 0.52]) { const z = hum.surfZ(py, 0); ar(mesh(new THREE.CylinderGeometry(1, 1, 0.055, 20), X.silver, sp, 0, hum.spineY(py), 0)).scale.set(tw * 0.98, 1, z * 1.14); }
+    li(mesh(new THREE.SphereGeometry(0.115, 18, 12), X.silver, J.shR, -0.02, 0.025, 0)).scale.set(1, 0.85, 1.05);
+    /* ---- the breastplate: two swelling halves meeting at a ridge, then three bands down to the waist ---- */
+    for (const s of [1, -1]) {
+      ar(E(sp, X.silver, s * 0.4 * W, hum.spineY(0.75), fz(0.4 * W, hum.spineY(0.75)) - 0.045, 0.53 * W, 0.17 * d.L, 0.075, -0.08, s * 0.24, s * 0.1));
+      ar(E(sp, X.silver, s * 0.4 * W, hum.spineY(0.74), -hum.surfZ(0.74, 0.4 * W) + 0.015, 0.56 * W, 0.2 * d.L, 0.062, 0, 0, -s * 0.12));
+      ar(E(sp, X.silver, s * 0.72 * W, hum.spineY(0.66), 0, 0.3 * W, 0.17 * d.L, 0.42 * W));
+      ar(Buff.plate(sp, X.silverD, [[0, 0.02], [0.1, 0.055], [0.085, 0.018], [0.02, -0.02]].map(p => [p[0] * s, p[1]]), 0.012, s * 0.04, hum.spineY(0.9), fz(0.3 * W, hum.spineY(0.84)) + 0.02)).rotation.x = -0.35;
+    }
+    ar(mesh(new THREE.BoxGeometry(0.016, 0.17, 0.03), X.silver, sp, 0, hum.spineY(0.74), fz(0.02, hum.spineY(0.74)) + 0.016));
+    for (const [i, py] of [0.53, 0.42, 0.31].entries()) { const R0 = profR(hum.prof, py) * W * 1.1 + 0.006; const b = ar(mesh(new THREE.CylinderGeometry(R0 * 1.05, R0 * 0.97, 0.062, 30), X.silver, sp, 0, hum.spineY(py), 0)); b.scale.z = hum.torsoZ * 1.3; const e = ar(ring(sp, X.silverD, R0 * 1.0, 0.006, 0, hum.spineY(py) - 0.032, 0)); e.scale.y = hum.torsoZ * 1.3; void i; }
+    { const b = ar(mesh(new THREE.CylinderGeometry(0.56, 0.6, 0.06, 30), X.silver, J.hips, 0, 0.07, 0)); b.scale.set(d.pw, 1, d.pd * 1.12); ar(mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.02, 20).rotateX(Math.PI / 2), X.silverD, J.hips, 0, 0.07, d.pd * 0.66)); }
     for (const s of [1, -1]) {
       const k = s === 1 ? 'L' : 'R', sh = J['sh' + k], el = J['el' + k], hip = J['hip' + k], kn = J['knee' + k], ft = J['foot' + k];
-      const pa = ar(mesh(new THREE.SphereGeometry(0.13, 18, 12), X.silver, sh, s * 0.02, 0.03, 0)); pa.scale.set(1, 0.82, 1.05);
-      for (const [x, y, z, rx, rz] of [[0.09, 0.07, 0, 0, -1.0], [0.05, 0.1, 0.07, 0.6, -0.5], [0.05, 0.1, -0.07, -0.6, -0.5]]) { const c = ar(mesh(new THREE.ConeGeometry(0.022, 0.11, 6), X.silverD, sh, s * x, y, z)); c.rotation.set(rx, 0, s * rz); }
-      ar(mesh(new THREE.CylinderGeometry(d.ur * 1.34, d.ur * 1.2, d.ua * 0.58, 12), X.silver, sh, 0, -d.ua * 0.55, 0));
-      ar(mesh(new THREE.SphereGeometry(d.fr * 1.6, 12, 10), X.silver, el, 0, 0, 0));
-      const es = ar(mesh(new THREE.ConeGeometry(0.018, 0.09, 6), X.silverD, el, 0, 0, -d.fr * 1.4)); es.rotation.x = -Math.PI / 2;
-      ar(mesh(new THREE.CylinderGeometry(d.fr * 1.36, d.fr * 1.18, d.fa * 0.62, 12), X.silver, el, 0, -d.fa * 0.5, 0));
-      // tassets over the hips, thigh plates, spiked knee cops, greaves, pointed sabatons
-      const ts = ar(mesh(roundedBox(0.1, 0.13, 0.018, 0.008), X.silver, J.hips, s * 0.065, -0.07, d.pd * 0.55)); ts.rotation.set(-0.14, s * 0.2, 0);
-      ar(mesh(new THREE.CylinderGeometry(d.tr * 1.25, d.tr * 1.1, d.thigh * 0.5, 12), X.silver, hip, 0, -d.thigh * 0.42, 0));
-      ar(mesh(new THREE.SphereGeometry(d.sr * 1.7, 12, 10), X.silver, kn, 0, 0, 0.012));
-      const ks = ar(mesh(new THREE.ConeGeometry(0.02, 0.1, 6), X.silverD, kn, 0, 0.01, d.sr * 1.7 + 0.03)); ks.rotation.x = Math.PI / 2;
-      ar(mesh(new THREE.CylinderGeometry(d.sr * 1.42, d.sr * 1.05, d.shin * 0.72, 12), X.silver, kn, 0, -d.shin * 0.5, 0.006));
-      const sab = ar(mesh(new THREE.ConeGeometry(0.045, 0.26, 8), X.silver, ft, 0, -0.035, 0.12)); sab.rotation.x = Math.PI / 2;
-      const hs = ar(mesh(new THREE.ConeGeometry(0.02, 0.09, 6), X.silverD, ft, 0, -0.07, -0.04)); hs.rotation.x = Math.PI;
+      // the round shoulder shield: a dished ring round a ball, five spikes off its rim
+      const pg = grp(sh, s * d.ur * 0.9, d.ur * 0.4, 0); pg.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(s * 0.86, 0.5, 0.12).normalize());
+      ar(mesh(new THREE.CylinderGeometry(0.1, 0.135, 0.05, 32), X.silver, pg, 0, 0, 0)); ar(ring(pg, X.silver, 0.113, 0.021, 0, 0.02, 0)); ar(ring(pg, X.silverD, 0.075, 0.008, 0, 0.032, 0)); ar(mesh(new THREE.SphereGeometry(0.062, 20, 12), X.silver, pg, 0, 0.024, 0)).scale.y = 0.75;
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, c = ar(mesh(new THREE.ConeGeometry(0.02, 0.1, 8), X.silver, pg, Math.sin(a) * 0.168, 0.018, Math.cos(a) * 0.168)); c.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(Math.sin(a), 0.12, Math.cos(a)).normalize()); }
+      ar(mesh(new THREE.CylinderGeometry(d.ur * 1.3, d.ur * 1.16, d.ua * 0.4, 18), X.silver, sh, 0, -d.ua * 0.62, 0));
+      ar(mesh(new THREE.SphereGeometry(d.fr * 1.65, 16, 12), X.silver, el, 0, 0, -0.004));
+      ar(mesh(new THREE.ConeGeometry(0.018, 0.1, 8), X.silver, el, 0, 0, -d.fr * 1.6 - 0.03)).rotation.x = -Math.PI / 2;
+      ar(mesh(new THREE.CylinderGeometry(d.fr * 1.28, d.fr * 1.62, d.fa * 0.36, 20), X.silver, el, 0, -d.fa * 0.74, 0)); ar(ring(el, X.silverD, d.fr * 1.6, 0.008, 0, -d.fa * 0.91, 0)); ar(mesh(new THREE.CylinderGeometry(d.fr * 1.55, d.fr * 1.26, d.fa * 0.34, 20), X.silver, el, 0, -d.fa * 0.34, 0));
+      // tassets, thigh plates, spiked knees, greaves, pointed sabatons
+      const ts = ar(Buff.plate(J.hips, X.silver, [[-0.075, 0.07], [0.075, 0.07], [0.085, -0.06], [0.02 * s, -0.14], [-0.085, -0.06]], 0.022, s * d.pw * 0.34, -0.02, d.pd * 0.52)); ts.rotation.set(-0.2, s * 0.45, 0);
+      ar(mesh(new THREE.CylinderGeometry(d.tr * 1.36, d.tr * 1.16, d.thigh * 0.46, 22), X.silver, hip, 0, -d.thigh * 0.52, 0.004)); ar(ring(hip, X.silverD, d.tr * 1.36, 0.008, 0, -d.thigh * 0.3, 0.004));
+      ar(mesh(new THREE.SphereGeometry(d.sr * 1.62, 18, 12), X.silver, kn, 0, 0.005, 0.014));
+      ar(mesh(new THREE.ConeGeometry(0.024, 0.12, 8), X.silver, kn, 0, 0.02, d.sr * 1.62 + 0.05)).rotation.x = Math.PI / 2 - 0.35;
+      ar(mesh(new THREE.CylinderGeometry(d.sr * 1.5, d.sr * 1.02, d.shin * 0.74, 20), X.silver, kn, 0, -d.shin * 0.5, -0.006)); ar(mesh(new THREE.BoxGeometry(0.012, d.shin * 0.66, 0.02), X.silver, kn, 0, -d.shin * 0.48, d.sr * 1.24)).rotation.x = 0.07;
+      const sab = ar(mesh(new THREE.ConeGeometry(0.05, 0.28, 12), X.silver, ft, 0, -0.035, 0.14)); sab.rotation.x = Math.PI / 2; sab.scale.z = 0.8;
+      ar(mesh(new THREE.ConeGeometry(0.02, 0.09, 8), X.silver, ft, 0, 0.0, -0.09)).rotation.x = -Math.PI / 2;
     }
     // the rapier, in the right hand along the arm: pommel, grip, a cup hilt, quillons, the blade
     const hand = J.handR, sw = grp(hand, 0, -0.02, 0.015);
     mesh(new THREE.SphereGeometry(0.018, 10, 8), X.gold, sw, 0, 0.05, 0);
     mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.09, 8), X.face, sw, 0, 0.0, 0);
-    const cup = mesh(new THREE.SphereGeometry(0.058, 18, 8, 0, TAU, 0, Math.PI / 2), X.silver, sw, 0, -0.075, 0); cup.rotation.x = Math.PI; cup.material = X.silver;
+    const cup = mesh(new THREE.SphereGeometry(0.074, 24, 10, 0, TAU, 0, Math.PI / 2), X.silver, sw, 0, -0.075, 0); cup.rotation.x = Math.PI; cup.material = X.silver;
     mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 6), X.gold, sw, 0, -0.08, 0).rotation.z = Math.PI / 2;
     const bg = new THREE.CylinderGeometry(0.0035, 0.009, 0.95, 6); bg.translate(0, -0.475 - 0.085, 0);
     const blade = mesh(bg, X.blade, sw);

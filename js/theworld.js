@@ -28,7 +28,7 @@ const TWM = {
   mats(standId, skinId) {
     const M = standMats(standId, skinId), pal = M.pal;
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.42, metalness: 0.12 }, o || {}));
-    const gold = pal[0], orange = SF.mix(pal[0], '#e06a14', 0.42), green = pal[1], silver = pal[2], face = SF.mix(silver, '#7f9a74', 0.55);
+    const gold = pal[0], orange = SF.mix(pal[0], '#e06a14', 0.42), green = pal[1], silver = pal[2], face = SF.mix(gold, '#e6dcae', 0.42);
     return {
       M, pal, face,
       gold: std(gold, { metalness: 0.6, roughness: 0.28, emissive: gold, emissiveIntensity: 0.16 }),
@@ -83,13 +83,14 @@ const TWM = {
       T(X.silver, px, py, fz(px, py) - 0.03, 0.4 * W, 0.19 * L, 0.075, -0.12, 0, s * 0.15);
       T(X.gold, s * 0.3 * W, L + 0.012, -0.03, 0.42 * W, 0.12 * L, 0.26 * W, 0, 0, -s * 0.42);
       for (const [i, y] of [0.5, 0.37, 0.24].entries()) { const x = s * 0.052; T(X.silver, x, y * L, fz(x, y * L) - 0.016 + i * 0.002, 0.05, 0.037, 0.032); }
-      // the ribbed padded tube from the top of the shoulder down the side of the chest to the belt
+      // the tank-tread strap: padded blocks from the belt, up the chest, over the shoulder and down to the tanks
       const pts = [];
-      for (let i = 0; i <= 8; i++) {
-        const v = i / 8, y = lerp(L + 0.03, 0.08 * L, v), x = s * W * (0.5 + 0.16 * Math.sin(v * Math.PI) - 0.08 * v);
-        pts.push(V3(x, y, Math.max(fz(x, y), -0.02) + 0.012 - 0.03 * v));
+      for (let i = 0; i <= 7; i++) {
+        const v = i / 7, y = lerp(0.06 * L, 0.96 * L, v), x = s * W * (0.42 + 0.2 * Math.sin(v * Math.PI));
+        pts.push(V3(x, y, Math.max(fz(x, y), 0.02) + 0.018 - 0.02 * v));
       }
-      ribbed(sp, X.gold, pts, 0.034, 11, 0.24);
+      pts.push(V3(s * W * 0.43, L + 0.075, -0.02), V3(s * W * 0.4, L * 0.96, -0.16), V3(s * W * 0.36, L * 0.74, -0.2));
+      Buff.tread(sp, X.gold, pts, 21, 0.098, 0.036, p => V3(p.x * 0.35, Math.max(0, p.y - 0.86 * L) * 2.4, p.z), 0.42);
     }
     T(X.silver, 0, 0.12 * L, fz(0, 0.12 * L) - 0.02, 0.085, 0.05, 0.03);
     mesh(new THREE.CylinderGeometry(0.078 * d.sq / 1.3, 0.1 * d.sq / 1.3, 0.15, 22), X.faceM, J.neck, 0, 0.035, 0);
@@ -105,7 +106,7 @@ const TWM = {
     for (const s of [1, -1]) { const c = mesh(new THREE.SphereGeometry(0.075, 24, 12, 0, TAU, 0, Math.PI * 0.5), X.gold, hp, s * 0.165, 0.02, 0.0); c.rotation.z = -s * Math.PI / 2; c.scale.set(1, 0.7, 1); ring(hp, X.gold, 0.075, 0.009, s * 0.165, 0.02, 0, 0, 0, Math.PI / 2); }
 
     /* ---- arms ---- */
-    const ua = d.ua, fa = d.fa, pads = [];
+    const ua = d.ua, fa = d.fa, pads = [], clockM = new THREE.MeshStandardMaterial({ map: MIHM.clockTex(), roughness: 0.4 });
     for (const s of [1, -1]) {
       const k = s === 1 ? 'L' : 'R', sh = J['sh' + k], el = J['el' + k], hand = J['hand' + k];
       E(sh, X.silver, s * 0.012, -0.03, 0, 0.115, 0.128, 0.12);
@@ -121,7 +122,7 @@ const TWM = {
       // grey fist with a gold plate across the back of the hand
       const fs = k === 'R' ? 1 : -1, K = 1.45, fist = grp(hand, 0, 0.004, 0);
       mesh(fistGeo(K, fs), X.gray, fist);
-      mesh(roundedBox(0.05 * K, 0.008 * K, 0.05 * K, 0.004 * K), X.gold, fist, 0, 0.014 * K, -0.04 * K);
+      { const ck = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * K, 0.032 * K, 0.01 * K, 26), [X.gold, clockM, X.gold]); ck.position.set(0, 0.016 * K, -0.04 * K); fist.add(ck); ring(fist, X.gold, 0.03 * K, 0.0035 * K, 0, 0.02 * K, -0.04 * K); }   // the clock on the back of each hand
       aimFist(fist, V3(0, -1, 0), V3(s, 0, 0.25));
       // the pauldron: a big gold dome stacked with ribs
       const pg = grp(sp, s * (W * 1.04 + 0.03 * d.A + 0.004), L - 0.05, 0), tilt = grp(pg, s * 0.02, 0, 0);
@@ -153,20 +154,32 @@ const TWM = {
       for (const z of [0.07, 0.12]) ring(ft, X.gold, 0.05, 0.008, 0, -0.03, z, 0, 0, 0).scale.set(1.05, 0.85, 1);
     }
 
-    /* ---- head: helmet with a flat triangular crest, hoses into the back ---- */
-    mesh(hairCap(r * 1.08, hl(0.26, 0.62, 0.86), () => 0.02), X.goldD, A);
-    ring(A, X.gold, r * 0.98, 0.035 * r, 0, r * 0.36, 0, Math.PI / 2 + 0.16);
-    const tri = new THREE.Shape(); tri.moveTo(-0.55 * r, 0); tri.lineTo(0.55 * r, 0); tri.lineTo(0, 0.95 * r); tri.closePath();
-    const crest = mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.03 * r, bevelEnabled: true, bevelThickness: 0.012 * r, bevelSize: 0.02 * r, bevelSegments: 2 }), X.gold, A, 0, r * 0.52, r * 0.72);
-    crest.rotation.x = -0.62;
-    for (const s of [1, -1]) { const e = mesh(new THREE.CylinderGeometry(0.2 * r, 0.24 * r, 0.12 * r, 20), X.gold, A, s * r * 0.98, r * 0.05, -r * 0.05); e.rotation.z = Math.PI / 2; }
-    hum.root.updateMatrixWorld(true);
-    const ch = J.chest;
-    for (const s of [1, -1]) {
-      const a = ch.worldToLocal(J.head.localToWorld(V3(s * 0.38 * r, 0.12 * r, -0.92 * r))), b = ch.worldToLocal(sp.localToWorld(V3(s * 0.24 * W, 0.78 * L, -0.42 * W)));
-      const m1 = a.clone().lerp(b, 0.45).add(V3(s * 0.02, 0.02, -0.07));
-      ribbed(ch, X.gold, [a, m1, b], 0.022, 9, 0.3);
+    /* ---- head: one faceted mask that climbs to a steep peak behind the crown, cut to a V over the angry eyes ---- */
+    {
+      const R = [[0, 2.0, -0.42], [0, 0.22, 1.14], [0.56, 0.46, 0.96], [1.02, 0.16, 0.4], [0.96, -0.66, 0.3], [0.66, -0.58, 0.84], [0.98, 0.12, -0.56], [0.72, -0.6, -0.8], [0, 0.4, -1.24], [0, -0.6, -1.06], [0.46, 1.12, 0.4]];
+      const P = [...R, ...R.map(p => [-p[0], p[1], p[2]])].map(p => p.map(v => v * r * 1.02)), T0 = [[0, 1, 10], [10, 1, 2], [0, 10, 3], [10, 2, 3], [2, 5, 3], [3, 5, 4], [0, 3, 6], [3, 4, 6], [6, 4, 7], [0, 6, 8], [6, 7, 8], [8, 7, 9]];
+      Buff.facets(A, X.goldD, P, [...T0, ...T0.map(f => [f[0] + 11, f[2] + 11, f[1] + 11])]);
+      // the ridge down the front and the hard edge of the opening
+      const at = i => V3(P[i][0], P[i][1], P[i][2]).multiplyScalar(1.008);
+      for (const l of [[0, 1], [1, 2, 5], [12, 13, 16], [2, 3], [13, 14]]) for (let i = 1; i < l.length; i++) Buff.seam(A, X.gold, [at(l[i - 1]), at(l[i - 1]).lerp(at(l[i]), 0.5), at(l[i])], 0.035 * r, 6);
+      for (const s of [1, -1]) { const e = mesh(new THREE.CylinderGeometry(0.25 * r, 0.29 * r, 0.16 * r, 20), X.gold, A, s * r * 1.0, -r * 0.2, -r * 0.1); e.rotation.z = Math.PI / 2; ring(A, X.gold, 0.2 * r, 0.05 * r, s * r * 1.08, -r * 0.2, -r * 0.1, 0, Math.PI / 2); }
     }
+    hum.root.updateMatrixWorld(true);
+    /* ---- the twin diving tanks on its back, with ribbed hoses to the mask ---- */
+    const ch = J.chest, dark = SF.mix(X.pal[0], '#2c3a2a', 0.55), cap = new THREE.MeshStandardMaterial({ color: dark, metalness: 0.6, roughness: 0.3, emissive: dark, emissiveIntensity: 0.12 });
+    for (const s of [1, -1]) {
+      const tk = grp(ch, s * 0.105, 0.03, -0.265); tk.rotation.set(-0.12, 0, -s * 0.1);
+      mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.46, 28), X.gold, tk);
+      for (const y of [-1, 1]) { mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.012, 28), cap, tk, 0, y * 0.232, 0); ring(tk, X.gold, 0.077, 0.011, 0, y * 0.228, 0); }
+      for (const y of [-0.1, 0.1]) ring(tk, X.orange, 0.083, 0.008, 0, y, 0);
+      mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.04, 12), X.orange, tk, 0, 0.255, 0);
+      const a = ch.worldToLocal(J.head.localToWorld(V3(s * 1.05 * r, 0.78 * r, -0.2 * r))), b = ch.worldToLocal(tk.localToWorld(V3(0, 0.27, 0)));
+      ribbed(ch, X.gold, [a, a.clone().add(V3(s * 0.075, 0.015, -0.03)), b.clone().lerp(a, 0.4).add(V3(s * 0.05, 0.09, -0.03)), b.clone().add(V3(0, 0.05, 0)), b], 0.021, 15, 0.32);
+    }
+    // inked creases between the plates of muscle
+    const ink = new THREE.MeshStandardMaterial({ color: SF.mix(X.pal[2], '#15181c', 0.72), roughness: 0.7 }), sm = (P, R) => { for (const s of [1, -1]) Buff.seam(sp, ink, P.map(([x, y]) => V3(s * x * W, y * L, fz(x * W, y * L) + 0.012)), R); };
+    Buff.seam(sp, ink, [0.14, 0.34, 0.52, 0.66, 0.86].map(y => V3(0, y * L, fz(0, y * L) + 0.006)), 0.004);
+    sm([[0.03, 0.6], [0.22, 0.575], [0.45, 0.59]], 0.0042);
 
     /* after-image arms for MUDA */
     const ghosts = [];
@@ -183,6 +196,7 @@ const TWM = {
       for (let i = 0; i < 5; i++) { const kn = TWKnife.clone(); kn.scale.setScalar(1.2); kn.position.set((i - 2) * 0.025, 0, 0); SF.orientKnife(kn, V3((i - 2) * 0.22, -1, 0.15), V3(0, 0, 1)); g.add(kn); }
     }
     hum.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    weldStand(hum.root);
     return { root: hum.root, hum, j: J, M: X.M, kit: 'tw', kind: 'tw', ghosts, fans, pads, side: 1, aimPitch: 0, idle(t, dt) { TWM.pose(this, 0, t, dt || 1 / 60); } };
   },
   /* the face: grey-green, a hard brow, pale narrow eyes with dark streaks running down from them, dark lips */

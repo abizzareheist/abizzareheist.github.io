@@ -645,3 +645,84 @@ SF.icon = function (id, c) {
   }
   g.restore();
 };
+
+
+/* =====================================================================
+   BUFF — shared anatomy for the muscular humanoid Stands.
+   A V-shaped torso, muscles that sit where muscles sit, and inked creases
+   between them, so each Stand's own armour and straps have a body to go on.
+   ===================================================================== */
+const Buff = {
+  U: new THREE.SphereGeometry(1, 22, 16),
+  E(par, mat, x, y, z, sx, sy, sz, ax = 0, ay = 0, az = 0) { const m = mesh(Buff.U, mat, par, x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(ax, ay, az); return m; },
+  prof(waist = 0.66, chest = 1.04) {
+    const w = waist, c = chest;
+    return [[0, 0], [w * 1.02, 0], [w * 1.04, 0.06], [w * 0.96, 0.2], [lerp(w, c, 0.26), 0.38], [lerp(w, c, 0.68), 0.56], [c, 0.74], [c * 0.94, 0.88], [c * 0.7, 0.97], [0.36, 1.0], [0, 1.0]];
+  },
+  seam(par, mat, pts, R = 0.0034, n = 14) { const m = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, R, 5, false), mat, par); m.castShadow = false; return m; },
+  /* a row of padded blocks along a curve: tank-tread straps, hoses, segmented belts. out(p) = which way is outward */
+  tread(par, mat, pts, n, w, th, out, round = 0.35) {
+    const c = new THREE.CatmullRomCurve3(pts), len = c.getLength() / n, g = roundedBox(w, len * 1.04, th, Math.min(len, th) * round), o = [], Y = V3(0, 1, 0);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, p = c.getPointAt(u), t = c.getTangentAt(u), z = out(p).addScaledVector(t, -out(p).dot(t)).normalize(), x = V3().crossVectors(t, z).normalize();
+      const m = mesh(g, mat, par, p.x, p.y, p.z); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, t, z)); o.push(m);
+    }
+    void Y; return o;
+  },
+  /* flat-shaded faces from points and triangles */
+  facets(par, mat, P, F, x = 0, y = 0, z = 0) {
+    const pos = [], uv = []; for (const f of F) for (const i of f) { pos.push(P[i][0], P[i][1], P[i][2]); uv.push(P[i][0], P[i][1]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    return mesh(g, mat, par, x, y, z);
+  },
+  /* a flat blade or plate from a 2D outline */
+  plate(par, mat, pts, depth, x = 0, y = 0, z = 0, bevel = 0.2) {
+    const s = new THREE.Shape(); pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]))); s.closePath();
+    const b = depth * bevel, g = new THREE.ExtrudeGeometry(s, { depth: depth - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 1, curveSegments: 10 }); g.translate(0, 0, -(depth - b * 2) / 2);
+    return mesh(g, mat, par, x, y, z);
+  },
+  /* o: mat (skin), line (crease colour), arms, legs (materials), waist, chest, k (how big), abs:false, seams:false */
+  body(hum, o) {
+    const J = hum.j, d = hum.dim, E = this.E, m = o.mat, A = o.arms || m, G = o.legs || m, k = o.k || 1, sp = J.spine, W = d.tw, L = d.torsoLen, ln = o.line;
+    slimTorso(hum, this.prof(o.waist || 0.66, o.chest || 1.04));
+    const bumps = [], T = (x, py, sx, sy, sz, sink, ax = 0, ay = 0, az = 0, mat = m) => { const y = hum.spineY(py), z = hum.surfZ(py, x) - sz * sink; bumps.push([x, y, z, sx, sy, sz]); return E(sp, mat, x, y, z, sx, sy, sz, ax, ay, az); };
+    const fz = (x, y) => { const py = (y + 0.02) / d.L; let z = hum.surfZ(py, x); for (const b of bumps) { const q = 1 - ((x - b[0]) / b[3]) ** 2 - ((y - b[1]) / b[4]) ** 2; if (q > 0) z = Math.max(z, b[2] + b[5] * Math.sqrt(q)); } return z; };
+    for (const s of [1, -1]) {
+      T(s * 0.4 * W, 0.755, 0.43 * W, 0.135 * L, 0.062 * k, 0.45, -0.1, s * 0.22, s * 0.14);          // pecs
+      E(sp, m, s * 0.42 * W, hum.spineY(0.955), -0.01, 0.46 * W, 0.085 * L, 0.3 * W, 0, 0, -s * 0.4);   // traps
+      E(sp, m, s * 0.8 * W, hum.spineY(0.63), -0.02, 0.2 * W, 0.24 * L, 0.36 * W, 0, 0, -s * 0.36);     // lats
+      E(sp, m, s * 0.36 * W, hum.spineY(0.74), -hum.surfZ(0.74, 0.36 * W) + 0.02, 0.4 * W, 0.2 * L, 0.05 * k, 0, 0, -s * 0.2);   // shoulder blades
+      E(sp, m, s * 0.17 * W, hum.spineY(0.4), -hum.surfZ(0.4, 0.17 * W) + 0.018, 0.14 * W, 0.3 * L, 0.034);
+      if (o.abs !== false) { for (const [i, py] of [0.2, 0.325, 0.45, 0.565].entries()) T(s * 0.15 * W, py, 0.155 * W, 0.062 * L, 0.024 * k, 0.5 - i * 0.02); for (const [i, py] of [0.46, 0.53, 0.6].entries()) T(s * (0.5 + i * 0.07) * W, py, 0.12 * W, 0.034 * L, 0.02, 0.4, 0, 0, s * 0.5); T(s * 0.43 * W, 0.28, 0.17 * W, 0.15 * L, 0.028, 0.5, 0, 0, -s * 0.25); }
+      const K = s === 1 ? 'L' : 'R', sh = J['sh' + K], el = J['el' + K], hip = J['hip' + K], kn = J['knee' + K], ur = d.ur, fr = d.fr, ua = d.ua, fa = d.fa, tr = d.tr, sr = d.sr, th = d.thigh, sn = d.shin;
+      E(sh, A, s * ur * 0.22, -ur * 0.1, 0, ur * 1.5 * k, ur * 1.75 * k, ur * 1.55 * k, 0, 0, s * 0.2);                       // deltoid
+      E(sh, A, 0, -ua * 0.5, ur * 0.46, ur * 0.88 * k, ua * 0.27, ur * 0.84 * k);                                              // biceps
+      E(sh, A, s * ur * 0.16, -ua * 0.44, -ur * 0.44, ur * 0.92 * k, ua * 0.32, ur * 0.8 * k);                                 // triceps
+      E(el, A, s * fr * 0.18, -fa * 0.26, fr * 0.06, fr * 1.32 * k, fa * 0.32, fr * 1.2 * k);                                  // forearm
+      E(el, A, 0, 0, -fr * 0.2, fr * 1.02, fr * 1.05, fr * 0.95);
+      E(hip, G, s * tr * 0.34, -th * 0.4, tr * 0.3, tr * 0.82 * k, th * 0.42, tr * 0.8 * k);                                   // quads
+      E(hip, G, -s * tr * 0.26, -th * 0.5, tr * 0.36, tr * 0.72 * k, th * 0.36, tr * 0.72 * k);
+      E(hip, G, 0, -th * 0.42, -tr * 0.38, tr * 0.95 * k, th * 0.42, tr * 0.8 * k);                                            // hamstrings
+      E(kn, G, 0, 0.005, sr * 0.4, sr * 0.86, sr * 1.0, sr * 0.8);
+      E(kn, G, s * sr * 0.1, -sn * 0.27, -sr * 0.42, sr * 1.14 * k, sn * 0.28, sr * 1.0 * k);                                  // calves
+      if (o.glutes !== false) E(J.hips, o.hips || G, s * d.pw * 0.24, -0.02, -d.pd * 0.3, d.pw * 0.27, 0.088, d.pd * 0.33);
+      if (ln && o.seams !== false) {
+        const S = (P, R) => this.seam(sp, ln, P.map(([x, py]) => { const X = s * x * W, y = hum.spineY(py); return V3(X, y, fz(X, y) + 0.0015); }), R);
+        S([[0.03, 0.66], [0.2, 0.632], [0.45, 0.635], [0.68, 0.675], [0.82, 0.74]], 0.0042);                                   // under the pec
+        S([[0.025, 0.655], [0.02, 0.74], [0.02, 0.84]], 0.0036);
+        if (o.abs !== false) {
+          for (const py of [0.262, 0.388, 0.508]) S([[0.015, py], [0.14, py - 0.006], [0.29, py + 0.008]], 0.003);
+          S([[0.315, 0.16], [0.33, 0.3], [0.32, 0.46], [0.27, 0.6]], 0.003);
+          S([[0.16, 0.1], [0.36, 0.17], [0.6, 0.235]], 0.0036);
+        }
+        this.seam(sh, ln, [V3(-s * ur * 0.9, -ur * 0.9, ur * 0.9), V3(s * ur * 0.1, -ur * 1.75, ur * 1.18), V3(s * ur * 1.16, -ur * 1.35, ur * 0.6)], 0.0034);
+        this.seam(hip, ln, [V3(s * tr * 0.1, -th * 0.12, tr * 1.1), V3(s * tr * 0.02, -th * 0.45, tr * 1.1), V3(-s * tr * 0.1, -th * 0.8, tr * 0.98)], 0.0032);
+      }
+    }
+    if (ln && o.seams !== false && o.abs !== false) this.seam(sp, ln, [0.12, 0.3, 0.46, 0.62].map(py => V3(0, hum.spineY(py), fz(0, hum.spineY(py)) + 0.0025)), 0.0034);
+    if (J.neck) E(J.neck, m, 0, 0.02, -0.012, 0.074 * d.sq, 0.07, 0.066 * d.sq);
+    return { fz, bumps };
+  },
+  noEars(hum) { for (const o of hum.j.head.children) if (o.isMesh && o !== hum.headMesh) o.visible = false; },
+  still(root) { root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); return root; }
+};

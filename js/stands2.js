@@ -36,87 +36,80 @@ const S2 = {
   },
   note(p) { Icon.float(p, pick(['note', 'notes', 'note']), '#ffffff', 0.26, 1.1); }
 };
-STANDS.matte.pal = ['#64c070', '#2c6b37', '#ff9a2e'];
+STANDS.matte.pal = ['#b4dd84', '#4c7d3d', '#f0762a'];
 STANDS.smooth.pal = ['#f4c63a', '#3b3b42', '#fff1b0'];
-if (typeof VAULT_STAND_TAB !== 'undefined') Object.assign(VAULT_STAND_TAB, { matte: '#64c070', smooth: '#f4c63a' });
+if (typeof VAULT_STAND_TAB !== 'undefined') Object.assign(VAULT_STAND_TAB, { matte: '#8fc963', smooth: '#f4c63a' });
 
 /* ======================= Mattekudasai: the model ======================= */
-/* a small lime-green bird, about the size of a cat and hunched forward: a big hood for a head (a wide tube
-   with its face tucked down inside, a short orange beak poking out), a grey dial on each side of the hood and
-   one on its back, a fin along the top, a long tail sweeping up, thin arms with a spike down each forearm,
-   grey dials on its knees and orange taloned feet. It floats at your shoulder (def.lift). */
+/* a pale green robot shaped like a bird, about the size of a cat: a rounded-box mask with a dome on top, two tall
+   fins standing up from its sides and blank white eyes; a wide swollen back; flat tear-shaped arms it carries raised,
+   with small orange fingers; thin legs with dark round knees and big three-toed orange feet; studs at the shoulders,
+   hips and ears, a V on the chest, a little forked tail. It hops. It stays at your shoulder (def.lift). */
 S2.matteModel = function (standId, skinId) {
   const M = standMats(standId, skinId), root = new THREE.Group();
-  const grey = S2.mat('#b6bcb0', { roughness: 0.3, metalness: 0.45 });
-  const hoodM = M.m1.clone(); hoodM.side = THREE.DoubleSide;
-  const inner = M.m2.clone(); inner.side = THREE.DoubleSide; inner.emissiveIntensity = 0;
-  const U = new THREE.SphereGeometry(1, 18, 14);
-  const E = (par, mat, x, y, z, sx, sy, sz) => { const m = mesh(U, mat, par, x, y, z); m.scale.set(sx, sy, sz); return m; };
-  // a grey dial: a metal ring round a dark green face, turned to face along `axis`
-  const dialAt = (par, x, y, z, r, axis) => {
-    const g = grp(par, x, y, z);
-    S2.disc(g, 0, 0, 0, r, 'y', grey, r * 0.34); S2.disc(g, 0, r * 0.07, 0, r * 0.6, 'y', M.m2, r * 0.34);
-    mesh(new THREE.BoxGeometry(r * 0.16, r * 0.3, r * 0.48), grey, g, 0, r * 0.17, r * 0.24);
-    g.quaternion.setFromUnitVectors(V3(0, 1, 0), axis.clone().normalize()); return g;
-  };
+  const grey = S2.mat('#3c4440', { roughness: 0.35, metalness: 0.4 }), stud = S2.mat('#c9d2c0', { roughness: 0.3, metalness: 0.5 });
+  const U = new THREE.SphereGeometry(1, 20, 14);
+  const E = (par, mat, x, y, z, sx, sy, sz, ax = 0, ay = 0, az = 0) => { const m = mesh(U, mat, par, x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(ax, ay, az); return m; };
+  const dialAt = (par, x, y, z, r, axis) => { const g = grp(par, x, y, z); S2.disc(g, 0, 0, 0, r, 'y', M.m2, r * 0.5); S2.disc(g, 0, r * 0.16, 0, r * 0.62, 'y', stud, r * 0.4); g.quaternion.setFromUnitVectors(V3(0, 1, 0), axis.clone().normalize()); return g; };
   const body = grp(root), hips = grp(body, 0, 0.3, 0), j = { body, hips };
-  E(hips, M.m1, 0, 0, -0.02, 0.1, 0.085, 0.11);                                    // haunches
+  E(hips, M.m1, 0, 0.0, -0.01, 0.068, 0.05, 0.068);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; S2.cone(hips, 0.013, 0.045, M.m3, Math.sin(a) * 0.05, -0.042, Math.cos(a) * 0.05 - 0.01, Math.PI + Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3); }
   const spine = j.spine = grp(hips, 0, 0.03, 0);
-  E(spine, M.m1, 0, 0.12, 0.02, 0.105, 0.15, 0.1);                                 // chest, round and hunched
-  E(spine, M.m1, 0, 0.05, -0.035, 0.1, 0.1, 0.1);
-  E(spine, M.m1, 0, 0.09, 0.07, 0.07, 0.1, 0.05);                                  // breast
-  dialAt(spine, 0, 0.15, -0.085, 0.052, V3(0, 0.45, -1));                           // dial on the back
-  const neck = j.neck = grp(spine, 0, 0.23, 0.04);
-  E(neck, M.m1, 0, 0.02, 0, 0.055, 0.07, 0.055);
-  const head = j.head = grp(neck, 0, 0.07, 0.01);
-  // the hood: a round cowl with a wide opening facing forward (+z), a thick rolled rim round it and the
-  // face deep inside: dark, two pale eyes and a short orange beak poking out
-  const hood = grp(head, 0, 0.06, 0.025), R0 = 0.112, cut = 0.78;
-  const shell = mesh(new THREE.SphereGeometry(R0, 30, 22, 0, Math.PI * 2, cut, Math.PI - cut), hoodM, hood);
-  shell.rotation.x = Math.PI / 2; shell.scale.set(1, 1.1, 1.06);                    // its open end turned to face +z
-  const rr = R0 * Math.sin(cut), rz = R0 * Math.cos(cut) * 1.1;
-  mesh(new THREE.TorusGeometry(rr, 0.017, 10, 32), M.m1, hood, 0, 0, rz);            // rolled rim (lies in xy, faces z)
-  const faceM = S2.mat('#142017', { roughness: 0.7 });
-  E(hood, faceM, 0, -0.004, 0.0, 0.088, 0.088, 0.075);                               // the dark face inside
-  const eyeM = new THREE.MeshBasicMaterial({ color: '#f2ffd2' });
-  for (const s of [-1, 1]) E(hood, eyeM, s * 0.03, 0.014, 0.07, 0.017, 0.019, 0.01);
-  S2.cone(hood, 0.019, 0.06, M.m3, 0, -0.016, 0.088, Math.PI / 2);                   // short orange beak, out of the hood
-  for (const s of [-1, 1]) dialAt(hood, s * 0.11, 0, -0.015, 0.042, V3(s, 0, 0));    // dials on the sides
-  // a fin swept back along the top of the hood
-  const fin = grp(hood, 0, 0.1, -0.035);
-  S2.cone(fin, 0.032, 0.15, M.m1, 0, 0.02, -0.05, -1.2).scale.set(0.35, 1, 1);
-  j.ears = [fin];
-  // arms: thin, a dial at the shoulder, a long spike down the back of each forearm, three orange claws
+  E(spine, M.m1, 0, 0.055, 0.005, 0.085, 0.085, 0.078);                              // belly
+  E(spine, M.m1, 0, 0.14, -0.02, 0.15, 0.095, 0.115);                                // the swollen back and shoulders
+  for (const s of [1, -1]) { E(spine, M.m1, s * 0.095, 0.15, -0.01, 0.075, 0.08, 0.085); Buff.seam(spine, M.m2, [V3(s * 0.03, 0.225, 0.02), V3(s * 0.1, 0.205, 0.045), V3(s * 0.145, 0.15, 0.055), V3(s * 0.12, 0.09, 0.06)], 0.0028, 12); }
+  for (const s of [1, -1]) { const v = mesh(new THREE.BoxGeometry(0.011, 0.07, 0.008), stud, spine, s * 0.018, 0.085, 0.094); v.rotation.set(-0.25, 0, -s * 0.48); }
+  dialAt(spine, 0, 0.16, -0.135, 0.034, V3(0, 0.3, -1));
+  const neck = j.neck = grp(spine, 0, 0.2, 0.05);
+  E(neck, M.m2, 0, 0.01, 0, 0.042, 0.05, 0.042);
+  const head = j.head = grp(neck, 0, 0.085, 0.03);
+  mesh(roundedBox(0.158, 0.135, 0.13, 0.05), M.m1, head, 0, 0, 0);                    // the mask
+  E(head, M.m1, 0, 0.066, -0.008, 0.052, 0.062, 0.056);                              // the dome
+  Buff.seam(head, M.m2, [V3(-0.05, 0.07, 0.03), V3(0, 0.074, 0.052), V3(0.05, 0.07, 0.03)], 0.003, 10);
+  mesh(roundedBox(0.162, 0.03, 0.05, 0.014), M.m1, head, 0, 0.03, 0.048).rotation.x = 0.22;   // the brow over the eyes
+  mesh(roundedBox(0.13, 0.044, 0.012, 0.012), M.m2, head, 0, 0.0, 0.061);
+  const eyeM = new THREE.MeshBasicMaterial({ color: '#fbfff4' });
+  for (const s of [-1, 1]) E(head, eyeM, s * 0.033, 0.001, 0.067, 0.026, 0.0125, 0.008, 0, s * 0.12, s * 0.24);
+  mesh(roundedBox(0.118, 0.05, 0.05, 0.02), M.m1, head, 0, -0.046, 0.046);
+  for (const x of [-0.03, 0, 0.03]) mesh(new THREE.BoxGeometry(0.003, 0.028, 0.004), M.m2, head, x, -0.05, 0.071);
+  // the two fins, part of the mask's sides, standing straight up
+  j.ears = [];
+  for (const s of [-1, 1]) {
+    const f = grp(head, s * 0.072, 0.03, -0.005); j.ears.push(f);
+    Buff.plate(f, M.m1, [[-0.016 * s, -0.07], [0.016 * s, -0.07], [0.03 * s, 0.07], [0.026 * s, 0.15], [0.016 * s, 0.168], [-0.004 * s, 0.06]].sort(() => 0), 0.07, 0, 0, 0, 0.14);
+    Buff.seam(f, M.m2, [V3(s * 0.006, -0.02, 0.036), V3(s * 0.016, 0.06, 0.036), V3(s * 0.019, 0.135, 0.036)], 0.0026, 8);
+    dialAt(head, s * 0.083, -0.012, -0.012, 0.022, V3(s, 0, 0));
+  }
+  // arms: a ball at the shoulder, then one flat tear that swells and tapers away to three small orange fingers
   j.arms = [];
   for (const s of [-1, 1]) {
-    const sh = grp(spine, s * 0.1, 0.15, 0.05); dialAt(sh, s * 0.014, 0, 0, 0.03, V3(s, 0, 0));
-    limbBetween(sh, V3(0, 0, 0), V3(0, -0.09, 0.02), 0.022, M.m1);
-    const el = grp(sh, 0, -0.09, 0.02); E(el, M.m1, 0, 0, 0, 0.023, 0.023, 0.023);
-    limbBetween(el, V3(0, 0, 0), V3(0, -0.08, 0.03), 0.018, M.m1);
-    S2.cone(el, 0.011, 0.17, M.m2, 0, -0.075, -0.03, Math.PI + 0.35);
-    const hand = grp(el, 0, -0.08, 0.03); E(hand, M.m1, 0, 0, 0, 0.024, 0.022, 0.026);
-    for (const dx of [-0.012, 0, 0.012]) S2.cone(hand, 0.006, 0.03, M.m3, dx, -0.026, 0.006, Math.PI);
+    const sh = grp(spine, s * 0.15, 0.165, -0.005); dialAt(sh, s * 0.018, 0.0, 0.0, 0.03, V3(s, 0.2, 0));
+    limbBetween(sh, V3(0, 0, 0), V3(0, -0.05, 0.005), 0.02, M.m1);
+    const el = grp(sh, 0, -0.05, 0.005);
+    E(el, M.m1, 0, -0.045, 0, 0.026, 0.068, 0.046);
+    const t = S2.cone(el, 0.034, 0.12, M.m1, 0, -0.115, 0, Math.PI); t.scale.set(0.62, 1, 1);
+    const hand = grp(el, 0, -0.165, 0.0);
+    S2.cone(hand, 0.014, 0.03, M.m3, 0, 0.004, 0, 0);
+    for (const dz of [-0.011, 0, 0.011]) { const c = mesh(capsule(0.0045, 0.022), M.m3, hand, 0, -0.02, dz); c.rotation.x = -dz * 22; }
     j.arms.push({ s, sh, el, hand });
   }
-  // legs: a drumstick thigh, a dial on the knee, a thin shin raking back, a grey ankle ring, orange talons
+  // legs: thin, with dark round knees and big blunt three-toed feet
   j.legs = [];
   for (const s of [-1, 1]) {
-    const hp = grp(hips, s * 0.075, -0.01, 0);
-    E(hp, M.m1, 0, -0.045, 0.02, 0.05, 0.075, 0.06);
-    const kn = grp(hp, 0, -0.12, 0.05); dialAt(kn, s * 0.032, 0, 0, 0.032, V3(s, 0, 0));
-    limbBetween(kn, V3(0, 0, 0), V3(0, -0.13, -0.05), 0.02, M.m1);
+    const hp = grp(hips, s * 0.052, -0.012, 0); dialAt(hp, s * 0.014, 0, 0, 0.024, V3(s, 0, 0));
+    E(hp, M.m1, 0, -0.045, 0.018, 0.021, 0.06, 0.024, -0.4);
+    const kn = grp(hp, 0, -0.12, 0.05); E(kn, grey, 0, 0, 0, 0.025, 0.025, 0.025); S2.disc(kn, s * 0.02, 0, 0, 0.013, 'x', stud, 0.012);
+    limbBetween(kn, V3(0, 0, 0), V3(0, -0.12, -0.046), 0.0135, M.m1); E(kn, M.m1, 0, -0.055, -0.026, 0.019, 0.045, 0.021, 0.36);
     const ft = grp(kn, 0, -0.13, -0.05);
-    const ring = mesh(new THREE.TorusGeometry(0.022, 0.007, 8, 18), grey, ft, 0, 0.01, 0); ring.rotation.x = Math.PI / 2;
-    E(ft, M.m3, 0, -0.016, 0.022, 0.03, 0.016, 0.045);
-    for (const a of [-0.5, 0, 0.5]) S2.cone(ft, 0.008, 0.062, M.m3, Math.sin(a) * 0.03, -0.02, 0.05 + Math.cos(a) * 0.022, Math.PI / 2, 0, -a);
-    S2.cone(ft, 0.007, 0.035, M.m3, 0, -0.02, -0.028, -Math.PI / 2);
+    const ring = mesh(new THREE.TorusGeometry(0.018, 0.007, 8, 18), M.m1, ft, 0, 0.014, 0); ring.rotation.x = Math.PI / 2;
+    E(ft, M.m3, 0, -0.012, 0.016, 0.032, 0.02, 0.038);
+    for (const a of [-0.55, 0, 0.55]) { const c = mesh(capsule(0.0125, 0.045), M.m3, ft, Math.sin(a) * 0.052, -0.016, 0.026 + Math.cos(a) * 0.044); c.rotation.set(Math.PI / 2, 0, -a, 'YXZ'); c.rotation.set(Math.PI / 2, 0, -a); E(ft, M.m3, Math.sin(a) * 0.076, -0.015, 0.026 + Math.cos(a) * 0.07, 0.016, 0.014, 0.017); }
+    { const c = mesh(capsule(0.01, 0.024), M.m3, ft, 0, -0.016, -0.028); c.rotation.x = Math.PI / 2; }
     j.legs.push({ s, hp, kn, ft });
   }
-  // the tail: long, sweeping back and up, a darker spike at the tip
-  const tail = j.tail = grp(hips, 0, 0.02, -0.08);
-  const tc = new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(0, 0.025, -0.12), V3(0, 0.12, -0.25), V3(0, 0.3, -0.32)]);
-  mesh(taperTube(tc, 20, 10, u => lerp(0.055, 0.011, Math.pow(u, 0.8))), M.m1, tail);
-  const tip = S2.cone(tail, 0.013, 0.08, M.m2, 0, 0.335, -0.335); tip.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(0, 1, -0.35).normalize());
+  // the tail: short, and it splits in two
+  const tail = j.tail = grp(hips, 0, 0.02, -0.07);
+  for (const s of [-1, 1]) mesh(taperTube(new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(s * 0.006, 0.006, -0.05), V3(s * 0.034, 0.03, -0.115)]), 12, 8, u => lerp(0.02, 0.004, u)), M.m1, tail);
   // the drone it rides (hidden until move 2)
   const dr = grp(root, 0, 0, 0), dm = S2.mat('#2b2f36', { roughness: 0.4, metalness: 0.4 }), rotM = S2.ghost('#cfe8ff', 0.35);
   mesh(roundedBox(0.36, 0.07, 0.36, 0.03), dm, dr, 0, -0.02, 0);
@@ -143,8 +136,9 @@ function mattePose(m, act, t, dt) {
   const L = (o, key, v) => { o[key] = lerp(o[key], v, k); };
   const crouch = act === 3 || act === 4;
   L(j.hips.position, 'y', crouch ? 0.24 : 0.3);
-  j.body.position.y = crouch ? 0 : Math.sin(t * 2.6) * 0.012;
-  const lean = act === 4 ? 1.0 + Math.abs(Math.sin(t * 34)) * 0.35 : act === 1 ? 0.9 : act === 2 ? 0.72 : act === 3 ? 0.65 : 0.55 + Math.sin(t * 1.3) * 0.04;
+  const hp0 = Math.sin(t * 4.2), hop = act === 0 ? Math.max(0, hp0) : 0, sq = act === 0 ? Math.max(0, -hp0) : 0;   // it can't keep still: a hop, a squat, a hop
+  j.body.position.y = crouch ? 0 : act === 0 ? hop * 0.07 - sq * 0.022 : Math.sin(t * 2.6) * 0.012;
+  const lean = act === 4 ? 1.0 + Math.abs(Math.sin(t * 34)) * 0.35 : act === 1 ? 0.9 : act === 2 ? 0.72 : act === 3 ? 0.65 : 0.3 + Math.sin(t * 1.3) * 0.04 + sq * 0.12;
   L(j.spine.rotation, 'x', lean);
   L(j.neck.rotation, 'x', act === 1 ? 0.25 : 0);
   // the hood keeps looking ahead whatever the body does; idle, it tilts its head like a bird
@@ -160,11 +154,11 @@ function mattePose(m, act, t, dt) {
     else if (act === 2) { const p = Math.sin(t * 42 + ph); sx = -1.2 + p * 0.45; ex = -0.2 - Math.max(0, -p) * 0.8; }
     else if (act === 3) { sx = -0.8; ex = -0.6; sz = a.s * 0.4; }
     else if (act === 4) { sx = -0.4; ex = -1.4; sz = a.s * 0.6; }
-    else sx += Math.sin(t * 2.6 + ph) * 0.06;
+    else { sx = -0.55 - hop * 0.2; ex = -0.12; sz = a.s * (2.15 + hop * 0.32 - sq * 0.18); }   // arms held up like wings
     L(a.sh.rotation, 'x', sx); L(a.el.rotation, 'x', ex); L(a.sh.rotation, 'z', sz);
   }
   for (const g of j.legs) {
-    const hx = crouch ? -1.1 : -0.15 + (act === 0 ? Math.sin(t * 2.6 + g.s) * 0.1 : 0), kx = crouch ? 1.4 : 0.2, fx = crouch ? -0.3 : 0;
+    const hx = crouch ? -1.1 : -0.15 + (act === 0 ? 0.3 * hop - 0.45 * sq : 0), kx = crouch ? 1.4 : act === 0 ? 0.2 - 0.12 * hop + 0.7 * sq : 0.2, fx = crouch ? -0.3 : act === 0 ? 0.55 * hop - 0.25 * sq : 0;
     L(g.hp.rotation, 'x', hx); L(g.kn.rotation, 'x', kx); L(g.ft.rotation, 'x', fx); L(g.hp.rotation, 'z', g.s * (crouch ? 0.2 : 0.05));
   }
   m.drone.visible = act === 3;
@@ -374,36 +368,49 @@ const MK = {
 /* ======================= Smooth Operators: the model ======================= */
 S2.treadTex = function () {
   const c = document.createElement('canvas'); c.width = 16; c.height = 64; const g = c.getContext('2d');
-  g.fillStyle = '#26262b'; g.fillRect(0, 0, 16, 64); g.fillStyle = '#0d0d10'; for (let y = 0; y < 64; y += 8) g.fillRect(0, y, 16, 3);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 2); return t;
+  g.fillStyle = '#6a655e'; g.fillRect(0, 0, 16, 64); for (let y = 0; y < 64; y += 8) { g.fillStyle = '#2c2a28'; g.fillRect(0, y, 16, 3); g.fillStyle = '#8d877e'; g.fillRect(0, y + 3, 16, 1); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 4); return t;
+};
+/* one operator: a little yellow robot. Head, chest and jointed arms like a person's; from the waist down, two grey
+   tank treads. An oblong head with a long drooping nose and two lens eyes standing up out of the top, SO on the brow. */
+S2.soTex = function () {
+  if (this._so) return this._so;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 32; const g = c.getContext('2d'); g.font = "bold 28px Arial, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#4a3208'; g.fillText('SO', 32, 17);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return (this._so = t);
 };
 S2.makeOp = function (parent, M, treadMat) {
-  const g = grp(parent), wheels = [], spokeM = S2.mat('#d8d8d8', { metalness: 0.6, roughness: 0.3 });
+  const g = grp(parent), wheels = [], E = Buff.E, dk = S2.mat('#8a5f12', { roughness: 0.5 }), metal = S2.mat('#8d8a86', { metalness: 0.55, roughness: 0.35 }), lens = S2.mat('#15171c', { roughness: 0.12, metalness: 0.4 }), white = S2.mat('#f4f1e6', { roughness: 0.4 });
   for (const s of [-1, 1]) {
-    const tr = grp(g, s * 0.068, 0.04, 0);
-    mesh(new THREE.CapsuleGeometry(0.034, 0.1, 4, 12), treadMat, tr).rotation.x = Math.PI / 2;
-    const wh = grp(tr, s * 0.03, 0, 0);
-    S2.disc(wh, 0, 0, 0, 0.03, 'x', M.m2, 0.012);
-    for (const a of [0, Math.PI / 2]) { const sp = mesh(new THREE.BoxGeometry(0.014, 0.05, 0.007), spokeM, wh, s * 0.004, 0, 0); sp.rotation.x = a; }
-    mesh(new THREE.SphereGeometry(0.009, 8, 6), M.m1, wh, s * 0.008, 0, 0);
-    wheels.push(wh);
+    const tr = grp(g, s * 0.052, 0.042, -0.012);
+    { const b = mesh(new THREE.CapsuleGeometry(0.04, 0.14, 6, 18), treadMat, tr); b.rotation.x = Math.PI / 2; b.scale.x = 0.9; }
+    for (const z of [-0.07, 0, 0.07]) { const wh = grp(tr, s * 0.034, 0, z); S2.disc(wh, 0, 0, 0, z ? 0.026 : 0.02, 'x', metal, 0.012); for (const a of [0, Math.PI / 2]) { const sp = mesh(new THREE.BoxGeometry(0.014, z ? 0.04 : 0.03, 0.006), dk, wh, s * 0.003, 0, 0); sp.rotation.x = a; } wheels.push(wh); }
+    mesh(roundedBox(0.012, 0.018, 0.15, 0.005), M.m1, tr, s * 0.034, 0.03, 0);
   }
+  mesh(roundedBox(0.085, 0.036, 0.085, 0.014), M.m1, g, 0, 0.07, -0.012);
   const body = grp(g, 0, 0.085, 0);
-  mesh(new THREE.BoxGeometry(0.1, 0.03, 0.075), M.m2, body, 0, 0, 0);
-  mesh(new THREE.SphereGeometry(0.05, 14, 10), M.m1, body, 0, 0.06, 0).scale.set(1, 1.2, 0.85);
-  const head = grp(body, 0, 0.145, 0);
-  mesh(new THREE.SphereGeometry(0.048, 16, 12), M.m1, head);
-  const eyeM = new THREE.MeshBasicMaterial({ color: '#1a1a1a' });
-  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.009, 8, 6), eyeM, head, s * 0.018, 0.008, 0.043).scale.set(1, 1.5, 0.6);
+  // a segmented waist, a plated chest, round shoulders
+  for (let i = 0; i < 3; i++) { const t = mesh(new THREE.CylinderGeometry(0.03 + i * 0.003, 0.029 + i * 0.003, 0.014, 18), i % 2 ? dk : M.m1, body, 0, 0.012 + i * 0.013, 0); t.scale.z = 0.8; }
+  E(body, M.m1, 0, 0.078, -0.002, 0.052, 0.04, 0.036);
+  for (const s of [-1, 1]) { E(body, M.m1, s * 0.023, 0.084, 0.02, 0.024, 0.02, 0.017, -0.1); E(body, M.m1, s * 0.052, 0.098, 0, 0.02, 0.02, 0.02); }
+  Buff.seam(body, dk, [V3(0, 0.1, 0.034), V3(0, 0.08, 0.037), V3(0, 0.056, 0.033)], 0.0016, 6);
+  mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.02, 14), dk, body, 0, 0.118, 0);
+  const head = grp(body, 0, 0.148, 0);
+  E(head, M.m1, 0, 0, 0.004, 0.036, 0.034, 0.05);                                    // long front to back
+  { const n = mesh(taperTube(new THREE.CatmullRomCurve3([V3(0, 0.0, 0.04), V3(0, -0.004, 0.066), V3(0, -0.026, 0.084)]), 10, 10, u => lerp(0.013, 0.0075, u)), M.m1, head); void n; E(head, M.m1, 0, -0.028, 0.0845, 0.0085, 0.0085, 0.0085); }
+  mesh(roundedBox(0.034, 0.006, 0.012, 0.003), dk, head, 0, -0.023, 0.036);
+  for (const s of [-1, 1]) { const e = grp(head, s * 0.0185, 0.03, 0.012); e.rotation.x = 0.5; mesh(new THREE.CylinderGeometry(0.0145, 0.015, 0.026, 16), M.m1, e); mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.004, 16), white, e, 0, 0.0135, 0); mesh(new THREE.SphereGeometry(0.0085, 12, 8), lens, e, 0, 0.0145, 0).scale.y = 0.5; S2.disc(head, s * 0.036, 0, -0.004, 0.011, 'x', dk, 0.007); }
+  { const p = mesh(new THREE.PlaneGeometry(0.03, 0.015), new THREE.MeshBasicMaterial({ map: S2.soTex(), transparent: true, depthWrite: false }), head, 0, 0.0185, 0.0475); p.rotation.x = -0.75; p.renderOrder = 2; }
   const arms = [];
   for (const s of [-1, 1]) {
-    const sh = grp(body, s * 0.056, 0.09, 0);
-    limbBetween(sh, V3(0, 0, 0), V3(0, -0.06, 0), 0.012, M.m1);
+    const sh = grp(body, s * 0.062, 0.096, 0);
+    E(sh, M.m1, 0, 0, 0, 0.018, 0.018, 0.018); mesh(capsule(0.0125, 0.034), M.m1, sh, 0, -0.03, 0);
     const el = grp(sh, 0, -0.06, 0);
-    limbBetween(el, V3(0, 0, 0), V3(0, -0.055, 0), 0.011, M.m1);
-    const hand = mesh(new THREE.SphereGeometry(0.016, 8, 6), M.m1, el, 0, -0.06, 0);
+    E(el, dk, 0, 0, 0, 0.0125, 0.0125, 0.0125); { const f = mesh(new THREE.CylinderGeometry(0.0115, 0.015, 0.044, 14), M.m1, el, 0, -0.03, 0); void f; } mesh(new THREE.CylinderGeometry(0.0155, 0.0155, 0.006, 14), dk, el, 0, -0.05, 0);
+    const hand = grp(el, 0, -0.062, 0);
+    mesh(roundedBox(0.011, 0.02, 0.022, 0.004), M.m1, hand); for (let i = 0; i < 3; i++) { const c = mesh(capsule(0.0035, 0.013), M.m1, hand, 0, -0.018, (i - 1) * 0.0075); c.rotation.x = -(i - 1) * 0.2; } { const c = mesh(capsule(0.0035, 0.009), M.m1, hand, 0, -0.004, 0.0145); c.rotation.x = -0.8; }
     arms.push({ s, sh, el, hand });
   }
+  weldStand(g);
   g.scale.setScalar(1.3);
   SF.noShadow(g);
   return { g, body, head, arms, wheels };
@@ -1063,33 +1070,36 @@ S2.icon = function (id, c) {
   g.lineJoin = 'round'; g.lineCap = 'round';
   const ink = '#16131f';
   if (id === 'matte') {
-    g.strokeStyle = ink; g.lineWidth = 2.2;
-    // ears
-    for (const sd of [-1, 1]) { g.fillStyle = '#64c070'; g.beginPath(); g.ellipse(sd * 10, -34, 6, 17, sd * 0.25, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#2c6b37'; g.beginPath(); g.ellipse(sd * 10, -33, 2.5, 11, sd * 0.25, 0, TAU); g.fill(); }
-    // hood + head
-    g.fillStyle = '#2c6b37'; g.beginPath(); g.arc(0, -10, 21, Math.PI * 1.05, Math.PI * 1.95); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = '#64c070'; g.beginPath(); g.arc(0, -6, 18, 0, TAU); g.fill(); g.stroke();
-    // beak
-    g.fillStyle = '#ff9a2e'; g.beginPath(); g.moveTo(-6, 0); g.lineTo(26, 6); g.lineTo(-4, 9); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = ink; g.beginPath(); g.arc(-7, -9, 3, 0, TAU); g.arc(7, -9, 3, 0, TAU); g.fill();
-    // body and discs
-    g.fillStyle = '#64c070'; rrect(g, -14, 12, 28, 30, 10); g.fill(); g.stroke();
-    g.fillStyle = '#2c6b37'; for (const [x, y] of [[0, 24], [-19, 16], [19, 16]]) { g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); g.stroke(); }
-    // the green copy echo
-    g.globalAlpha = 0.35; g.fillStyle = '#7dff8a'; g.beginPath(); g.arc(22, -4, 16, 0, TAU); g.fill(); g.globalAlpha = 1;
+    // the mask: two tall fins, a dome, blank white eyes; arms up, a V on the chest, orange fingers
+    const G = '#a9d67c', D2 = '#4c7d3d', O = '#f0762a'; g.strokeStyle = ink; g.lineWidth = 2.2;
+    for (const sd of [-1, 1]) {
+      g.fillStyle = G; g.beginPath(); g.moveTo(sd * 22, 14); g.quadraticCurveTo(sd * 34, 8, sd * 43, -10); g.quadraticCurveTo(sd * 37, -14, sd * 32, -8); g.quadraticCurveTo(sd * 26, 4, sd * 16, 8); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = O; g.beginPath(); g.moveTo(sd * 43, -10); g.lineTo(sd * 47, -22); g.lineTo(sd * 41, -17); g.lineTo(sd * 37, -24); g.lineTo(sd * 35, -12); g.closePath(); g.fill(); g.stroke();
+    }
+    g.fillStyle = G; g.beginPath(); g.ellipse(0, 22, 25, 19, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = '#e9f2df'; g.lineWidth = 4; g.beginPath(); g.moveTo(-9, 18); g.lineTo(0, 33); g.lineTo(9, 18); g.stroke(); g.strokeStyle = ink; g.lineWidth = 2.2;
+    for (const sd of [-1, 1]) { g.fillStyle = G; g.beginPath(); g.moveTo(sd * 12, -6); g.lineTo(sd * 15, -44); g.lineTo(sd * 23, -36); g.lineTo(sd * 22, -4); g.closePath(); g.fill(); g.stroke(); }
+    g.fillStyle = G; g.beginPath(); g.arc(0, -20, 11, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+    rrect(g, -20, -21, 40, 30, 10); g.fill(); g.stroke();
+    g.fillStyle = D2; rrect(g, -15, -13, 30, 11, 5); g.fill();
+    g.fillStyle = '#ffffff'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 7.5, -7.5, 6, 3.2, sd * 0.25, 0, TAU); g.fill(); }
+    g.lineWidth = 1.6; for (const x of [-7, 0, 7]) { g.beginPath(); g.moveTo(x, 1); g.lineTo(x, 7); g.stroke(); }
   } else {
     const op = (x, y, k) => {
       g.save(); g.translate(x, y); g.scale(k, k);
       g.strokeStyle = ink; g.lineWidth = 2;
-      g.fillStyle = '#3b3b42'; rrect(g, -14, 10, 28, 10, 5); g.fill(); g.stroke();
-      g.fillStyle = '#d8d8d8'; for (const sx of [-8, 8]) { g.beginPath(); g.arc(sx, 15, 4, 0, TAU); g.fill(); g.stroke(); }
-      g.fillStyle = '#f4c63a'; rrect(g, -8, -6, 16, 16, 6); g.fill(); g.stroke();
-      g.beginPath(); g.arc(0, -14, 8, 0, TAU); g.fill(); g.stroke();
-      g.fillStyle = ink; g.beginPath(); g.ellipse(-3, -15, 1.4, 2.2, 0, 0, TAU); g.ellipse(3, -15, 1.4, 2.2, 0, 0, TAU); g.fill();
-      g.strokeStyle = '#f4c63a'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-6, -2); g.lineTo(-16, -8); g.moveTo(6, -2); g.lineTo(16, -8); g.stroke();
+      // tank treads
+      g.fillStyle = '#77716a'; rrect(g, -17, 9, 34, 13, 6.5); g.fill(); g.stroke();
+      g.fillStyle = '#c9c4bb'; for (const sx of [-10, 0, 10]) { g.beginPath(); g.arc(sx, 15.5, 3.4, 0, TAU); g.fill(); g.stroke(); }
+      g.strokeStyle = ink; g.lineWidth = 6; g.beginPath(); g.moveTo(-6, -1); g.lineTo(-16, -8); g.moveTo(6, -1); g.lineTo(16, -8); g.stroke(); g.strokeStyle = '#f4c63a'; g.lineWidth = 3; g.stroke(); g.strokeStyle = ink; g.lineWidth = 2;
+      g.fillStyle = '#f4c63a'; rrect(g, -8, -6, 16, 17, 6); g.fill(); g.stroke();
+      // a long head, two lens eyes on top, a drooping nose
+      g.beginPath(); g.ellipse(0, -14, 10, 8, 0, 0, TAU); g.fill(); g.stroke();
+      for (const sx of [-4.5, 4.5]) { g.fillStyle = '#f4f1e6'; g.beginPath(); g.arc(sx, -22, 4, 0, TAU); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.arc(sx, -22, 1.6, 0, TAU); g.fill(); }
+      g.fillStyle = '#f4c63a'; g.beginPath(); g.moveTo(-2.6, -15); g.quadraticCurveTo(-3.4, -5, 0, -3.5); g.quadraticCurveTo(3.4, -5, 2.6, -15); g.closePath(); g.fill(); g.stroke();
       g.restore();
     };
-    op(-26, 14, 0.9); op(26, 14, 0.9); op(-10, -16, 0.8); op(12, -18, 0.8);
+    op(-10, -18, 0.8); op(14, -20, 0.8); op(-25, 18, 0.92); op(25, 18, 0.92);
   }
   g.restore();
 };

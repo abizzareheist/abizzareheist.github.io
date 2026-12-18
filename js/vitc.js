@@ -147,6 +147,8 @@ const VCM = {
       this.nut(g, X, 0.032, 0, -0.07, 0).rotation.y = a;
       danglers.push(g);
     }
+    // the green mantle over the arms: pointed plates with a big gold nut on each
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, g = grp(body, Math.sin(a) * 0.125, 0.885, Math.cos(a) * 0.125); g.rotation.set(0, a, 0); const p = grp(g, 0, 0, 0); p.rotation.x = -0.62; Buff.plate(p, X.dgreen, [[-0.058, 0.02], [0.058, 0.02], [0.074, -0.07], [0.045, -0.15], [0, -0.185], [-0.045, -0.15], [-0.074, -0.07]], 0.014, 0, 0, 0, 0.3); this.nut(p, X, 0.041, 0, -0.095, 0.016); }
     // the core the arms grow from
     E(body, X.arm, 0, 0.82, 0, 0.12, 0.09, 0.12);
     const arms = [];

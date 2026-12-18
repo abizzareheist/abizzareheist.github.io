@@ -38,35 +38,27 @@ const MDM = {
     if (this._m) return this._m;
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.42, metalness: 0.05 }, o || {}));
     return (this._m = {
-      dome: std('#b4466f', { roughness: 0.35, emissive: '#3a0a1c', emissiveIntensity: 0.25 }), domeD: std('#7a2a4c', { roughness: 0.5 }),
-      tube: std('#d0659a', { roughness: 0.3, emissive: '#4a0f28', emissiveIntensity: 0.2 }), gold: std('#d9b25a', { metalness: 0.8, roughness: 0.28 }),
+      dome: std('#7d2346', { roughness: 0.38, emissive: '#2a0614', emissiveIntensity: 0.3 }), domeD: std('#57182f', { roughness: 0.5 }), net: std('#b84f78', { roughness: 0.4 }),
+      tube: std('#b65580', { roughness: 0.3, emissive: '#3e0c22', emissiveIntensity: 0.2 }), gold: std('#d9b25a', { metalness: 0.8, roughness: 0.28 }),
       strap: std('#8c4a5e', { roughness: 0.7 }), buckle: std('#c9a24a', { metalness: 0.75, roughness: 0.3 })
     });
   },
-  /* the dome: a cap with a net of ridges and studs where they cross */
+  /* the dome: dark maroon, under a net of raised lozenges with a stud at every crossing */
   dome(M, R) {
-    const g = new THREE.Group();
-    const cap = mesh(new THREE.SphereGeometry(R, 28, 18, 0, TAU, 0, Math.PI * 0.62), M.dome, g); cap.scale.set(1, 0.92, 0.82);
-    mesh(new THREE.TorusGeometry(R * 0.86, R * 0.07, 6, 28).rotateX(Math.PI / 2), M.domeD, g, 0, R * 0.32, 0).scale.set(1, 1, 0.82);
-    for (const lat of [0.28, 0.62, 0.95]) {
-      const y = Math.cos(lat) * R * 0.92, rr = Math.sin(lat) * R;
-      const ring = mesh(new THREE.TorusGeometry(rr, R * 0.022, 5, 30).rotateX(Math.PI / 2), M.domeD, g, 0, y, 0); ring.scale.set(1, 1, 0.82);
-      const n = lat < 0.3 ? 5 : lat < 0.7 ? 10 : 14;
-      for (let i = 0; i < n; i++) { const a = i / n * TAU + lat; mesh(new THREE.SphereGeometry(R * 0.075, 8, 6), M.gold, g, Math.cos(a) * rr, y + R * 0.02, Math.sin(a) * rr * 0.82); }
-    }
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * TAU, pts = [];
-      for (let k = 0; k <= 10; k++) { const lat = k / 10 * 1.05; pts.push(V3(Math.cos(a) * Math.sin(lat) * R * 1.01, Math.cos(lat) * R * 0.93, Math.sin(a) * Math.sin(lat) * R * 0.83)); }
-      mdTube(pts, R * 0.02, M.domeD, g);
-    }
-    mesh(new THREE.SphereGeometry(R * 0.1, 8, 6), M.gold, g, 0, R * 0.93, 0);
+    const g = new THREE.Group(), n = 9, st = TAU / n, dl = 0.29, c = st / (2 * dl), at = (lat, lon, k = 1.01) => V3(Math.cos(lon) * Math.sin(lat) * R * k, Math.cos(lat) * R * 0.95 * k, Math.sin(lon) * Math.sin(lat) * R * 0.86 * k);
+    const cap = mesh(new THREE.SphereGeometry(R, 32, 20, 0, TAU, 0, Math.PI * 0.64), M.dome, g); cap.scale.set(1, 0.95, 0.86);
+    { const b = mesh(new THREE.SphereGeometry(R * 0.82, 24, 12), M.domeD, g, 0, -R * 0.18, 0); b.scale.set(1, 0.62, 0.86); }
+    mesh(new THREE.TorusGeometry(R * 0.93, R * 0.085, 8, 32).rotateX(Math.PI / 2), M.strap, g, 0, -R * 0.36, 0).scale.set(1, 1, 0.86);
+    for (let i = 0; i < n; i++) for (const s of [1, -1]) { const pts = []; for (let k = 0; k <= 12; k++) { const lat = k / 12 * dl * 6; pts.push(at(lat, i * st + s * lat * c)); } mdTube(pts, R * 0.026, M.net, g); }
+    for (let m = 1; m <= 6; m++) for (let i = 0; i < n; i++) mesh(new THREE.SphereGeometry(R * (0.05 + Math.min(m, 4) * 0.008), 8, 6), M.gold, g, ...at(m * dl, i * st + m * dl * c, 1.03).toArray());
+    mesh(new THREE.SphereGeometry(R * 0.1, 10, 8), M.gold, g, 0, R * 0.97, 0);
     return g;
   },
   /* worn: everything relative to the chest joint (+z forward, +x the wearer's left) */
   model() {
     const M = this.mats(), root = new THREE.Group();
     const d = grp(root, -0.15, 0.13, -0.16); d.rotation.set(-0.55, 0.5, 0.35);
-    d.add(this.dome(M, 0.15));
+    d.add(this.dome(M, 0.168));
     // the strap over the right shoulder and round under the left arm, with buckles
     const strap = [V3(-0.08, 0.1, -0.2), V3(-0.13, 0.2, -0.06), V3(-0.14, 0.18, 0.08), V3(-0.08, 0.05, 0.15), V3(0.05, -0.05, 0.15), V3(0.16, -0.08, 0.05), V3(0.15, -0.06, -0.1), V3(0.0, 0.02, -0.18), V3(-0.08, 0.1, -0.2)];
     mdTube(strap, 0.018, M.strap, root);

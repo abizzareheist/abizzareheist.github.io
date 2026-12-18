@@ -62,7 +62,7 @@ const MRM = {
       beakD: std(SF.mix(pal[2], '#7a4a08', 0.45), { roughness: 0.4 }),
       eye: std('#fff6c8', { emissive: '#ffd54a', emissiveIntensity: 0.65, roughness: 0.3 }),
       pupil: std('#1a0c06', { roughness: 0.3 }),
-      claw: std('#f0d9a0', { roughness: 0.35, metalness: 0.1 }),
+      claw: std('#f0d9a0', { roughness: 0.35, metalness: 0.1 }), ink: std(SF.mix(pal[0], '#4a1206', 0.78), { roughness: 0.7 }),
       band: std('#2a1510', { roughness: 0.55, metalness: 0.2 }),
       boot: std(SF.mix(pal[1], '#5a1208', 0.45), { roughness: 0.5 }),
       gold: std(pal[2], { metalness: 0.7, roughness: 0.3 }),
@@ -80,16 +80,16 @@ const MRM = {
     // the human head goes; a bird's head takes its place
     hum.headMesh.visible = false; hum.hairGroup.visible = false;
     J.head.children.forEach(o => { if (o.isMesh && o !== hum.headMesh) o.visible = false; });
-    const H = grp(J.head, 0, r * 1.02, 0);
+    const H = grp(J.head, 0, r * 1.08, 0.02); H.scale.setScalar(1.2);
     const U = new THREE.SphereGeometry(1, 22, 16);
     const E = (par, mat, x, y, z, sx, sy, sz, ax = 0, ay = 0, az = 0) => { const o = mesh(U, mat, par, x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(ax, ay, az); return o; };
     E(H, X.feather, 0, 0.02 * r, 0.0, 0.84 * r, 0.98 * r, 1.12 * r);                       // skull, long front to back
     E(H, X.feather2, 0, -0.3 * r, 0.5 * r, 0.6 * r, 0.52 * r, 0.62 * r);                   // cheeks round the beak
     // the hooked beak: a big upper bill that curls down at the tip, a lower bill that opens
     const bk = grp(H, 0, -0.08 * r, 0.9 * r);
-    const up = mesh(mrHorn(0.36 * r, 1.35 * r, -0.7), X.beak, bk, 0, 0, 0); up.rotation.x = Math.PI / 2 - 0.08; up.scale.set(0.9, 1, 0.78);
+    const up = mesh(mrHorn(0.44 * r, 1.62 * r, -0.62, 16), X.beak, bk, 0, 0.02 * r, -0.05 * r); up.rotation.x = Math.PI / 2 - 0.16; up.scale.set(0.82, 1, 0.86);
     const jaw = grp(bk, 0, -0.16 * r, -0.05 * r);
-    const lo = mesh(new THREE.ConeGeometry(0.24 * r, 0.9 * r, 8), X.beakD, jaw, 0, 0, 0.42 * r); lo.rotation.x = Math.PI / 2; lo.scale.set(1, 0.55, 1);
+    const lo = mesh(new THREE.ConeGeometry(0.28 * r, 1.12 * r, 14), X.beakD, jaw, 0, 0, 0.42 * r); lo.rotation.x = Math.PI / 2; lo.scale.set(1, 0.55, 1);
     E(H, X.feather, 0, -0.5 * r, 0.66 * r, 0.16 * r, 0.26 * r, 0.12 * r);                  // wattle
     // a fierce eye each side, sitting out on the skull in a dark feathered mask, under a hard brow
     for (const s of [-1, 1]) {
@@ -102,26 +102,24 @@ const MRM = {
     for (const [x, len, ax, bend] of [[0, 1.5, -0.2, 0.9], [0.18, 1.15, -0.05, 0.8], [-0.18, 1.15, -0.05, 0.8]]) { const c = mesh(mrHorn(0.13 * r, len * r, bend), X.feather, H, x * r, 0.78 * r, 0.05 * r); c.rotation.set(ax, 0, -x * 1.4); }
     const FG = mrHorn(0.12 * r, 1.0 * r, -0.25, 4);
     for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.4, f = mesh(FG, i % 2 ? X.feather2 : X.feather, H, Math.sin(a) * 0.7 * r, -0.2 * r, -Math.cos(a) * 0.62 * r); f.rotation.set(Math.PI - 0.55, a, 0); f.scale.set(1, 1.2, 0.45); }
-    // the muscles: pecs, a six-pack, big shoulders
-    const sp = J.spine, L = d.torsoLen;
-    for (const s of [-1, 1]) {
-      E(sp, X.skin, s * 0.085, hum.spineY(0.76), hum.surfZ(0.76, 0.085) - 0.035, 0.1, 0.075, 0.06, 0.1, 0, s * 0.15);
-      E(J['sh' + (s > 0 ? 'L' : 'R')], X.skin, s * 0.01, -0.02, 0, 0.1, 0.085, 0.09);
-      for (const py of [0.33, 0.45, 0.57]) E(sp, X.shade, s * 0.036, hum.spineY(py), hum.surfZ(py, 0.036) - 0.012, 0.034, 0.03, 0.018);
-    }
-    void L;
+    // the body: slabs of muscle with burnt creases, red plumage at the waist, the shoulders and the forearms
+    const sp = J.spine;
+    Buff.body(hum, { mat: X.skin, line: X.ink, legs: X.feather, hips: X.feather, waist: 0.66, chest: 1.06, k: 1.03 });
+    const FR = mrHorn(0.034, 0.17, 0.35, 5), ruff = (par, n, rx, rz, y, out, len, rot = 0) => { for (let i = 0; i < n; i++) { const a = (i + rot) / n * TAU, f = mesh(FR, i % 3 ? X.feather : X.feather2, par, Math.sin(a) * rx, y, Math.cos(a) * rz); f.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(Math.sin(a) * out, -1, Math.cos(a) * out).normalize()); f.rotateY(a); f.scale.set(1.15, len * (0.85 + 0.3 * Math.abs(Math.sin(i * 2.3))), 0.55); } };
+    ruff(J.hips, 16, d.pw * 0.5, d.pd * 0.56, 0.13, 0.5, 1.0); ruff(J.hips, 16, d.pw * 0.53, d.pd * 0.6, 0.05, 0.42, 1.1, 0.5);
     // clawed hands, dark bracelets at the wrists
-    const CG = mrHorn(0.011, 0.06, 0.5, 6);
+    const CG = mrHorn(0.0135, 0.075, 0.5, 8);
     for (const s of [1, -1]) {
-      const k = s === 1 ? 'L' : 'R', hd = J['hand' + k];
-      const b = mesh(new THREE.TorusGeometry(d.fr * 1.25, 0.016, 8, 18), X.band, J['el' + k], 0, -d.fa * 0.86, 0); b.rotation.x = Math.PI / 2;
-      for (let i = 0; i < 4; i++) { const c = mesh(CG, X.claw, hd, (i - 1.5) * 0.018 * -s, -0.105, 0.012); c.rotation.set(Math.PI + 0.35, 0, 0); }
+      const k = s === 1 ? 'L' : 'R', hd = J['hand' + k], el = J['el' + k];
+      for (const y of [0.84, 0.92]) { const b = mesh(new THREE.TorusGeometry(d.fr * 1.22, 0.015, 10, 24), X.band, el, 0, -d.fa * y, 0); b.rotation.x = Math.PI / 2; }
+      for (const y of [0.1, 0.28, 0.46]) for (let i = 0; i < 4; i++) { const a = Math.PI + (i - 1.5) * 0.5, f = mesh(FR, i % 2 ? X.feather : X.feather2, el, Math.sin(a) * d.fr * 1.15, -d.fa * y, Math.cos(a) * d.fr * 1.15); f.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(Math.sin(a) * 0.8, -0.35, Math.cos(a) * 0.8).normalize()); f.scale.set(0.9, 0.75, 0.5); }
+      for (let i = 0; i < 4; i++) { const c = mesh(CG, X.claw, hd, (i - 1.5) * 0.018 * -s, -0.1, 0.012); c.rotation.set(Math.PI + 0.35, 0, 0); }
     }
     // feathered legs, flames wrapped round them, boots with curled toes
-    const FT = mrHorn(0.03, 0.15, 0.2, 4), tongues = [];
+    const FT = mrHorn(0.04, 0.2, 0.3, 5), tongues = [];
     for (const s of [1, -1]) {
       const k = s === 1 ? 'L' : 'R', hip = J['hip' + k], kn = J['knee' + k], ft = J['foot' + k];
-      for (const [par, y0, rr, n] of [[hip, -0.05, d.tr * 1.05, 7], [hip, -d.thigh * 0.5, d.tr, 7], [kn, -0.02, d.sr * 1.15, 6]]) {
+      for (const [par, y0, rr, n] of [[hip, -0.05, d.tr * 1.12, 10], [hip, -d.thigh * 0.3, d.tr * 1.12, 10], [hip, -d.thigh * 0.58, d.tr * 1.05, 9], [kn, -0.02, d.sr * 1.2, 8], [kn, -d.shin * 0.32, d.sr * 1.15, 8]]) {
         for (let i = 0; i < n; i++) { const a = i / n * TAU + y0, f = mesh(FT, i % 2 ? X.feather2 : X.feather, par, Math.sin(a) * rr, y0, Math.cos(a) * rr); f.rotation.set(Math.PI + Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35); f.scale.set(1, 1, 0.5); }
       }
       for (const [par, y, rr, hh, n] of [[kn, -d.shin * 0.75, d.sr * 0.9, 0.55, 4], [hip, -d.thigh * 0.85, d.tr * 0.85, 0.5, 4]]) {
@@ -143,6 +141,7 @@ const MRM = {
     const core = mesh(new THREE.SphereGeometry(0.05, 12, 10), X.fireBig, cross); core.castShadow = false;
     cross.visible = false;
     hum.root.traverse(o => { if (o.isMesh) { o.receiveShadow = false; } });
+    weldStand(hum.root);
     const root = new THREE.Group(); root.add(hum.root); hum.root.scale.setScalar(1.08); root.add(cross);
     return { root, hum, j: J, X, jaw, tongues, cross, arms, kit: 'mr', kind: 'mr', side: 1, preview: { s: 0.62, y: 0.05 }, idle(t, dt) { MRM.pose(this, 0, t, dt || 1 / 60); } };
   },
