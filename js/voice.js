@@ -554,7 +554,7 @@ const VCall = {
   const eh0 = Game.enterHub;
   Game.enterHub = async function () {
     const r = await eh0.apply(this, arguments);
-    if (!VCS.get().asked && Save.data.customDone && Game.state === 'hub') setTimeout(() => { if (!VCS.get().asked && Game.state === 'hub') VC.ask(); }, 900);
+    if (!VCS.get().asked && Save.data.customDone && Game.state === 'hub') setTimeout(() => { if (!VCS.get().asked && Game.state === 'hub' && !(typeof MerylWin !== 'undefined' && MerylWin.on)) VC.ask(); }, 900);
     return r;
   };
 

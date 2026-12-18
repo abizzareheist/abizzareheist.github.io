@@ -137,3 +137,57 @@ const MPCars = {
     GF.carPostOne = function (c) { if (MPCars.following(c)) return; return gq0.apply(this, arguments); };
   }
 }
+
+/* =====================================================================
+   Guests can grab people in a heist.
+   The host runs every guard, so a guest's grab used to do nothing but the
+   damage: the guard just stood there. Now the guest asks the host to hold
+   them, sees it happen right away, and the host lets go by itself if the
+   asking stops. This covers every Stand that grabs through G3.
+   ===================================================================== */
+const GHold = {
+  host: new Map(), mine: new Set(),
+  /* guest: hold x at p. Sent about twelve times a second, shown at once */
+  ask(x, p, yaw, dur) {
+    const s = ES.get(x), n = performance.now(); if (x.dead || s.rag) return;
+    if (s.pose !== P_GRAB) { ES.clearPose(x, s, true); s.pose = P_GRAB; s.pt = 0; s.pd = 6; }
+    s.hold = { p: p.clone(), yaw, at: SK.t }; x._gh = n; this.mine.add(x);
+    if (n - (x._ghs || 0) > 80) { x._ghs = n; SX.run(x, 'g3h', { p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], y: +yaw.toFixed(2), d: +clamp(dur, 0.2, 3).toFixed(2) }); }
+  },
+  let(x, o) { x._ghl = performance.now(); const was = performance.now() - (x._gh || 0) < 500 && x.sx && x.sx.hold, g = {}; x._gh = 0; x._ghs = 0; if (was) { g.p = was.p.toArray().map(q => +q.toFixed(2)); g.y = +was.yaw.toFixed(2); if (x.netPos) x.netPos.copy(was.p); } if (o.stun) g.s = +o.stun.toFixed(2); if (o.kb) g.k = [+o.kb.x.toFixed(2), +o.kb.y.toFixed(2), +o.kb.z.toFixed(2)]; SX.run(x, 'g3r', g); },
+  tick(dt) {
+    // host: ease them along between messages; no news for a moment means they were let go
+    for (const [e, H] of this.host) {
+      if (e.dead || !Enemies.list.includes(e) || SK.t - H.at > 0.4 || SK.t < H.at) { this.host.delete(e); continue; }
+      H.cur.lerp(H.to, 1 - Math.exp(-16 * dt)); G3.hold(e, H.cur, H.yaw, 0.5);
+    }
+    // guest: if the host never agreed, stand them back up
+    const n = performance.now();
+    for (const x of this.mine) { const s = x.sx; if (x.dead || !s || s.pose !== P_GRAB) { if (n - Math.max(x._gh || 0, x._ghl || 0) > 700) this.mine.delete(x); continue; } if (n - Math.max(x._gh || 0, x._ghl || 0) > 700 && s.netPose !== P_GRAB) { ES.endPose(x, s); this.mine.delete(x); } }
+  },
+  net(e, op, g, by) {
+    const ok = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite), rp = typeof Heist !== 'undefined' && Heist.remotes && Heist.remotes.get(by);
+    if (e.dead || e.remote) return;
+    if (op === 'g3h' || op === 'g3p') {
+      if (!ok(g.p)) return; const p = V3(...g.p), yaw = Number.isFinite(+g.y) ? +g.y : e.yaw; if (p.distanceTo(e.pos) > 45 || (rp && p.distanceTo(rp.pos) > 45)) return;
+      if (op === 'g3p') { this.host.delete(e); G3.put(e, p, yaw); return; }
+      let H = this.host.get(e); if (!H) { H = { cur: e.pos.clone() }; this.host.set(e, H); } H.to = p; H.yaw = yaw; H.at = SK.t; if (!e.alert) e.alert = true;
+    } else if (op === 'g3r') {
+      this.host.delete(e); const st = clamp(+g.s || 0, 0, 6);
+      if (ok(g.p)) { const p = V3(...g.p); if (p.distanceTo(e.pos) < 45 && (!rp || p.distanceTo(rp.pos) < 45)) { e.pos.copy(p); if (e.vel) e.vel.set(0, 0, 0); if (Number.isFinite(+g.y)) e.yaw = +g.y; Phys.resolve(e, Phys.boxes()); e.place(); } }
+      if (ok(g.k)) { const k = V3(...g.k); if (k.length() > 32) k.setLength(32); G3.release(e, { kb: k }); if (Heist.active && Heist.host && !Heist.solo && e.sx && e.sx.rag) Net.pemit('fx', { k: 'erag', e: e.id, v: k.toArray().map(q => +q.toFixed(2)) }); }
+      else G3.release(e, { stun: st });
+    } else if (op === 'g3s') e.stun = Math.max(e.stun || 0, clamp(+g.s || 0, 0, 6));
+  }
+};
+if (typeof G3 !== 'undefined' && typeof SX !== 'undefined' && typeof ES !== 'undefined') {
+  const far = x => !!(x && x.remote && !x.isPlayer && x.id != null && typeof Heist !== 'undefined' && Heist.active);
+  const h0 = G3.hold, r0 = G3.release, d0 = G3.held, p0 = G3.put, s0 = G3.stun, a0 = SX.apply, f0 = Game.frame;
+  G3.hold = function (x, p, yaw, dur = 1) { if (!far(x)) return h0.apply(this, arguments); if (!x.dead) GHold.ask(x, p, yaw || 0, dur); };
+  G3.release = function (x, o = {}) { if (!far(x)) return r0.apply(this, arguments); if (!x.dead) GHold.let(x, o || {}); };
+  G3.held = function (x) { return far(x) ? performance.now() - (x._gh || 0) < 400 : d0.apply(this, arguments); };
+  G3.put = function (x, p, yaw) { if (!far(x)) return p0.apply(this, arguments); if (!x.dead) { x.pos.copy(p); if (x.netPos) x.netPos.copy(p); SX.run(x, 'g3p', { p: p.toArray().map(q => +q.toFixed(2)), y: +(yaw != null ? yaw : x.yaw).toFixed(2) }); } };
+  G3.stun = function (x, s) { if (!far(x)) return s0.apply(this, arguments); if (!x.dead && s > 0) SX.run(x, 'g3s', { s: +s.toFixed(2) }); };
+  SX.apply = function (e, op, g, by) { if (op === 'g3h' || op === 'g3r' || op === 'g3p' || op === 'g3s') { GHold.net(e, op, g || {}, by); return; } return a0.apply(this, arguments); };
+  Game.frame = function (dt) { try { if (GHold.host.size || GHold.mine.size) GHold.tick(dt); } catch (e) { console.warn('grab', e); } return f0.apply(this, arguments); };
+}

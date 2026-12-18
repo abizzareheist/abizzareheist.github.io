@@ -242,7 +242,8 @@ const Game = {
         this.settingsControls(box);
         box.append(h('div', { class: 'rule' }));
         if (Account.available()) box.append(Account.panel(), h('div', { class: 'rule' }));
-        else box.append(h('div', { class: 'muted', style: 'font-size:13px' }, `Save: ${Net.db && Net.uid && !Net.dbBlocked ? 'kept in your claude.ai account and this browser' : 'kept in this browser only'}.`));
+        else
+        box.append(h('div', { class: 'muted', style: 'font-size:13px' }, `Save: ${Net.db && Net.uid && !Net.dbBlocked ? 'kept in your claude.ai account and this browser' : 'kept in this browser only'}.`));
         const reset = h('button', { class: 'btn red' }, 'Start over (delete my save)');
         reset.onclick = () => {
           reset.replaceWith(h('div', { class: 'box', style: 'padding:12px' }, h('div', {}, Account.linked() ? 'This deletes your save on this browser and logs you out. Your linked account keeps its online copy: log in again to get it back.' : 'This deletes your name, money, Stands and items. It cannot be undone.'), h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'btn red', onclick: async () => { Save.reset(); await Save.flush(); location.reload(); } }, 'Delete everything'), h('button', { class: 'btn', onclick: () => UI.menuOpen.redraw() }, 'Keep my save'))));
@@ -274,10 +275,12 @@ const Game = {
     let name = Save.data.username;
     await UI.dlg.say(M, 'Hello-', Object.assign({ auto: 450 }, voice));
     while (!name) {
-      // outside claude.ai, a player with a linked account can log in here instead (new device, or after logging out)
-      const alt = Account.available() ? 'I have an account' : null;
-      const v = await UI.prompt({ title: 'Enter your username', label: '3 to 16 characters: letters, numbers and underscores.', placeholder: 'Username', max: 16, validate: v => /^[A-Za-z0-9_]{3,16}$/.test(v) ? null : 'Use 3 to 16 letters, numbers or underscores.', okText: 'That’s me', alt });
-      if (v === UI.ALT) { if (await Account.loginFlow('')) return; continue; }
+      const v = await UI.prompt({ title: 'Enter your username', label: '3 to 16 characters: letters, numbers and underscores.', placeholder: 'Username', max: 16, validate: v => /^[A-Za-z0-9_]{3,16}$/.test(v) ? null : 'Use 3 to 16 letters, numbers or underscores.', okText: 'That’s me' });
+      // somebody's locked name is caught here, not after the whole tutorial
+      if (Account.available()) {
+        let own = null; try { own = await Promise.race([Account.owners(v), wait(5000).then(() => null)]); } catch (e) { }
+        if (own && own.size) { UI.toast(`${v} is taken. Pick another name. (If it's yours, log in from Settings on the title screen.)`, '', 6000); Sfx.deny(); continue; }
+      }
       name = v;
       Save.data.username = name; Save.write(); Net.setLobby();
     }
@@ -309,6 +312,7 @@ const Game = {
     this.mode = Hub; Hub.enter(W);
     Net.loc = 'hub'; Net.setLobby();
     await UI.fade(false, 700);
+    if (typeof MerylWin !== 'undefined' && await MerylWin.require()) return;
     const s = Save.data;
     if (opts.welcome) {
       await wait(400);
@@ -873,7 +877,7 @@ const Hub = {
     R.camera.position.set(cp.x + this.fx * 0.3, cp.y - this.fy * 0.12, cp.z);
     R.camera.lookAt(W.cam.look.x + this.fx * 0.3, W.cam.look.y - this.fy * 0.12, W.cam.look.z);
     R.camera.rotateY(-this.fx * 0.16); R.camera.rotateX(-this.fy * 0.09);
-    if (UI.menuOpen || !$('#reveal').hidden) { this.setHover(null); return; }
+    if (UI.menuOpen || !$('#reveal').hidden || (typeof MerylWin !== 'undefined' && (MerylWin.on || MerylWin.k > 0.3))) { this.setHover(null); return; }
     const ndc = new THREE.Vector2((Input.mouse.x / innerWidth) * 2 - 1, -(Input.mouse.y / innerHeight) * 2 + 1);
     this.ray.setFromCamera(ndc, R.camera);
     if (Input.mouse.lDown && W.glyphs) {

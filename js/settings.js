@@ -234,6 +234,7 @@ body.tSet #menu{z-index:46}
       who: 'Settings', sub: 'Graphics, sound and controls', render: (b) => {
         const box = h('div', { style: 'display:flex;flex-direction:column;gap:12px;max-width:520px' });
         Game.settingsControls(box);
+        if (Account.available() && !Account.cur) box.append(h('div', { class: 'rule' }), Account.panel());
         b.append(box);
       }, onClose: () => document.body.classList.remove('tSet')
     });

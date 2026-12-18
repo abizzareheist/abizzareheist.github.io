@@ -489,7 +489,7 @@ function buildGarage() {
   for (const s of [-0.5, 0.5]) mesh(roundedBox(0.9, 0.14, 0.7, 0.06), MAT.std('#38452f', 0.5), couch, s, 0.47, 0.05);
   addCollider(W, 4.6, 0, 0.9, 1.0, 0.8, 2.1);
   // ---- caged work lamp over the crew + light shaft + dust ----
-  const lampY = 2.75, lampP = V3(0, lampY, -2.6);
+  const lampY = 3.02, lampP = V3(0, lampY, -2.6);
   const cage = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.28, 18, 1, true), MAT.std('#1e2023', 0.5, 0.7, { side: THREE.DoubleSide })); cage.position.copy(lampP).add(V3(0, 0.12, 0)); S.add(cage);
   for (let i = 0; i < 6; i++) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.006, 4, 16, Math.PI), MAT.std('#2a2a2a', 0.5, 0.8)); w.position.copy(lampP).add(V3(0, -0.02, 0)); w.rotation.set(0, i * Math.PI / 6, Math.PI); S.add(w); }
   const bulbM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffcf8a').multiplyScalar(3), toneMapped: false });
@@ -544,7 +544,7 @@ function buildGarage() {
   // menacing ゴ particles drifting up behind the crew
   const gogos = [];
   W.updaters.push((dt, t) => {
-    if (Math.random() < dt * 0.25 && gogos.length < 4) {
+    if (!W.quiet && Math.random() < dt * 0.25 && gogos.length < 4) {
       const s = makeSprite('ゴ', { size: 96, color: '#9b4fd6', stroke: '#1a0826', font: "'Dela Gothic One', sans-serif", height: rand(0.3, 0.5) });
       s.position.set(rand(-3, 3), rand(1.7, 2.5), rand(-3.8, -3.2)); s.life = 0; s.material.opacity = 0; S.add(s); gogos.push(s);
     }

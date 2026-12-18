@@ -9,6 +9,14 @@ A first-person heist game with Stands, set in Kalihi, Oahu. Play it in your brow
 - The claude.ai link and this GitHub Pages copy are two separate networks: to play together, open the same one.
 - Someone who closes the game, loses connection or switches to another tab disappears from Oahu and heists within a few seconds, instead of leaving a frozen copy behind. Player lists show who is active, who is away (game in a background tab), and drop anyone whose game stopped answering.
 
+## Your account: Meryl's window
+
+- Meryl sits at a window above Jodio in the hideout. Click it and the camera zooms in on her.
+- The first time, she asks for a password for your username. Everyone gets asked once: new players right after the tutorial, and players from before as soon as they load in.
+- Click her again later to switch accounts: log into one you already have, or make a new one. If it doesn't work (wrong password, name taken, no connection), you stay on the account you were using.
+- On a new computer, log in from Settings on the title screen or at her window, and your save comes with you.
+- Nobody can look up or reset a password, so write it down. The claude.ai game and this copy keep separate accounts.
+
 ## Oahu free roam
 
 - Keehi Beach, Keehi Lagoon, the fishing pier, Pier 38 (fish market, boats, crane, lighthouse), Waterfront Plaza with its fountain, and the Hale Moana Hotel (lobby, Sky Lounge, Ocean Suite, rooftop pool, and a working elevator).
@@ -305,6 +313,30 @@ The dream lasts 15 seconds. Then you both wake up where you fell asleep, and eve
 
 Pearl Jam, Kiss and Death 13 are all in the Mysterious Arrow pool.
 
+## Sticky Fingers (Mythical)
+
+Puts a zipper on anything it touches, and opens it.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | ARI punch. Every third one on the same person leaves a zipper that bursts open. |
+| 1 | Zip Through: a zipper runs up the wall you are looking at and opens a real way through it, even right through a building. Walk, look and shoot through it; friends can use it too. Look at it and press 1 again to shut it and pinch whoever is inside. |
+| 2 | Long Zip: your arm flies out on a zipper. It drags people to you, or pulls you to a wall or up onto a roof. On a tall wall you hang on: 2 zips higher, Space leaps off, C drops. |
+| 3 | Zip Dive: slip into the floor and race along as a zipper. Nobody can see or hit you. Press 3 again to burst out with an uppercut. |
+| 4 | ARI ARI ARI: a punch rush, then they come apart in zipped pieces. |
+
+## Aerosmith (Legendary)
+
+A toy fighter plane that circles over your head and hunts by breath. The radar on your right shows everyone breathing nearby, through walls, even invisible people. Running makes a big blip, crouching still makes none, and fires hide people.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Wing guns: hold to fire where you aim. |
+| 1 | Bomb run: it flies over and drops its bomb where you aim. |
+| 2 | Hunt: locks on to someone's breath and chases them by itself, round corners and into buildings. Press 1 to bomb them, 2 to call it back. A hunted player gets a warning, and can lose it by crouching still. |
+| 3 | Take the stick: fly it yourself for 12 seconds with the guns and the bomb. Your body stays behind, and too many hits bring you back. |
+| 4 | VOLA VOLA VOLA: a close burst, the propeller straight through them, the bomb on top, then it lands on your arm. |
+
 ## Multiplayer fixes: cars and Stands
 
 - **Riding as a passenger:** the driver speeding up no longer runs you over from inside the car. Nothing in the street can knock you out of your seat, and other cars don't hit you through the doors.
@@ -313,6 +345,7 @@ Pearl Jam, Kiss and Death 13 are all in the Mysterious Arrow pool.
 - **C-MOON's Gravity Shift reaches drivers:** it throws the car sideways with the driver still inside. It also works on a car that was already thrown before someone got in, and putting gravity back reaches every car that caster threw, however far it flew. Everyone sees the car tip over the same way.
 - **Parked cars match for everyone:** each parking spot now holds the same car on every screen. When someone takes a car, it leaves the kerb for everyone else. When they get out, it stays where they left it instead of vanishing. A car a Stand throws follows the thrower's screen, so it lands in the same place for everybody.
 - Every Stand was run against a second player: all 23, every move, with no errors on either screen.
+- Heists: players who joined someone else's heist can now hold and drag guards with their Stand's grab moves, and everyone sees it. Before, the guard just stood there.
 
 ## Training panel: try any Stand
 
