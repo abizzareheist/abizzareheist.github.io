@@ -337,6 +337,42 @@ A toy fighter plane that circles over your head and hunts by breath. The radar o
 | 3 | Take the stick: fly it yourself for 12 seconds with the guns and the bomb. Your body stays behind, and too many hits bring you back. |
 | 4 | VOLA VOLA VOLA: a close burst, the propeller straight through them, the bomb on top, then it lands on your arm. |
 
+## Be the Stand: piloting
+
+With your Stand out, press the summon key (R) twice and you are the Stand. You see through its eyes, with its own hands and body in view, and every move has its own first-person look.
+
+- **Moving:** a Stand walks and runs 10% faster than a person. Space turns flying on and off. While flying, W goes where you look, E goes up and C goes down.
+- **Your real body** stays where you left it, standing still, and everyone can see it. It is the thing that gets hurt: take more than a tenth of your health, in one hit or several quick ones, and your Stand snaps back to you.
+- **Coming back:** press R again. Your view returns to your own eyes, and your Stand rushes back to your side and fades.
+- **Range:** every Stand has its own leash, and the bar shows how far out you are. A marker shows where your body is.
+- **Moves that need you there** are crossed out while you pilot, such as The World's knives, Star Platinum's blink, The Hand's counter or Pearl Jam's cooking.
+- **Can't be piloted:** DO the HUSTLE, Hermit Purple and Mandom, because they are part of your own body. Death 13 can only be piloted inside a dream.
+- Other players see your Stand out on its own, walking or flying, and its moves land where it is. If someone else stops time, your Stand freezes too.
+
+| Stand | Range | What it senses |
+| --- | --- | --- |
+| Star Platinum (with time stop) | 8 m (9 m) | Hold right click to see far away. |
+| The World | 10 m | Hearts beating, through walls. |
+| Killer Queen | 8 m | Every bomb it has set. |
+| The Hand | 7 m | Blinkers: it only sees straight ahead. |
+| Whitesnake | 20 m | The discs in people's heads. |
+| C-MOON | 20 m | Everything with weight that moves. Shifted gravity can't touch it. |
+| Made in Heaven | 12 m | Where people will be a second from now. |
+| The Grateful Dead | 28 m | Body heat: the warmer they are, the faster they age. |
+| Vitamin C | 14 m | Anyone who has touched its prints, and how soft they are. |
+| Magician's Red | 11 m | A life flame that leans toward anyone near. |
+| Hierophant Green | 100 m | Threads on the floor that feel every step. |
+| Silver Chariot | 12 m | Only what your own eyes can reach: behind a wall it goes blind. |
+| Kiss | 9 m | Every sticker it has put on. |
+| Sticky Fingers | 8 m | Every zipper you open. |
+| Aerosmith | 60 m | Sonar: every 3 seconds a wave goes out, and anyone breathing lights up, even behind walls. |
+| Death 13 | 60 m | Everyone in the dream. |
+| November Rain | 10 m | Anyone its rain has soaked. |
+| Mattekudasai | 26 m | What people want. |
+| Smooth Operators | 14 m | Small things worth carrying off. |
+| Pearl Jam | 26 m | What is wrong with people's bodies. |
+| Big Mouth Strikes Again | 16 m | Your own eye floats off to scout. It can't fight. |
+
 ## Multiplayer fixes: cars and Stands
 
 - **Riding as a passenger:** the driver speeding up no longer runs you over from inside the car. Nothing in the street can knock you out of your seat, and other cars don't hit you through the doors.
@@ -418,6 +454,7 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | Q | Next gun |
 | 1 / 2 | Gun / fists |
 | R | Summon your Stand (or, with voice chat on, say its name) |
+| R twice (Stand out) | Pilot your Stand yourself. R again to come back |
 | 1 2 3 4 (Stand out) | Stand moves |
 | 3 / 4 (casing) | Your two casing moves |
 | G / H / B | Use the utility in that slot (C4: throw it, or plant it on whoever or whatever is in front of you) |

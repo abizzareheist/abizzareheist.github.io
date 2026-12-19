@@ -218,7 +218,7 @@ const HUD = {
     this.low.style.opacity = hf < 0.35 && !P.downed ? (0.35 - hf) * 2.2 * (0.7 + 0.3 * Math.sin(performance.now() / 180)) : 0;
     const g = P.gun;
     this.ammoNum.innerHTML = '';
-    if (StandCtl.summoned) { this.ammoName.textContent = 'Stand mode'; this.ammoNum.append(h('small', {}, 'R to put it away')); $('#ammo').style.opacity = 1; }
+    if (StandCtl.summoned) { const pl = typeof Pilot !== 'undefined' && Pilot.on; this.ammoName.textContent = pl ? 'Piloting' : 'Stand mode'; this.ammoNum.append(h('small', {}, (typeof Binds !== 'undefined' ? Binds.label('KeyR') : 'R') + (pl ? ' to come back' : ' to put it away'))); $('#ammo').style.opacity = 1; }
     else if (P.slot === 1 && g) { this.ammoName.textContent = g.def.name; this.ammoNum.append(String(g.mag), h('small', {}, ' / ' + g.reserve)); $('#ammo').style.opacity = P.reloadT > 0 ? 0.6 : 1; }
     else if (P.slot === 2) { this.ammoName.textContent = 'Fists'; this.ammoNum.append(h('small', {}, 'Click to punch')); $('#ammo').style.opacity = 1; }
     else { this.ammoName.textContent = P.weaponsLocked() ? 'Unmasked' : 'Holstered'; this.ammoNum.append(h('small', {}, P.weaponsLocked() ? 'Weapons locked' : '1 gun · 2 fists')); }

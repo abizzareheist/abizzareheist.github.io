@@ -319,7 +319,7 @@ const MRK = {
   ckeys: [],
   reset() {
     if (this.bind) this.endBind(true);
-    this.salvo = null; this.det = 0; this.act = 0; this.actT = 0;
+    this.salvo = null; this.det = 0; this.act = 0; this.actT = 0; MRDet.update(false);
     if (this.chs) { this.dropBig(); this.chs = null; }
   },
   rows(cd, mode) {
