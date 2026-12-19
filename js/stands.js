@@ -9,6 +9,7 @@
    ========================================================= */
 
 const RARITY = {
+  horrible: { name: 'Horrible', color: '#a3b51f' },
   common: { name: 'Rare', color: '#4aa3ff' },
   epic: { name: 'Epic', color: '#a86bff' },
   legendary: { name: 'Legendary', color: '#ffd23f' },

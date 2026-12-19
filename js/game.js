@@ -9,9 +9,9 @@ const World = { cur: null };
    (arrow4 keeps its old id so older saves keep their arrows.) */
 const ARROW_POOL = ['nr', 'hustle', 'bigmouth', 'matte', 'smooth', 'sp'];
 const ITEMS = {
-  arrow4: { name: 'Mysterious Arrow', type: 'Consumable', slot: 'Quick use', stack: 30, price: 400, cat: 'arrows', desc: 'Awakens a Stand from any tier. You only get one Stand: a new roll replaces yours, and can land on the same one again. If yours is Legendary or better, you\'ll be asked first. Josuke in the vault can craft these into Lucky and Bizarre Arrows.', pool: ARROW_POOL, odds: { common: 37.4, epic: 26.7, legendary: 21.5, mythical: 13.9, pinnacle: 0.5 } },
-  arrowL: { name: 'Lucky Arrow', type: 'Consumable', slot: 'Quick use', stack: 10, price: 0, cat: 'craft', desc: 'Crafted by Josuke from 3 Mysterious Arrows. It never lands on a Rare Stand. Replaces your Stand like any arrow.', pool: ARROW_POOL, odds: { epic: 42.5, legendary: 34.0, mythical: 22.1, pinnacle: 1.5 }, recipe: { arrow4: 3 } },
-  arrowB: { name: 'Bizarre Arrow', type: 'Consumable', slot: 'Quick use', stack: 10, price: 0, cat: 'craft', desc: 'Crafted by Josuke from 9 Mysterious Arrows. It never lands on a Rare or Epic Stand. Replaces your Stand like any arrow.', pool: ARROW_POOL, odds: { legendary: 57.9, mythical: 37.7, pinnacle: 4.5 }, recipe: { arrow4: 9 } },
+  arrow4: { name: 'Mysterious Arrow', type: 'Consumable', slot: 'Quick use', stack: 30, price: 400, cat: 'arrows', desc: 'Awakens a Stand from any tier. You only get one Stand: a new roll replaces yours, and can land on the same one again. If yours is Legendary or better, you\'ll be asked first. Josuke in the vault can craft these into Lucky and Bizarre Arrows.', pool: ARROW_POOL, odds: { horrible: 5.0, common: 32.4, epic: 26.7, legendary: 21.5, mythical: 13.9, pinnacle: 0.5 } },
+  arrowL: { name: 'Lucky Arrow', type: 'Consumable', slot: 'Quick use', stack: 10, price: 0, cat: 'craft', desc: 'Crafted by Josuke from 3 Mysterious Arrows. It never lands on a Rare Stand. Replaces your Stand like any arrow.', pool: ARROW_POOL, odds: { horrible: 3.0, epic: 39.5, legendary: 34.0, mythical: 22.1, pinnacle: 1.5 }, recipe: { arrow4: 3 } },
+  arrowB: { name: 'Bizarre Arrow', type: 'Consumable', slot: 'Quick use', stack: 10, price: 0, cat: 'craft', desc: 'Crafted by Josuke from 9 Mysterious Arrows. It never lands on a Rare or Epic Stand. Replaces your Stand like any arrow.', pool: ARROW_POOL, odds: { horrible: 2.0, legendary: 55.9, mythical: 37.7, pinnacle: 4.5 }, recipe: { arrow4: 9 } },
   revolver: { name: 'Dragon .357', type: 'Gear', slot: 'Weapon', stack: 1, price: 5000, cat: 'gear', desc: 'Six heavy rounds. 72 damage per shot, slow to fire and reload.' },
   smg: { name: 'Hustle-9 SMG', type: 'Gear', slot: 'Weapon', stack: 1, price: 8000, cat: 'gear', desc: 'Fully automatic at 800 rounds per minute. Low damage per bullet.' },
   pistol: { name: 'Howl-17 Pistol', type: 'Gear', slot: 'Weapon', stack: 1, price: 0, cat: 'gear', desc: "Meryl's gift. 17 rounds, 26 damage, never jams." },
@@ -47,7 +47,7 @@ const SOON = {
 };
 /* arrow odds by tier. A tier with no Stands in it yet passes its share up to the next tier that has one
    (or down, if nothing above has one), so the Pinnacle chance stays exactly what the arrow says. */
-const TIER_ORDER = ['common', 'epic', 'legendary', 'mythical', 'pinnacle'];
+const TIER_ORDER = ['horrible', 'common', 'epic', 'legendary', 'mythical', 'pinnacle'];
 function arrowOdds(id) {
   const it = ITEMS[id]; if (!it || !it.odds) return null;
   const pool = it.pool.filter(x => STANDS[x]), has = t => pool.some(x => STANDS[x].rarity === t), eff = {};

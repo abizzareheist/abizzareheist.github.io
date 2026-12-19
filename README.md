@@ -337,6 +337,49 @@ A toy fighter plane that circles over your head and hunts by breath. The radar o
 | 3 | Take the stick: fly it yourself for 12 seconds with the guns and the bomb. Your body stays behind, and too many hits bring you back. |
 | 4 | VOLA VOLA VOLA: a close burst, the propeller straight through them, the bomb on top, then it lands on your arm. |
 
+## Horrible: a new rarity
+
+A sickly green tier below Common. Every Mysterious Arrow now has a small chance of one (5%, 3% and 2%), and the crew will have opinions about it. There are two Horrible Stands, and neither of them can be piloted.
+
+### Cheap Trick
+
+A little wooden thing that clings to your back and never stops talking. Press R to let it out.
+
+- While it is out, if anyone sees your back for one second, you dry up and die. If it is another player, their screen closes in while they look. Right click looks behind you.
+- Then you are Cheap Trick. You leap onto the back of whoever looked, and you stay until they die, or until somebody sees their back and they dry up too. When that happens you get a moment to press Space and jump onto the next person.
+- In heists your own crew can look at your back safely. Guards still count.
+
+| Key (on their back) | What it does |
+| --- | --- |
+| Left mouse | Slap their head. |
+| Q | Drum solo on their head. |
+| 1 | Hang upside down in their face. |
+| 2 | Trash talk. |
+| 3 | Make everyone nearby look. |
+| 4 | Call stray dogs and cats on them. |
+| A / D / W | Lean out to the side, or climb up for a better view. |
+| Hold R | Let go. |
+
+### Super Fly
+
+A 38 metre steel tower with a home inside: a couch, a TV, a kitchen, a garden, a futon, a lookout and a lift basket. Press R, pick a spot (green is fine, red tells you why not) and click. It rises and pulls you in.
+
+- **It always keeps one person.** The last one inside turns to steel if they step out, and that includes you. With someone else in there, you can walk out and leave them.
+- **It gives back what it gets.** Bullets, punches, explosions and cars that hit the steel come back at whoever did it. After a shot, move.
+- **Empty, it rusts and falls.** It also falls when its owner dies.
+- It can't go near spawn points, safe zones, buildings, missions, doors or roads, and there is no room for it in a heist. The training room gets a small one.
+
+| Key (the owner) | What it does |
+| --- | --- |
+| Left mouse | Shoot nuts and bolts out of the tower. They ricochet. |
+| Q | Rivet storm. |
+| 1 | Ride a cable to the beam or floor you are looking at. |
+| 2 | Haul someone inside. |
+| 3 | Scratch the steel: energy bounces from joint to joint and hits where you aim. |
+| 4 | Cook dinner (heals you, inside only). |
+
+You also run along the beams, leap off them with Space, catch one in mid-air with Space, let go with C, climb the ladder much faster, and take no fall damage around the tower.
+
 ## Be the Stand: piloting
 
 With your Stand out, press the summon key (R) twice and you are the Stand. You see through its eyes, with its own hands and body in view, and every move has its own first-person look.

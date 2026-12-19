@@ -10,7 +10,7 @@
    ========================================================= */
 const TryStand = {
   id: null, noCd: false, god: false,
-  ORDER: ['common', 'epic', 'legendary', 'mythical', 'pinnacle', 'beyonder'],
+  ORDER: ['horrible', 'common', 'epic', 'legendary', 'mythical', 'pinnacle', 'beyonder'],
   here() { return typeof Training !== 'undefined' && Game.mode === Training && Game.state === 'training'; },
   /* my own Stand, as the save has it */
   own() { const s = Save.data, id = s.eq.stand; return id && s.owned.stands.includes(id) && STANDS[id] ? id : null; },
