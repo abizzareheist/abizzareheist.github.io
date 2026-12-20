@@ -150,32 +150,8 @@ const JP_POSES = [
     j: { spine: [0.6, 0, 0], head: [-0.5, 0, 0], hipL: [-1.4, 0, 0.3], kneeL: [1.9], hipR: [0.4, 0, -0.15], kneeR: [1.6], footR: [-0.4] } }
 ].map(d => JPIK.build(d));
 
-/* ---------- Stand poses: a body pose plus how it floats ----------
-   fl: x right of you, f forward (minus = behind), y height, bob, spin (turns), orbit (circles you),
-   tx / tz tilt it forward / onto its side, rise (drifts up from low), roll (a slow tumble) */
-const JP_STAND = [
-  { n: 'loom', L: A([-0.48, -0.12, 0.42], [1, -0.5, 0]), R: A([-0.45, -0.04, 0.45], [1, -0.5, 0]), j: { spine: [-0.1, 0, 0], head: [0.28, 0, 0], kneeL: [0.2], kneeR: [0.25], footL: [0.5], footR: [0.5] }, fl: { x: 0, f: -0.85, y: 0.95, bob: 0.05 } },
-  { n: 'wings', L: A([0.9, 0.42, 0], [0, -1, -0.3]), R: A([0.9, 0.42, 0], [0, -1, -0.3]), j: { spine: [-0.25, 0, 0], head: [-0.2, 0, 0], footL: [0.6], footR: [0.6] }, fl: { x: 0, f: -1.0, y: 0.9, rise: 1 } },
-  { n: 'charge', L: A([0.1, 0.15, 0.98], JE.down), R: A([0.15, -0.3, -0.35], [1, 0, -1]), j: { spine: [0.1, -0.5, 0], head: [0, 0.3, 0], hipL: [-0.5, 0, 0], kneeL: [0.9], kneeR: [0.4] }, fl: { x: 0.7, f: -0.4, y: 0.55 } },
-  { n: 'hammer', L: A([-0.42, 0.9, 0.15], JE.outUp), R: A([-0.42, 0.9, 0.15], JE.outUp), j: { spine: [-0.3, 0, 0], head: [-0.2, 0, 0], kneeL: [0.3], kneeR: [0.3] }, fl: { x: 0, f: -0.9, y: 1.1 } },
-  { n: 'judge', R: A([0.25, -0.35, 0.9], JE.down), L: A(JH.hip, JE.back), j: { head: [0.35, 0, 0], kneeL: [0.25], footL: [0.5], footR: [0.4] }, fl: { x: 0.6, f: -0.5, y: 1.5, tx: 0.25 } },
-  { n: 'mirror', mirror: true, fl: { x: 1.15, f: -0.1, y: 0.28 } },
-  { n: 'tumble', L: A([-0.2, -0.55, 0.65], [1, -0.4, 0]), R: A([-0.2, -0.55, 0.65], [1, -0.4, 0]), j: { spine: [0.6, 0, 0], head: [0.3, 0, 0], hipL: [-2.0, 0, 0.1], kneeL: [2.3], hipR: [-2.0, 0, -0.1], kneeR: [2.3] }, fl: { x: 0.6, f: -0.6, y: 1.1, roll: 1.1 } },
-  { n: 'orbit', L: A([-0.48, -0.12, 0.42], [1, -0.5, 0]), R: A([-0.45, -0.04, 0.45], [1, -0.5, 0]), j: { head: [0.1, 0, 0], footL: [0.5], footR: [0.5] }, fl: { orbit: 0.55, rad: 1.45, y: 0.6 } },
-  { n: 'frame', L: A([-0.25, 0.42, 0.62], [1, -0.5, 0]), R: A([-0.25, 0.5, 0.6], [1, -0.5, 0]), j: { head: [0, 0, 0.15], spine: [-0.05, 0.2, 0] }, fl: { x: 0.8, f: -0.5, y: 0.6 } },
-  { n: 'lotus', L: A([-0.42, -0.1, 0.5], [1, -1, 0]), R: A([-0.42, -0.1, 0.5], [1, -1, 0]), j: { spine: [0.05, 0, 0], hipL: [-1.5, 0.6, 0.6], kneeL: [2.4], hipR: [-1.5, -0.6, -0.6], kneeR: [2.4] }, fl: { x: 0, f: -0.8, y: 1.15, spin: 0.5 } },
-  { n: 'lounge', L: A([-0.3, 0.6, 0.1], [1, 0.4, 0]), R: A(JH.hip, JE.back), j: { hipR: [-0.6, 0, 0], kneeR: [1.2], head: [0, 0, -0.2] }, fl: { x: 0.95, f: -0.4, y: 0.8, tz: 1.35 } },
-  { n: 'bat', L: A([-0.48, -0.12, 0.42], [1, -0.5, 0]), R: A([-0.45, -0.04, 0.45], [1, -0.5, 0]), j: { head: [-0.25, 0, 0], footL: [0.5], footR: [0.5] }, fl: { x: 0, f: -0.75, y: 1.6, tx: Math.PI } },
-  { n: 'roar', R: A([0.15, 0.98, 0.05], [1, 0, 0]), L: A([0.5, -0.2, -0.3], [1, 0, -0.5]), j: { spine: [-0.3, 0.2, 0], head: [-0.5, 0, 0], kneeL: [0.4] }, fl: { x: 0.65, f: -0.55, y: 0.7 } },
-  { n: 'tower', L: A(JH.hip, JE.back), R: A(JH.hip, JE.back), j: { spine: [-0.15, 0, 0], head: [0.25, 0, 0] }, fl: { x: 0, f: -1.0, y: 1.6 } },
-  { n: 'lean', R: A([0.2, 0.1, 0.97], JE.down), L: A([0.6, -0.5, -0.6], JE.low), j: { spine: [0.1, 0.3, 0], kneeL: [0.3] }, fl: { x: 0.85, f: -0.3, y: 0.75, tz: -0.4 } },
-  { n: 'spiral', L: A([0.8, -0.4, 0.2], JE.low), R: A([0.8, -0.4, 0.2], JE.low), j: { head: [-0.2, 0, 0], footL: [0.6], footR: [0.6] }, fl: { x: 0, f: -0.8, y: 1.4, rise: 1, spin: 0.9 } }
-].map(d => JPIK.build(d));
-// Stands without a human body just get the float
-const JP_FLOAT = [
-  { x: 0.7, f: -0.5, y: 0.7, spin: 0.6 }, { orbit: 0.55, rad: 1.45, y: 0.5 }, { x: 0, f: -0.9, y: 1.2, tx: 0.3 },
-  { x: 0.8, f: -0.4, y: 0.9, tz: -0.35, bob: 0.1 }, { x: 0, f: -0.8, y: 1.0, rise: 1 }
-];
+/* ---------- what the Stand does meanwhile: filled in by standposes.js, once every Stand is there ---------- */
+const JP_STAND = [], JP_FLOAT = [];
 
 /* a quick rng from a seed, so everyone sees the same small variations */
 function jpRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -250,28 +226,6 @@ const JPB = {
     }
     if (Number.isFinite(lo)) { h.root.position.y += y0 - lo; h.root.updateMatrixWorld(true); }
   },
-  /* the Stand's body pose */
-  stand(m, SP, J, prev, t) {
-    const h = m.hum, k = jpBack(clamp(t / 0.3, 0, 1));
-    h.resetPose(); h.blend(prev || {}, J, k);
-    h.breathe(t, 0.8);
-  },
-  /* where the Stand floats: returns {p, yaw, tx, tz} */
-  standSpot(fl, pos, yaw, t, out) {
-    const f = V3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = V3(-f.z, 0, f.x);
-    const p = out.p.copy(pos);
-    let sy = yaw + Math.PI;
-    if (fl.orbit) {
-      const a = t * fl.orbit + Math.PI * 0.75, rad = fl.rad || 1.4;
-      p.addScaledVector(r, Math.cos(a) * rad).addScaledVector(f, Math.sin(a) * rad);
-      sy = Math.atan2(r.x * -Math.sin(a) + f.x * Math.cos(a), r.z * -Math.sin(a) + f.z * Math.cos(a));
-    } else p.addScaledVector(r, fl.x || 0).addScaledVector(f, fl.f || 0);
-    const rise = fl.rise ? smooth(clamp(t / 1.5, 0, 1)) : 1;
-    p.y = pos.y + 0.22 + lerp(0.15, fl.y || 0.5, rise) + Math.sin(t * 1.7) * (fl.bob || 0.05);
-    if (fl.spin) sy += t * fl.spin;
-    out.yaw = sy; out.tx = (fl.tx || 0) + (fl.roll ? t * fl.roll : 0); out.tz = fl.tz || 0;
-    return out;
-  },
   place(m, spot, snap, dt, S) {
     if (!S.sp || snap) S.sp = spot.p.clone(); else S.sp.lerp(spot.p, 1 - Math.exp(-7 * dt));
     m.root.position.copy(S.sp);
@@ -312,18 +266,12 @@ const JPose = {
     return this.body;
   },
   /* a stand pose for whatever Stand is out (sets S.si / S.smir) */
-  standPick(S) {
-    const m = StandCtl.model;
-    if (!m) { S.si = -1; return; }
-    if (m.hum) { S.si = this.lastS = this.pick(JP_STAND.length, this.lastS); }
-    else S.si = 100 + Math.floor(Math.random() * JP_FLOAT.length);
-    S.smir = Math.random() < 0.5; S.sseed = (Math.random() * 1e9) | 0;
-  },
+  standPick(S) { JPB.choose(S, StandCtl.model); },
   start() {
     const prevS = this.s, S = this.s = {
       on: true, t: 0, n: ++this.n, pi: 0, mir: false, seed: (Math.random() * 1e9) | 0, si: -1, smir: false, sseed: 0,
       yaw: prevS ? prevS.yaw : Player.yaw, pitch: prevS ? prevS.pitch : Player.pitch,
-      orb: prevS ? prevS.orb : 0, mo: prevS ? prevS.mo : 0, mp: prevS ? prevS.mp : 0, side: prevS ? prevS.side : (Math.random() < 0.5 ? -1 : 1),
+      orb: prevS ? prevS.orb : 0, mo: prevS ? prevS.mo : 0, mp: prevS ? prevS.mp : 0, side: prevS ? prevS.side : (Math.random() < 0.5 ? -1 : 1), sd: prevS ? prevS.sd : null, cl: prevS ? prevS.cl : null,
       prev: prevS ? prevS.cur : null, sprev: prevS ? prevS.scur : null, st: 0, sp: prevS ? prevS.sp : null, syaw: prevS ? prevS.syaw : null,
       cam0: prevS ? null : { p: R.camera.position.clone(), q: R.camera.quaternion.clone() }, hp: Player.hp, spot: { p: V3(), yaw: 0, tx: 0, tz: 0 }
     };
@@ -332,25 +280,21 @@ const JPose = {
     const D = JP_POSES[S.pi];
     S.J = jpVary(S.mir ? JPIK.mirror(D.J) : D.J, S.seed); S.turn = (D.turn || 0) * (S.mir ? -1 : 1);
     S.model = StandCtl.summoned ? StandCtl.model : null;
-    if (S.model) { this.standPick(S); this.standTarget(S); S.model._pz = S; }
+    if (S.model) {
+      const g = S.model.root, p = g.position; if (!S.sp && g.visible && p.distanceTo(Player.pos) < 4) { S.sp = p.clone(); S.syaw = g.rotation.y; }   // it glides over from where it was
+      this.standPick(S); this.standTarget(S); S.model._pz = S;
+    }
     this.cd = JP_CD;
     document.body.classList.add('jjPose');
     // the snap into place
     Sfx.whoosh(); Sfx.tone({ freq: 98, to: 73, type: 'sawtooth', gain: 0.07, dur: 0.6 }); Sfx.tone({ freq: 392, to: 370, type: 'triangle', gain: 0.035, dur: 0.4 });
     JPM.spawn(Player.pos, 3); this.fxT = 0.35;
   },
-  standTarget(S) {
-    if (S.si < 0) { S.SJ = null; return; }
-    if (S.si >= 100) { S.SJ = null; S.fl = JP_FLOAT[S.si - 100]; return; }
-    const D = JP_STAND[S.si];
-    S.fl = D.fl;
-    if (D.mirror) { S.SJ = JPIK.mirror(S.J); S.fl = Object.assign({}, D.fl, { x: -(S.turn > 0 ? -1 : 1) * Math.abs(D.fl.x) }); }
-    else S.SJ = jpVary(S.smir ? JPIK.mirror(D.J) : D.J, S.sseed);
-  },
+  standTarget(S) { JPB.target(S, StandCtl.model); },
   end() {
     const S = this.s; if (!S) return;
     this.s = null;
-    if (this.body) this.body.root.visible = false;
+    JPB.undress(); if (this.body) this.body.root.visible = false;
     if (StandCtl.model) { StandCtl.model._pz = null; JPB.unplace(StandCtl.model); }
     document.body.classList.remove('jjPose');
   },
@@ -382,6 +326,7 @@ const JPose = {
     S.orb += dt * 0.06;
     const pos = Player.pos, b = this.ensureBody();
     JPB.body(b, S.J, S.prev, S.t, S.turn, pos, S.yaw);
+    JPB.dress(b, S.t, dt);
     S.cur = S.J;
     // the Stand: posing too, and straight into it if it was summoned mid-pose
     const m = StandCtl.summoned ? StandCtl.model : null;
@@ -393,11 +338,9 @@ const JPose = {
         S.model = m; S.st = 1; S.sprev = null; snap = true;
       }
       m._pz = S;
-      JPB.standSpot(S.fl || JP_FLOAT[0], pos, S.yaw, S.t, S.spot);
-      JPB.place(m, S.spot, snap, dt, S);
       if (snap) StandCtl.poseModel(m, 0, StandCtl.t);
-      S.scur = S.SJ;
-    } else if (S.model) { S.model = null; S.si = -1; S.sp = null; S.syaw = null; S.SJ = null; }
+      JPB.finish(m, S, b, pos, S.yaw, dt, snap);
+    } else if (S.model) { S.model = null; S.si = -1; S.sp = null; S.syaw = null; S.SJ = S.D = null; }
     this.camera(dt, m);
     if ((this.fxT -= dt) <= 0) { this.fxT = S.t < 2.5 ? rand(0.3, 0.45) : rand(0.8, 1.2); JPM.spawn(pos, 1 + (Math.random() < 0.5 ? 1 : 0)); }
   },
@@ -405,8 +348,17 @@ const JPose = {
     const S = this.s, pos = Player.pos;
     const look = V3(pos.x, pos.y + 0.95, pos.z);
     let dist = 3.1;
-    if (m) { look.lerp(m.root.position.clone().add(V3(0, 0.9, 0)), 0.22); look.y = Math.min(look.y, pos.y + 1.6); dist = 5.2; }
-    const ang = S.yaw + S.side * 0.55 + S.orb - S.mo, el = clamp(-0.05 + S.mp * 0.9, -0.25, 1.0);
+    if (m && !JPB.WORN[m.kind]) {
+      // both of you in the picture: the higher or further off the Stand is, the further back the camera sits
+      const q = m.root.position, fr = Math.hypot(q.x - pos.x, q.z - pos.z), far = fr > 4 ? 0 : fr, big = m.kind === 'sm', tall = { walker: 2.3, d13: 2.7, vc: 2, mih: 2.4, gd: 2.2 }[m.kind] || (m.hum ? 2 : 0.5), hi = big ? 3.1 : fr > 4 ? 2 : Math.max(1.9, q.y - pos.y + (S.fl && Math.abs(S.fl.tz) > 2.4 ? 0.1 : tall));
+      if (far && !big) look.lerp(V3(q.x, look.y, q.z), 0.34); look.y = pos.y + Math.min(1.75, hi * 0.5 + 0.05);
+      dist = big ? 4.8 : clamp(3.1 + (hi - 1.9) * 1.25 + Math.max(0, far - 0.7) * 0.6 - (m.kind === 'sxp' ? 0.6 : 0), 2.5, 6.4);
+      if (S.cl && !S.cam0) { const k = 1 - Math.exp(-dt * 4); look.copy(S.cl.p.lerp(look, k)); dist = S.cl.d += (dist - S.cl.d) * k; } else S.cl = { p: look.clone(), d: dist };
+    } else S.cl = null;
+    // stand on whichever side shows the two of you apart
+    if (m && S.D && S.D !== S.sideD && S.fl && !S.fl.at) { S.sideD = S.D; const sep = s => Math.abs((S.fl.x || 0) * Math.cos(0.55) + (S.fl.f || 0) * Math.sin(0.55) * s), a = sep(1) - sep(-1); if (Math.abs(a) > 0.05) S.side = a > 0 ? 1 : -1; }
+    S.sd = S.sd == null ? S.side : damp(S.sd, S.side, 3, dt);
+    const ang = S.yaw + S.sd * 0.55 + S.orb - S.mo, el = clamp(-0.05 + S.mp * 0.9, -0.25, 1.0);
     const dir = V3(-Math.sin(ang) * Math.cos(el), Math.sin(el), -Math.cos(ang) * Math.cos(el));
     const hit = G3.wall(look, dir, dist);
     if (hit < dist) dist = Math.max(0.7, hit - 0.25);
@@ -449,16 +401,16 @@ const JPose = {
   R.render = function () {
     if (!JPose.s) return rr0.apply(this, arguments);
     const v = this.vmOn; this.vmOn = false;
-    try { return rr0.apply(this, arguments); } finally { this.vmOn = v; }
+    // a longer lens for the portrait, for this picture only
+    const cam = this.camera, f0 = cam.fov, S = JPose.s, k = S.cam0 ? smooth(clamp(S.t / 0.45, 0, 1)) : 1;
+    cam.fov = f0 + (Math.min(f0, 47) - f0) * k; cam.updateProjectionMatrix();
+    try { return rr0.apply(this, arguments); } finally { this.vmOn = v; cam.fov = f0; cam.updateProjectionMatrix(); }
   };
   // a posing Stand takes its pose instead of its usual one
   const pm0 = StandCtl.poseModel;
   StandCtl.poseModel = function (m, act, t) {
     const S = m && m._pz;
-    if (S && (S.SJ || S.si >= 100)) {
-      if (m.hum && S.SJ) return JPB.stand(m, null, S.SJ, S.sprev, S.st);
-      return pm0.call(this, m, 0, t);
-    }
+    if (S && S.D && JPB.stand(m, S)) return;
     return pm0.apply(this, arguments);
   };
   const dsm0 = StandCtl.desummon;
@@ -487,28 +439,16 @@ const JPose = {
     }
     // the Stand's pose (also when it shows up mid-pose)
     const si = a[3] | 0, m = this.stand;
-    if (m && si >= 0 && (si >= 100 ? JP_FLOAT[si - 100] : JP_STAND[si])) {
+    if (m && JPB.spec(m, si)) {
       if (S.si !== si || S.model !== m) {
-        const fresh = S.model !== m;
-        S.si = si; S.model = m; S.snap = fresh || !S.sp;
-        if (si >= 100) { S.SJ = null; S.fl = JP_FLOAT[si - 100]; }
-        else {
-          const D = JP_STAND[si];
-          if (D.mirror) { S.SJ = JPIK.mirror(S.J); S.fl = Object.assign({}, D.fl, { x: -(S.turn > 0 ? -1 : 1) * Math.abs(D.fl.x) }); }
-          else { S.SJ = jpVary(a[4] ? JPIK.mirror(D.J) : D.J, a[6] | 0); S.fl = D.fl; }
-        }
-        if (fresh) { S.st = 1; S.sprev = null; }
+        const here = this._jpM === m, fresh = S.model !== m && !here; if (here && !S.sp && m.root.visible) { S.sp = m.root.position.clone(); S.syaw = m.root.rotation.y; }
+        S.si = si; S.model = m; S.snap = fresh || !S.sp; S.smir = !!a[4]; S.sseed = a[6] | 0; JPB.target(S, m); if (fresh) S.st = 1;
       }
       m._pz = S;
     } else if (S.model) { S.model._pz = null; JPB.unplace(S.model); S.model = null; S.si = -1; S.sp = null; }
     const r = rpu0.apply(this, arguments);
     S.t += dt; S.st += dt;
-    JPB.body(this.hum, S.J, S.prev, S.t, S.turn, this.pos, S.yaw);
     if (this.gun && this.gun.group) this.gun.group.visible = false;
-    if (S.model && this.stand === S.model) {
-      JPB.standSpot(S.fl || JP_FLOAT[0], this.pos, S.yaw, S.t, S.spot);
-      JPB.place(S.model, S.spot, S.snap, dt, S); S.snap = false;
-    }
     if ((S.fxT -= dt) <= 0) { S.fxT = S.t < 2.5 ? rand(0.3, 0.45) : rand(0.8, 1.2); JPM.spawn(this.pos, 1); }
     return r;
   };

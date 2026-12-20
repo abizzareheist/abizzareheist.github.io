@@ -251,7 +251,7 @@ const TWM = {
       case 10: P = { spine: [0.55, 0, 0], head: [-0.3, 0, 0], shL: [0.6, 0, 0.25], elL: [-0.4], shR: [0.6, 0, -0.25], elR: [-0.4], hipL: [-0.85], kneeL: [1.25], hipR: [-0.2], kneeR: [0.65] }; break;
       case 12: P = { spine: [0.15, 0.4, 0], head: [-0.05, -0.32, 0], shR: [-0.55, 0, -0.35], elR: [-1.9], shL: [-1.1, 0, -0.1], elL: [-0.9], hipL: [-0.5, 0, 0.05], kneeL: [0.5], hipR: [0.2], kneeR: [0.3] }; break;
       case 13: P = { spine: [-0.05, 0, 0], head: [-0.1, 0, 0], shL: [-0.2, 0, 0.55], elL: [-0.35], shR: [-0.2, 0, -0.55], elR: [-0.35], hipL: [0.04, 0, 0.05], kneeL: [0.2], hipR: [-0.04, 0, -0.05], kneeR: [0.24], footL: [0.4, 0, 0], footR: [0.4, 0, 0] }; break;
-      default: P = Object.assign({ spine: [0.05, 0, 0], head: [0.08, 0, 0], shL: [-0.25, 0, 0.42], elL: [-0.95, -0.2, 0], shR: [-0.25, 0, -0.42], elR: [-0.95, 0.2, 0] }, legsF);
+      default: P = SBody.stance('tw', t);
     }
     const cur = m._pp || (m._pp = {}), k = snap ? 1 : 1 - Math.exp(-(act === 7 || act === 13 ? 7 : 16) * (dt || 1 / 60));
     const keys = new Set([...Object.keys(cur), ...Object.keys(P)]);

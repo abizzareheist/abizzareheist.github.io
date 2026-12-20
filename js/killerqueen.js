@@ -178,7 +178,7 @@ const KQM = {
       case 3: P = { spine: [0.04, -0.28, 0], head: [-0.04, 0.22, 0], shR: [-1.35, 0, 0.42], elR: [-1.7], handR: [0.55, 0, 0.2], shL: [-0.15, 0, -0.38], elL: [-0.7], hipL: [-0.08, 0, 0.06], kneeL: [0.14], hipR: [0.06, 0, -0.06], kneeR: [0.12] }; break;
       case 4: P = Object.assign({ spine: [0.38, 0.28, 0], head: [-0.15, -0.2, 0], shL: [-1.15, 0, -0.08], elL: [-0.12], handL: [0.35, 0, 0], shR: [-0.3, 0, 0.42], elR: [-1.0] }, legs); break;
       case 10: P = { spine: [0.5, 0, 0], head: [-0.32, 0, 0], shR: [-1.55, 0, 0.08], elR: [-0.08], handR: [-0.2, 0, 0], shL: [0.55, 0, -0.28], elL: [-0.45], hipL: [-0.9], kneeL: [1.2], hipR: [0.32], kneeR: [0.5] }; break;
-      default: P = Object.assign({ spine: [0.04, 0, 0], head: [0.06, 0, 0], shL: [-0.2, 0, 0.36], elL: [-0.85, -0.2, 0], shR: [-0.55, 0, -0.3], elR: [-1.55, 0.25, 0], handR: [0.4, 0, 0] }, legs);
+      default: P = SBody.stance('kq', t);
     }
     const cur = m._pp || (m._pp = {}), k = 1 - Math.exp(-16 * (dt || 1 / 60));
     const keys = new Set([...Object.keys(cur), ...Object.keys(P)]);

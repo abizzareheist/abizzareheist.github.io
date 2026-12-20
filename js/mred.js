@@ -159,7 +159,7 @@ const MRM = {
       case 4: P = Object.assign({ spine: [0.04, 0.2, 0], head: [0.22, -0.2, 0], shR: [-1.2, 0, 0.35], elR: [-1.05, 0.4, 0], handR: [-0.2, 0, 0], shL: [-0.12, 0, 0.32], elL: [-0.4] }, legs); rate = 12; break;
       case 5: P = Object.assign({ spine: [-0.32, 0, 0], neck: [-0.2, 0, 0], head: [-0.35, 0, 0], shL: [-2.85, 0, 0.42], elL: [-0.45], shR: [-2.85, 0, -0.42], elR: [-0.45] }, legs); rate = 12; beak = 0.7; break;
       case 6: P = { spine: [0.36, 0, 0], head: [-0.12, 0, 0], shL: [-1.35, 0, -0.25], elL: [-0.05], shR: [-1.35, 0, 0.25], elR: [-0.05], hipL: [-0.62, 0, 0.1], kneeL: [0.72], hipR: [0.36, 0, -0.1], kneeR: [0.2] }; rate = 26; beak = 0.5; break;
-      default: P = Object.assign({ spine: [-0.06, 0, 0], head: [-0.08, Math.sin(t * 0.7) * 0.25, 0], shL: [-0.18, 0, 0.38], elL: [-0.42, -0.2, 0], shR: [-0.18, 0, -0.38], elR: [-0.42, 0.2, 0] }, legs);
+      default: P = SBody.stance('mr', t);
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
     m.jaw.rotation.x = damp(m.jaw.rotation.x, beak + (act === 2 ? Math.sin(t * 30) * 0.08 : 0), 18, dt);

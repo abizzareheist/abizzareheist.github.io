@@ -150,7 +150,7 @@ const CMM = {
       case 7: P = { spine: [0.45, 0, 0], head: [-0.25, 0, 0], shL: [-1.55, 0, -0.15], elL: [-0.25], shR: [-1.55, 0, 0.15], elR: [-0.25], handL: [-0.6, 0, 0], handR: [-0.6, 0, 0], hipL: [-0.9], kneeL: [0.6], hipR: [0.35], kneeR: [0.2] }; rate = 26; break;
       case 8: P = { spine: [0.32, -0.42, 0], head: [-0.1, 0.35, 0], shR: [-1.62, 0, 0.02], elR: [0], handR: [-0.1, 0, 0], shL: [-0.4, 0, -0.5], elL: [-1.4], hipL: [-0.75], kneeL: [0.7], hipR: [0.3], kneeR: [0.2] }; rate = 40; break;
       case 9: P = Object.assign({ spine: [-0.12, 0, 0], head: [-0.25, 0, 0], shL: [-0.35, 0, 1.35], elL: [-0.35], handL: [0, 0, 0.5], shR: [-0.35, 0, -1.35], elR: [-0.35], handR: [0, 0, -0.5] }, legs); rate = 12; break;
-      default: P = Object.assign({ spine: [0.02, 0, 0], head: [0.05, 0, 0], shL: [-0.12, 0, 0.42], elL: [-0.32, 0, 0], handL: [0, 0, 0.35], shR: [-0.12, 0, -0.42], elR: [-0.32, 0, 0], handR: [0, 0, -0.35] }, legs);
+      default: P = SBody.stance('cmoon', t);
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
     if (m.eye) m.eye.material.opacity = Math.max(0, (m.eyeT || 0) - t) > 0 ? 0.9 + Math.sin(t * 40) * 0.1 : damp(m.eye.material.opacity, 0, 8, dt);

@@ -516,11 +516,7 @@ const SFM = {
       case 5: P = { spine: [-0.1, 0.5, 0.04], head: [-0.12, -0.42, 0], shR: [-1.5, 0, -1.25], elR: [-0.35], handR: [-0.5, 0.4, 0], shL: [-0.4, 0, 0.5], elL: [-1.7, 0.3, 0], hipL: [-0.12, 0, 0.12], kneeL: [0.14], hipR: [0.1, 0, -0.14], kneeR: [0.1] }; rate = 22; break;
       case 6: P = { spine: [0.7, 0, 0], head: [0.1, 0, 0], shR: [-1.0, 0, -0.1], elR: [-0.1], shL: [-1.0, 0, 0.1], elL: [-0.1], hipL: [-1.3, 0, 0.1], kneeL: [1.7], hipR: [-0.7, 0, -0.1], kneeR: [1.6] }; rate = 26; break;
       case 7: P = { spine: [-0.22, -0.45, 0], head: [-0.35, 0.25, 0], shR: [-2.95, 0, 0.08], elR: [-0.12], shL: [-0.3, 0, -0.35], elL: [-1.5], hipL: [-0.95, 0, 0.06], kneeL: [1.3], hipR: [0.22], kneeR: [0.1] }; rate = 34; break;
-      default: {
-        // arms folded low across the front, weight on one leg, a look from side to side
-        const b = Math.sin(t * 1.5) * 0.02;
-        P = Object.assign({ spine: [-0.06 + b, 0.1, 0.02], head: [0.08, -0.08 + Math.sin(t * 0.5) * 0.24, 0.05], shL: [-0.5 + b, 0, 0.1], elL: [-1.42, -1.05, 0], handL: [0, 0, -0.1], shR: [-0.66 + b, 0, -0.1], elR: [-1.3, 1.05, 0], handR: [0, 0, 0.1] }, legs); rate = 10;
-      }
+      default: P = SBody.stance('sf', t); rate = 10;
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
   }

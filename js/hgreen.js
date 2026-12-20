@@ -175,7 +175,7 @@ const HGM = {
       case 5: P = Object.assign({ spine: [-0.2, 0, 0], head: [-0.25, 0, 0], shL: [-0.35, 0, 1.45], elL: [-0.2], handL: [0, 0, 0.6], shR: [-0.35, 0, -1.45], elR: [-0.2], handR: [0, 0, -0.6] }, hang); rate = 18; break;
       case 6: P = { spine: [-0.28, Math.sin(t * 1.6) * 0.15, 0], head: [-0.3, 0, 0], shL: [-0.6, 0, 1.7], elL: [-0.15], shR: [-0.6, 0, -1.7], elR: [-0.15], hipL: [-0.1, 0, 0.25], kneeL: [0.3], footL: [0.6, 0, 0], hipR: [-0.1, 0, -0.25], kneeR: [0.3], footR: [0.6, 0, 0] }; rate = 10; glow = 0.5; break;
       case 7: P = { spine: [0.3, 0, 0], head: [-0.1, 0, 0], shL: [-1.55, 0, -0.15], elL: [-0.05], shR: [-1.55, 0, 0.15], elR: [-0.05], hipL: [-0.6, 0, 0.1], kneeL: [0.9], footL: [0.5, 0, 0], hipR: [0.2, 0, -0.1], kneeR: [0.3], footR: [0.5, 0, 0] }; rate = 28; glow = 1; break;
-      default: P = Object.assign({ spine: [0.02, 0, 0], head: [0.06, Math.sin(t * 0.6) * 0.18, 0], shL: [-0.12, 0, 0.18], elL: [-0.5, -0.3, 0], shR: [-0.12, 0, -0.18], elR: [-0.5, 0.3, 0] }, hang);
+      default: P = SBody.stance('hg', t);
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
     // it floats

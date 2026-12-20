@@ -305,7 +305,7 @@ const SPM = {
         P = { spine: [0.32, 0, 0], head: [0.25, 0, 0], shL: [0.15, 0, 0.42], elL: [-0.35], shR: [0.15, 0, -0.42], elR: [-0.35], hipL: [-0.45 - a * 0.75, 0, 0.12], kneeL: [0.45 + a * 0.95], hipR: [-0.45 - b * 0.75, 0, -0.12], kneeR: [0.45 + b * 0.95] }; break; }
       case 9: P = Object.assign({ spine: [0.04, -0.22, 0], head: [-0.05, 0.2, 0], shR: [-1.57 - (m.aimPitch || 0), 0, 0.06], elR: [-0.02], shL: [-0.3, 0, 0.3], elL: [-1.25] }, legsF); break;
       case 10: P = { spine: [0.55, 0, 0], head: [-0.3, 0, 0], shL: [0.6, 0, 0.25], elL: [-0.4], shR: [0.6, 0, -0.25], elR: [-0.4], hipL: [-0.85], kneeL: [1.25], hipR: [-0.2], kneeR: [0.65] }; break;
-      default: P = Object.assign({ spine: [0.05, 0, 0], head: [0.06, 0, 0], shL: [-0.35, 0, 0.32], elL: [-1.25, -0.3, 0], shR: [-0.35, 0, -0.32], elR: [-1.25, 0.3, 0] }, legsF);
+      default: P = SBody.stance('sp', t);
     }
     // ease from the last pose (snappy ones go straight there)
     const cur = m._pp || (m._pp = {}), k = snap ? 1 : 1 - Math.exp(-16 * (dt || 1 / 60));

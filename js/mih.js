@@ -264,7 +264,7 @@ const MIHM = {
     Pose3.apply(m, P, dt, rate, act === 0 || act === 2, t);
     // the horse
     const L = m.legs, k = 1 - Math.exp(-(act === 2 ? 30 : act === 3 ? 34 : 14) * dt);
-    let bodyX = 0, bodyY = Math.sin(t * 1.5) * 0.02, bodyZ = 0, neckX = 0.5 + Math.sin(t * 0.9) * 0.03, headX = 1.5;
+    let bodyX = 0, bodyY = Math.sin(t * 1.5) * 0.02, bodyZ = 0, neckX = 0.6 + Math.sin(t * 0.9) * 0.03, headX = 2.05 + Math.sin(t * 0.6) * 0.03;
     for (const l of L) {
       const a = l.x > 0 ? 0 : Math.PI; let hx, kx;
       if (act === 2) { const ph = t * 17 + (l.x > 0 ? 0 : 1.1); hx = -0.35 + Math.sin(ph) * 0.95; kx = 0.35 + Math.max(0, Math.cos(ph)) * 1.5; }
@@ -275,16 +275,16 @@ const MIHM = {
       else { const u = Math.max(0, Math.sin(t * 0.7 + a)); hx = -0.28 * u; kx = 0.1 + 0.55 * u; }
       l.hip.rotation.x += (hx - l.hip.rotation.x) * k; l.kn.rotation.x += (kx - l.kn.rotation.x) * k;
     }
-    if (act === 2) { bodyX = 0.16 + Math.sin(t * 17) * 0.05; bodyY = Math.abs(Math.sin(t * 8.5)) * 0.07; neckX = 0.82; headX = 1.2; }
+    if (act === 2) { bodyX = 0.16 + Math.sin(t * 17) * 0.05; bodyY = Math.abs(Math.sin(t * 8.5)) * 0.07; neckX = 0.88; headX = 1.6; }
     else if (act === 3) { bodyX = -0.32; bodyY = 0.12; bodyZ = -0.18; neckX = 0.38; }
-    else if (act === 6) { bodyX = -0.34; bodyY = 0.22; bodyZ = -0.15; neckX = 0.12; headX = 1.15; }
-    else if (act === 5) { bodyX = 0.42; neckX = 0.9; headX = 1.1; }
+    else if (act === 6) { bodyX = -0.34; bodyY = 0.22; bodyZ = -0.15; neckX = 0.14; headX = 1.7; }
+    else if (act === 5) { bodyX = 0.42; neckX = 0.95; headX = 1.45; }
     const b = m.body; b.rotation.x += (bodyX - b.rotation.x) * k; b.position.y += (bodyY - b.position.y) * k; b.position.z += (bodyZ - b.position.z) * k;
     m.neck.rotation.x += (neckX - m.neck.rotation.x) * k; m.head.rotation.x += (headX - m.head.rotation.x) * k;
     // the clocks turn faster the faster time goes
     const w = m === StandCtl.model ? MIHK.g : m.wind || 0, fast = UR.on ? 1 : w;
     m.spin += dt * (0.6 + 26 * fast * fast + (act ? 5 : 0));
-    for (const q of m.hands) q.m.rotation.z = -m.spin * q.k;
+    for (const q of m.dials) q.m.rotation.z = -m.spin * q.k;
     m.needle.rotation.z = 2.35 - 4.7 * clamp(fast * 0.94 + (act ? 0.05 : 0), 0, 1) + Math.sin(t * 31) * 0.03 * fast;
     if (!m.root.parent) return;
     m.root.updateMatrixWorld(true);

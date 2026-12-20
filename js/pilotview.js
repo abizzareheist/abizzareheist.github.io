@@ -21,7 +21,7 @@ const PFP_HOLD = {
 const PFP = {
   sp: { hold: 'fists' }, sptw: { hold: 'fists' }, kq: { hold: 'fists' }, sf: { hold: 'fists' },
   tw: { hold: 'low' }, ws: { hold: 'open' }, hand: { hold: 'open' }, cmoon: { hold: 'reach' }, mr: { hold: 'open' },
-  ks: { hold: 'fists' }, hg: { hold: 'reach' }, sc: { hold: 'sword' }, gd: { hold: 'claws' }, mih: { hold: null, slide: 0.2 }
+  ks: { hold: 'fists' }, hg: { hold: 'reach' }, sc: { hold: 'sword' }, gd: { hold: 'claws', wide: 0.72 }, mih: { hold: null, slide: 0.2 }
 };
 
 const PilotFP = {
@@ -47,9 +47,17 @@ const PilotFP = {
   hide() { const G = this.cur; this.cur = null; if (!G) return; if (G.hold.parent) G.hold.parent.remove(G.hold); if (G.lid) G.lid.el.classList.remove('on'); if (G.real) this.unreal(G); R.vmOn = Player.slot > 0 || StandCtl.summoned; },
   /* the two copies come out of the same factory, so their parts line up one to one */
   link(G, m) {
-    const out = [], go = (a, b) => { out.push(a, b); if (a.isMesh && b.isMesh) b.material = a.material; const n = Math.min(a.children.length, b.children.length); for (let i = 0; i < n; i++) if (a.children[i].type === b.children[i].type) go(a.children[i], b.children[i]); };
+    const sk = new Set(); for (const q of [m, G.m]) if (q.hands) for (const K of ['L', 'R']) { const H = q.hands[K]; if (H && H.made) for (const n in H.made) sk.add(H.made[n]); }     // the shapes a hand can take are built as they're needed, so those two lists don't line up: grips() sees to them
+    const kids = o => sk.size ? o.children.filter(c => !sk.has(c)) : o.children, out = [], go = (a, b) => { out.push(a, b); if (a.isMesh && b.isMesh) b.material = a.material; const A = kids(a), B = kids(b), n = Math.min(A.length, B.length); for (let i = 0; i < n; i++) if (A[i].type === B[i].type) go(A[i], B[i]); };
     go(m.root, G.m.root); G.pairs = out; G.of = m; G.eye = this.eyeOf(G.m); G.hide = this.hideOf(G.m, G.eye); G.near = [];
-    if (G.m.hum && G.kit !== 'mih') for (const s of [G.m.hum.j.shL, G.m.hum.j.shR]) if (s) s.traverse(o => { if (o.isMesh && !o.children.length && o.geometry) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); G.near.push(o); } });
+    if (G.m.hum && G.kit !== 'mih') for (const K of ['L', 'R']) { const j = G.m.hum.j, sh = j['sh' + K], el = j['el' + K], hd = j['hand' + K]; if (!sh) continue; const A = { K, el, up: [], fo: [], hd: [] }, go = (o, l) => { if (o === el) l = A.fo; else if (o === hd) l = A.hd; if (o.isMesh && !o.children.length && o.geometry) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); l.push(o); } for (const c of o.children) go(c, l); }; go(sh, A.up); G.near.push(A); }
+  },
+  /* its hands open, close and point just as the real one's do */
+  grips(G, m) {
+    const A = m.hands, B = G.m.hands; if (!A || !B) return; for (const K of ['L', 'R']) {
+      const a = A[K], b = B[K]; if (!a || !b || !b.show || !a.now) continue; if (b.now !== a.now) b.show(a.now); const g = b.made && b.made[b.now], s = a.made && a.made[a.now]; if (!g) continue; g.visible = true; if (g._fp === m) continue; g._fp = m;
+      const N = G.near.find(q => q.K === K), go = (o, p) => { if (o.isMesh) { o._hm = true; o.frustumCulled = false; if (p && p.isMesh) o.material = p.material; if (N && !N.hd.includes(o) && o.geometry) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); N.hd.push(o); } } o.children.forEach((c, i) => go(c, p && p.children[i])); }; go(g, s);
+    }
   },
   eyeOf(m) {
     if (m.kit === 'nr') return m.head; if (m.kit === 'mk') return m.j.head; if (m.kit === 'sop') return m.ops[0].head; if (m.kit === 'pj') return m.big.g; if (m.kit === 'd13') return m.H || m.root;
@@ -75,7 +83,7 @@ const PilotFP = {
     const P = G.pairs, rig = G.m, root = rig.root;
     // a new move: ease out of the old pose instead of snapping
     if (act !== this.pa) { this.pa = act; this.take(G); this.bl = 0; } this.bl = Math.min(1, this.bl + dt / 0.11);
-    for (let i = 2; i < P.length; i += 2) { const a = P[i], b = P[i + 1]; b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); b.visible = a.visible; }
+    for (let i = 2; i < P.length; i += 2) { const a = P[i], b = P[i + 1]; b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); b.visible = a.visible; } this.grips(G, m);
     root.position.set(0, 0, 0); root.quaternion.identity(); root.scale.setScalar(Math.max(0.2, m.root.scale.x)); root.visible = true;
     const S = Pilot.S, sp = Math.hypot(S.vel.x, S.vel.z), fly = Pilot.fly, mv = clamp(sp / 5, 0, 1.4);
     this.ph += dt * (fly ? 1.6 : 2 + sp * 1.75); this.mv = damp(this.mv || 0, fly ? 0 : S.ground ? mv : mv * 0.3, 9, dt); this.fk = damp(this.fk || 0, fly ? clamp(Math.hypot(sp, S.vel.y) / 6, 0, 1) : 0, 6, dt);
@@ -89,9 +97,11 @@ const PilotFP = {
     // legs only when it's kicking with them
     if (rig.hum && G.kit !== 'mih') for (const s of ['L', 'R']) { const j = rig.hum.j, ft = j['foot' + s] || j['knee' + s], hp = j['hip' + s]; if (!ft || !hp) continue; const p = ft.getWorldPosition(this._v[0]).sub(e); hp.visible = !!act && p.z < -0.35 && p.y > -1.05; }
     this.frame(G, rig, dt, act);
-    // a shoulder plate swinging round right in front of its eyes would be all you could see
-    for (const o of G.near) { if (!o.visible) continue; const b = o.geometry.boundingSphere, M = o.matrixWorld.elements, p = this._v[0].copy(b.center).applyMatrix4(o.matrixWorld), r = b.radius * Math.sqrt(Math.max(M[0] * M[0] + M[1] * M[1] + M[2] * M[2], M[4] * M[4] + M[5] * M[5] + M[6] * M[6], M[8] * M[8] + M[9] * M[9] + M[10] * M[10])); if (p.z - r < -0.02 && p.length() - r * 0.85 < 0.28) o.visible = false; }
+    // a shoulder plate swinging round right in front of its eyes would be all you could see. A sleeve goes as one piece: half of one and you'd be looking down the inside of it
+    for (const A of G.near) { let n = 0; for (const l of [A.up, A.hd]) for (const o of l) { if (o._hm) o.visible = true; const r = this.closeTo(o); if (r) { o.visible = false; if (l === A.up && r > 0.05) n++; } } if (n) for (const o of A.up) o.visible = false; if (A.el && A.el.getWorldPosition(this._v[0]).length() < 0.2) for (const o of A.fo) o.visible = false; }
+    if (G.kit === 'mih' && rig.head) { const p = rig.head.getWorldPosition(this._v[0]), up = p.y + Math.abs(p.z) * 0.62; if (up > 0) { G.hold.position.y -= up; G.hold.updateMatrixWorld(true); } }     // it looks out over its own horse: that mustn't rear up into the way
   },
+  closeTo(o) { if (!o.visible) return 0; const b = o.geometry.boundingSphere, M = o.matrixWorld.elements, p = this._v[0].copy(b.center).applyMatrix4(o.matrixWorld), r = b.radius * Math.sqrt(Math.max(M[0] * M[0] + M[1] * M[1] + M[2] * M[2], M[4] * M[4] + M[5] * M[5] + M[6] * M[6], M[8] * M[8] + M[9] * M[9] + M[10] * M[10])); return p.z - r < -0.02 && p.length() - r * 0.85 < 0.28 ? r : 0; },
   take(G) { const J = this.joints(G.m); G.snap = J.map(o => [o, o.quaternion.clone()]); },
   ease(G, k) { for (const [o, q] of G.snap) { _plQ.copy(o.quaternion); o.quaternion.slerpQuaternions(q, _plQ, k); } },
   joints(m) {
@@ -119,7 +129,7 @@ const PilotFP = {
     }
     if (m.kit === 'mk' || m.kit === 'sop') { const k = m.kit === 'mk', A = k ? m.j.arms : m.ops[0].arms; for (const a of A) { const s = -a.s, sw = s1 * s * mv; if (k) this.arm(a.sh, a.el, a.hand, e, s * (0.135 + fk * 0.05), -0.135 + br + Math.sin(t * 3 + a.s) * 0.008, -0.1 + sw * 0.014 + fk * 0.03, s, w); else this.arm(a.sh, a.el, a.hand, e, s * 0.062, -0.095 + br * 0.6 - Math.abs(sw) * 0.006, -0.095 + sw * 0.016, s, w); } return; }
     if (m.kit === 'pj') {     // its own little arms, and the four small ones flying alongside
-      for (const A of m.big.arms) { const s = -A.s; this.arm(A.sh, A.el, A.el.children[A.el.children.length - 1], e, s * 0.085, -0.075 + br * 0.5, -0.085 + s1 * s * 0.012 * mv, s, w); }
+      for (const A of m.big.arms) { const s = -A.s; A.sh.position.x *= 1.2; A.sh.position.y -= 0.13; A.sh.position.z -= 0.05; A.sh.scale.setScalar(1.15); this.arm(A.sh, A.el, A.hd || A.el.children[A.el.children.length - 1], e, s * 0.085, -0.075 + br * 0.5, -0.085 + s1 * s * 0.012 * mv, s, w); }
       m.small.forEach((c, i) => { const s = i % 2 ? 1 : -1, far = i > 1; c.g.position.set(s * (far ? 0.62 : 0.5), (far ? 0.2 : -0.12) + Math.sin(t * 2.6 + i * 1.7) * 0.03, (far ? 1.35 : 0.95) + Math.sin(t * 1.3 + i) * 0.05 - fk * 0.1); c.g.rotation.set(0, s * 0.35 + Math.sin(t * 0.9 + i) * 0.25, 0); }); return;
     }
     if (m.kit === 'd13' && m.arms) { for (const s of [1, -1]) { const A = m.arms[s > 0 ? 'R' : 'L']; this.arm(A.sh, A.el, A.hd, e, s * 0.32, -0.26 + br, -0.55 + s1 * s * 0.04 * mv, s, w); } return; }
@@ -141,7 +151,7 @@ const PilotFP = {
     let wx = 0, wy = 0, wz = 0; const hs = act && this.w < 0.5 ? this.hands(m) : [];
     if (hs.length) {
       let best = null, bs = 0.12; for (const h of hs) { const p = h.getWorldPosition(this._v[0]), s = -p.z + Math.max(0, p.y) * 0.8 + Math.max(0, p.y + 0.6) * 0.25; if (s > bs) { bs = s; best = this._h.copy(p); } }
-      if (best) { if (best.z > -0.42) wz = -0.42 - best.z; const D = Math.max(0.42, -best.z), ly = D * 0.5, lx = ly * Math.min(1.8, innerWidth / innerHeight) * 0.72; wy = clamp(best.y < -ly * 0.45 ? -ly * 0.45 - best.y : best.y > ly * 0.55 ? ly * 0.55 - best.y : 0, -0.75, 0.62); wx = clamp(best.x > lx ? lx - best.x : best.x < -lx ? -lx - best.x : 0, -0.3, 0.3); wz = Math.max(-0.5, wz); if (C.slide != null) { wx *= C.slide; wy *= C.slide; wz *= C.slide; } }
+      if (best && C.wide && hs.length > 1 && hs[0].getWorldPosition(this._v[0]).x * hs[1].getWorldPosition(this._v[1]).x < 0 && Math.abs(Math.abs(this._v[0].x) - Math.abs(this._v[1].x)) < 0.3) best = null; if (best) { if (best.z > -0.42) wz = -0.42 - best.z; const D = Math.max(0.42, -best.z), ly = D * 0.5, lx = ly * Math.min(1.8, innerWidth / innerHeight) * 0.72; wy = clamp(best.y < -ly * 0.45 ? -ly * 0.45 - best.y : best.y > ly * 0.55 ? ly * 0.55 - best.y : 0, -0.75, 0.62); wx = clamp(best.x > lx ? lx - best.x : best.x < -lx ? -lx - best.x : 0, -(C.wide || 0.3), C.wide || 0.3); wz = Math.max(-0.5, wz); if (C.slide != null) { wx *= C.slide; wy *= C.slide; wz *= C.slide; } }
     }
     const kk = act ? 15 : 8; this.sy = damp(this.sy, wy, kk, dt); this.sx = damp(this.sx || 0, wx, kk, dt); this.sz = damp(this.sz || 0, wz, kk, dt);
     const sw = Player.sway || { x: 0, y: 0 }, mv = this.mv, inn = 1 - smooth(this.inn);

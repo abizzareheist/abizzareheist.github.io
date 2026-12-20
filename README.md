@@ -195,17 +195,24 @@ Both are in the Mysterious Arrow pool. They're the first Legendary Stands, so ar
 
 ## Stand looks
 
-Every humanoid Stand now has a real build (chest, stomach, back, arms and legs with muscle lines) and was checked against its reference, idle and in every attack pose. Their moves did not change.
+Every Stand has been rebuilt from the ground up to the standard of the newest ones: bodies sculpted as one surface with real muscle and panel lines, faces with proper eyes, brows and teeth, hands with knuckles that open, point, claw and grip, and cloth, armour, straps and feathers made as their own pieces. Each one was redone from its reference, then checked idle and in every attack pose. Their moves did not change.
 
-- Rebuilt: The World (tread straps, diving tanks, clock faces on its hands), Killer Queen (flat crown and plate ears, studded leather, skulls), White Snake (blade crown, collar, GACT bands, loincloth), The Hand (blinder helmet, spiked shoulders, the towel with its money signs), Silver Chariot (full knight's armour), Hierophant Green (emerald body, tube shoulders, white face guard), Mattekudasai (a hopping green bird robot) and Smooth Operators (four yellow robots on tank treads).
-- Reshaped: Magician's Red, C-Moon, The Grateful Dead, Mandom (a net of studs over the dome) and Vitamin C (a mantle of gold nuts).
+- **The big fighters:** Star Platinum, Star Platinum: The World, The World, Killer Queen, The Hand, White Snake, C-Moon, Made in Heaven, The Grateful Dead.
+- **The rest of the crusade and beyond:** Magician's Red, Hierophant Green, Silver Chariot, Sticky Fingers, Kiss, Death 13, Pearl Jam, Mandom, Vitamin C, Aerosmith, Hermit Purple.
+- **The originals:** November Rain, HUSTLE, Big Mouth, Mattekudasai, Smooth Operators.
+- Looking out of a Stand while you pilot it shows the new hands and arms, and they open, point and close as it moves.
+- A Stand you put away is kept ready, so calling it again is instant.
 
 ## JoJo poses
 
 Press **P** to strike a random JoJo pose. The camera swings out to a third-person shot, low and from the front, so you can see yourself. Move the mouse to swing the camera around you.
 
 - There are 26 poses: pointing straight at the camera, a hand over the face with the back arched, a knee up high, arms crossed in an X, fixing your hair with a hand on your hip, a high kick, a deep bow, a hero landing, and more. Each one is picked at random, can be flipped left to right, and varies a little each time.
-- If your Stand is out, it strikes a pose of its own. It can hang upside down over your head, tumble in the air, circle you, lounge on its side, tower over you or copy your pose. Stands without a human body float, spin and tilt instead.
+- If your Stand is out, it strikes a pose of its own and **holds it**. Anything with a body draws from 50 shared poses (arms crossed over you, back to back, lounging on its side, sitting on a throne that isn't there, hanging upside down over your head, a hero landing, a finger gun over your shoulder), and nearly every one also has two or three nobody else does: Star Platinum's bearing, The World's "look at me", Killer Queen on the switch, Silver Chariot's salute with the rapier, Made in Heaven rearing up, King Crimson looking into Epitaph. Often it picks one that answers yours.
+- Stands without a human body pose too: Vitamin C stands on its hands like stilts or fans them out behind you, the Smooth Operators make a totem pole or a pyramid, Mattekudasai balances on your head, Pearl Jam stacks up, Aerosmith hangs in a banking turn, the Pistols line up along your arm.
+- Stands you wear show on you while you pose: Hermit Purple's vines, HUSTLE's arms, Big Mouth's knife, Mandom, White Album.
+- The camera uses a longer lens for the portrait and stands on the side that shows the two of you apart.
+- The turning picture of a Stand in the menus strikes its poses too, one after another, and so does the one an arrow gives you when it turns up behind you.
 - Summon your Stand mid-pose and it appears already posed.
 - Press P again to change pose (there's a short hidden cooldown). Moving, jumping, crouching, attacking, using a move or item, or getting hit ends the pose.
 - Purple menacing letters drift up around anyone posing. Everyone sees your poses, and you see theirs.

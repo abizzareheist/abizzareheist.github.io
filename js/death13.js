@@ -137,7 +137,7 @@ const D13M = {
       case 3: k(A.R.sh, -2.95, 0, -0.15, 18); k(A.R.el, -0.25, 0, 0, 18); k(m.scy, 2.6, Math.PI / 2, 0, 18); k(A.L.sh, -2.7, 0, 0.2, 18); k(A.L.el, -0.4, 0, 0, 18); lean = -0.2; head = [-0.3, 0, 0]; break;
       case 4: k(A.R.sh, -0.55, 0, -0.1, 34); k(A.R.el, -0.1, 0, 0, 34); k(m.scy, 2.2, Math.PI / 2, 0, 34); k(A.L.sh, -0.7, 0, 0.15, 34); k(A.L.el, -0.2, 0, 0, 34); lean = 0.45; head = [0.25, 0, 0]; break;
       case 5: bob += Math.abs(Math.sin(t * 18)) * 0.05; k(A.R.sh, -0.5, 0, -0.5); k(A.R.el, -1.0, 0, 0); k(m.scy, 1.5, 0, 0); k(A.L.sh, -0.3, 0, 1.0 + Math.sin(t * 18) * 0.1); k(A.L.el, -1.4, 0, 0); head = [-0.45, 0, Math.sin(t * 18) * 0.12]; break;
-      default: k(A.R.sh, -0.45, 0.2, -0.3, 8); k(A.R.el, -0.9, 0, 0, 8); k(m.scy, 1.35, 0, -0.15, 8); k(A.L.sh, -0.2 + Math.sin(t * 1.4) * 0.1, 0, 0.45, 8); k(A.L.el, -0.55, 0, 0, 8);
+      default: k(A.R.sh, -0.45, 0.2, -0.3, 8); k(A.R.el, -0.9, 0, 0, 8); k(m.scy, 1.35, -0.5, 0.4, 8); k(A.L.sh, -0.2 + Math.sin(t * 1.4) * 0.1, 0, 0.45, 8); k(A.L.el, -0.55, 0, 0, 8);
     }
     m.B.position.y = damp(m.B.position.y, bob, 10, dt);
     m.B.rotation.x = damp(m.B.rotation.x, lean, 10, dt);

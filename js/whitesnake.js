@@ -289,7 +289,7 @@ const WSM = {
       case 5: P = Object.assign({ spine: [0.25, -0.2, 0], head: [-0.05, 0.15, 0], shR: [-1.6, 0, 0.1], elR: [-0.15], handR: [-0.3, 0, 0], shL: [-1.2, 0, -0.1], elL: [-0.4] }, legs); rate = 12; break;
       case 6: P = Object.assign({ spine: [0.42, 0, 0], neck: [0.2, 0, 0], head: [-0.45, 0, 0], shL: [0.3, 0, 0.5], elL: [-0.6], shR: [0.3, 0, -0.5], elR: [-0.6] }, legs); rate = 22; break;
       case 7: P = Object.assign({ spine: [0.12, 0, 0], head: [0.1, 0, 0], shR: [-1.5, 0, 0.12], elR: [-0.3], handR: [-0.2, 0, 0], shL: [-0.35, 0, -0.3], elL: [-0.9] }, legs); rate = 14; break;
-      default: P = Object.assign({ spine: [0.03, 0, 0], head: [0.06, 0, 0], shL: [-0.3, 0, 0.35], elL: [-1.1, -0.2, 0], shR: [-0.45, 0, -0.32], elR: [-1.3, 0.25, 0] }, legs);
+      default: P = SBody.stance('ws', t);
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
   }

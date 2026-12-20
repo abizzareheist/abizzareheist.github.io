@@ -189,7 +189,7 @@ const VCM = {
       if (tgt) A.end.copy(tgt); else A.end.set(hx, hy, hz);
       A.p3.set(lerp(hx, A.end.x, A.k), lerp(hy, A.end.y, A.k), lerp(hz, A.end.z, A.k));
       const d = _vcB.copy(A.p3).sub(A.p0), D = d.length();
-      A.p1.copy(A.p0).add(_vcC.set(ox, -0.3, oz).multiplyScalar(0.26 + D * 0.12));
+      A.p1.copy(A.p0).add(_vcC.set(ox * 0.75, -0.55, oz * 0.75).multiplyScalar(0.26 + D * 0.12));
       A.p2.copy(A.p3).addScaledVector(d, -0.3).add(_vcC.set(Math.sin(w * 1.3) * 0.1, 0.05 + Math.cos(w) * 0.08, Math.cos(w * 1.1) * 0.1).multiplyScalar(1 + A.k * 2));
       VCM.lay(A);
     }

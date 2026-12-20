@@ -109,7 +109,7 @@ const KSM = {
       }
       case 5: P = { spine: [0.16, -0.25, 0], head: [-0.05, 0.2, 0], shR: [-1.5, 0, 0.04], elR: [-0.08], handR: [-1.0, 0, 0], shL: [-0.5, 0, -0.4], elL: [-1.2], hipL: [-0.35, 0, 0.06], kneeL: [0.4], hipR: [0.2], kneeR: [0.2] }; rate = 30; break;
       case 6: P = Object.assign({ spine: [0.08, 0, 0], head: [0.1, 0, 0.12], shR: [-1.35, 0, -0.05], elR: [-0.25], handR: [-0.9, 0, 0], shL: [0.1, 0, 0.55], elL: [-1.55, 0.5, 0] }, legs); rate = 22; break;
-      default: P = Object.assign({ spine: [-0.04, 0.08, 0], head: [-0.06, Math.sin(t * 0.6) * 0.22, 0.06], shL: [0.12, 0, 0.6], elL: [-1.55, 0.55, 0], handL: [0.2, 0, 0.3], shR: [-0.2, 0, -0.3], elR: [-0.35, 0.2, 0] }, legs);
+      default: P = SBody.stance('ks', t);
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
   }

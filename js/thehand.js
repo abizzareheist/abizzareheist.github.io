@@ -195,7 +195,7 @@ const THM = {
       case 11: P = Object.assign({ spine: [0.2, -0.55, 0], head: [0, 0.3, 0], shL: [-1.45, 0, 0.05], elL: [-0.35], shR: [-1.35, 0, 1.15], elR: [-0.2], handR: [0, 0.6, 0] }, legs); rate = 32; break;
       case 12: P = Object.assign({ spine: [-0.22, 0.25, 0], head: [-0.25, -0.15, 0], shR: [-3.05, 0, -0.25], elR: [-0.08], handR: [0.2, 0, 0], shL: [-0.4, 0, 1.0], elL: [-0.3] }, legs); rate = 4; break;
       case 13: P = { spine: [0.45, -0.6, 0], head: [-0.15, 0.4, 0], shR: [-0.75, 0, 1.15], elR: [-0.08], shL: [-0.2, 0, -0.6], elL: [-0.6], hipL: [-0.95], kneeL: [1.0], hipR: [0.35], kneeR: [0.2] }; rate = 34; break;
-      default: P = Object.assign({ spine: [0.04, 0, 0], head: [0.05, 0, 0], shL: [-0.35, 0, 0.4], elL: [-0.9, -0.2, 0], shR: [-0.6, 0, -0.38], elR: [-1.25, 0.3, 0], handR: [0.5, 0, 0] }, legs);
+      default: P = SBody.stance('hand', t);
     }
     Pose3.apply(m, P, dt, rate, act === 0, t);
     // the right hand's trail: every swipe and every right-hand blow
