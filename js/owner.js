@@ -19,7 +19,9 @@
    ========================================================= */
 const Owner = {
   // accounts with owner powers in the main game (public keys: safe to show, useless without the password)
-  KEYS: [],
+  KEYS: [
+    '1611d24533f39704378dddee77cfb858b03671e1d9905c8cc34f9f28a0d9cf45'    // bizzare
+  ],
   KIND: 21178, TOPIC: 'own', AGE: 600, STORE: 'abh_owner_ts',
   seen: new Set(), waits: new Map(),
 
