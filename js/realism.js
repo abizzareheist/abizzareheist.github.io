@@ -358,6 +358,7 @@ const Realism = {
     const r = this.ride, P = Player; if (!r) return;
     const c = r.c; this.ride = null;
     if (c.disposed || !P.onGround) return;
+    if (Math.hypot(P.pos.x - r.px, P.pos.z - r.pz) > 0.9 || Math.abs(P.pos.y - r.py) > 1.2) return;   // something moved you since (a teleport, or you are back in your own body): you are not on that roof any more
     const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
     P.pos.x = c.pos.x + r.lx * cs + r.lz * sn; P.pos.z = c.pos.z - r.lx * sn + r.lz * cs; P.pos.y = c.y + r.dy;
     P.yaw += angDiff(r.yaw, c.yaw);
@@ -372,7 +373,7 @@ const Realism = {
     const P = Player, c = P._onCar;
     if (!c || !P.onGround || c.disposed || this.mant) return;
     const l = c.local(P.pos);
-    this.ride = { c, lx: l.x, lz: l.z, dy: P.pos.y - c.y, yaw: c.yaw, vx: c.vel.x, vz: c.vel.z };
+    this.ride = { c, lx: l.x, lz: l.z, dy: P.pos.y - c.y, yaw: c.yaw, vx: c.vel.x, vz: c.vel.z, px: P.pos.x, py: P.pos.y, pz: P.pos.z };
   },
 
   /* ---------- day, night and weather (the open world only) ---------- */

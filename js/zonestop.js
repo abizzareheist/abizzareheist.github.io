@@ -94,6 +94,12 @@ const TSZ = {
 }
 
 /* ---------------- the Stand HUD ---------------- */
+/* a Stand's own colour, lifted until it can be read on the dark panel */
+function hudBright(col) {
+  const c = new THREE.Color(col), q = {};
+  for (let i = 0; i < 12 && 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.165; i++) { c.getHSL(q); c.setHSL(q.h, q.s, Math.min(0.8, q.l + 0.03)); }
+  return '#' + c.getHexString();
+}
 {
   // no move squares while the Stand is out
   const hb0 = HUD.hotbar;
@@ -110,7 +116,7 @@ const TSZ = {
     const sig = def.name + '|' + mode + '|' + rows.map(r => r[0] + r[1]).join(',');
     if (el._sig !== sig || !el._nm || el._nm.parentNode !== el) {
       el._sig = sig; el.innerHTML = ''; el.classList.add('sp2');
-      el.append(el._nm = h('div', { class: 'sp2n', style: `--c:${col}` }, def.name));
+      el.append(el._nm = h('div', { class: 'sp2n', style: `--c:${hudBright(col)}` }, def.name));
       if (!S.summoned) el.append(h('div', { class: 'sp2h' }, cas ? 'Casing moves' : h('span', {}, h('b', {}, Binds.label('KeyR')), ' to summon')));
       el._rows = rows.map(([key, name]) => {
         const bar = h('i'), cd = h('span', { class: 'c' }), row = h('div', { class: 'sp2r' }, h('b', {}, Binds.standKey(key)), h('span', { class: 'n' }, name), cd, h('div', { class: 'sp2b' }, bar));

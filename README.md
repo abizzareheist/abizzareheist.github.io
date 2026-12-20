@@ -387,6 +387,62 @@ You turn into a dinosaur. You run faster than anybody on foot and jump over fenc
 
 Sex Pistols, White Album and Scary Monsters are all in the Mysterious Arrow pool.
 
+## Wonder of U (Pinnacle)
+
+The head doctor. Nobody can come after him without something awful happening to them first.
+
+- **Calamity stacks.** Anyone who chases you, aims at you, hits you or stares at its back collects calamity, up to ten stacks. Each stack makes the next accident bigger: rain drops and cigarettes at first, then bulbs, flower pots, umbrellas, signs and air conditioners, and finally beds, cars and steel beams.
+- **How to survive it:** stop chasing, stand still and look away. The stacks fade by themselves.
+- The more calamity somebody has, the more often their shots at you get stopped by a coin or a button.
+- **Automatic.** Press F and it walks off by itself as the doctor. It goes through walls and steps in front of whoever is after you, so they end up looking at its back. Click a person to choose who it visits.
+- Pilot it yourself (130 m) and you are the doctor, walking through walls. F shows your real face, and calamity comes faster while you wear it.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Cane. While it is walking by itself: choose who it goes after. |
+| 1 | Vision: a copy of the doctor stands where you look, and looking at its back counts too. |
+| 2 | Charge: touch a floor, a wall, a car or a person. Whoever steps there gets three stacks and gets hit at once. |
+| 3 | Hard rain: a patch of rain that goes through anybody who moves. Stand still and you stay dry. |
+| 4 | The Flow: twelve seconds where everybody near you is under calamity. |
+| F | Automatic: send it off, or call it back. |
+
+## King Crimson (Pinnacle)
+
+It erases time and leaves only the result.
+
+- **Erase time:** the world shatters like glass and you walk through a dark void for six seconds. You are faster, nobody can see you or touch you, and everybody leaves the trail of what they were about to do. Click to end it with one huge blow.
+- **Epitaph:** for six seconds you see where everybody will be, and the next three hits on you simply miss.
+- Its reach is short: it can only be piloted 5 m from you, and the time moves need you there.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Chop. Hits twice as hard right after Epitaph. |
+| 1 | Donut: an arm straight through them. |
+| 2 | Epitaph. |
+| 3 | Blood blind: costs a little health, throws blood in their eyes, and other players really cannot see. |
+| 4 | Erase time. |
+| F | Skip: half a second is gone, and you are behind them. |
+
+## Red Hot Chili Pepper (Mythical)
+
+A little electric dinosaur that lives in the wires. It runs on power, and the bar shows how much is left: gold when it is full, rusty when it is empty.
+
+- It can come out while you are unmasked, and it makes no noise.
+- The sea takes all of its power and scatters it.
+- It can be piloted 100 m from you, and everything with current in it lights up.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Shock jabs. |
+| 1 | Wire dive: travel through walls, street lights, roofs and cars. |
+| 2 | Drain (hold): pull power out of lamps, cars, walls and people. The lamp goes dark. |
+| 3 | Into the wires: grab somebody and drag them through the current. |
+| 4 | Encore: you play the guitar yourself, the whole block goes dark, and lightning hits everybody in it. |
+| F | Hotwire: in the city a parked car drives itself at whoever you look at. Inside a building it kills every camera nearby for 20 seconds. |
+| 3 (casing) | Cut a camera's power for 30 seconds. |
+
+Wonder of U, King Crimson and Red Hot Chili Pepper are all in the Mysterious Arrow pool.
+
 ## Horrible: a new rarity
 
 A sickly green tier below Common. Every Mysterious Arrow now has a small chance of one (5%, 3% and 2%), and the crew will have opinions about it. There are two Horrible Stands, and neither of them can be piloted.
@@ -465,6 +521,9 @@ With your Stand out, press the summon key (R) twice and you are the Stand. You s
 | Smooth Operators | 14 m | Small things worth carrying off. |
 | Pearl Jam | 26 m | What is wrong with people's bodies. |
 | Big Mouth Strikes Again | 16 m | Your own eye floats off to scout. It can't fight. |
+| Wonder of U | 130 m | Everyone who is coming after you. |
+| King Crimson | 5 m | Half a second ahead: pink shapes show where people are about to be. |
+| Red Hot Chili Pepper | 100 m | Everything with current in it. |
 
 ## Multiplayer fixes: cars and Stands
 
@@ -528,7 +587,7 @@ A green door in Darby's vault leads to an orchard of Roka trees. These are tall 
 
 - Every Stand except the Part 9 Stands uses the same set of casing moves: Stand Sight, Long Reach, Pebble Flick, Glass Tap, Quiet Step and Camera Snap.
 - Buy them from Charming Man (Casing Moves tab) and put two in your slots. They go on 3 and 4 while you're casing (unmasked, Stand put away).
-- Sex Pistols, White Album and Scary Monsters come with a casing move of their own on 3 (No.1 takes a look, Freeze a camera, Follow the scent) until you put a bought one there.
+- Sex Pistols, White Album, Scary Monsters and Red Hot Chili Pepper come with a casing move of their own on 3 (No.1 takes a look, Freeze a camera, Follow the scent, Cut a camera's power) until you put a bought one there.
 
 ## Controls
 

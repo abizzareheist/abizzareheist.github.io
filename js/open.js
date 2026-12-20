@@ -768,7 +768,7 @@ const OpenWorld = {
     for (const c of Traffic.cars) {
       if (c.disposed) continue;
       const v = c.speed; if (v < 3.2) continue;
-      const reach = c.T.len / 2 + 1.2, byMe = c.driver === 'player';
+      const reach = c.T.len / 2 + 1.2, byMe = c.driver === 'player' || !!c._rhc;
       for (const e of Enemies.list) {
         if (e.dead || Math.abs(e.pos.x - c.pos.x) > reach || Math.abs(e.pos.z - c.pos.z) > reach || !c.contains(e.pos, 0.35)) continue;
         if (e._carT && this.t - e._carT < 0.6) continue;
