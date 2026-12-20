@@ -337,6 +337,56 @@ A toy fighter plane that circles over your head and hunts by breath. The radar o
 | 3 | Take the stick: fly it yourself for 12 seconds with the guns and the bomb. Your body stays behind, and too many hits bring you back. |
 | 4 | VOLA VOLA VOLA: a close burst, the propeller straight through them, the bomb on top, then it lands on your arm. |
 
+## Sex Pistols (Epic)
+
+Six tiny gunmen who live in your revolver: numbers 1, 2, 3, 5, 6 and 7. Never 4, it is bad luck. They sit on your head, shoulders and gun, and they never stop arguing.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Shoot. One of them rides the bullet, and if it would have missed he kicks it into whoever you meant, even round a corner. They reload for you. |
+| 1 | Take your place: one of them waits in the air where you aim (up to three). Bullets get passed from one to the next until somebody can be hit. |
+| 2 | Bull ride: sit on a bullet with No.7 and steer it yourself. |
+| 3 | Cover me: they circle you and kick bullets back where they came from. |
+| 4 | PASSPASSPASS: all six ride one bullet and split it into six. |
+| F | Lunch. They work for food, and when they get too hungry they go on strike until you feed them. |
+
+No.5 stays with you, crying, and every now and then he saves you from a bullet that would have killed you. You can pilot No.1 with R twice.
+
+## White Album (Mythical)
+
+A suit of ice that you wear. Bullets bounce off it, except at the air hole on the back of your neck, so do not turn your back on anyone with a gun.
+
+- You skate everywhere, and the longer you keep going the faster you get (up to about 15 m/s).
+- The sea freezes under your blades. Skate right out over it, and friends can walk on the ice you leave behind.
+- It is worn, so it cannot be piloted.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Frost fists: every punch freezes them a little more. Once they are frozen solid, the next hit shatters the ice. |
+| 1 | Flash freeze: a wave of ice that freezes people, freezes the wheels of cars, or lays a road over water. |
+| 2 | Skate kick: a dash that ends in a blade. |
+| 3 | Ice wall. |
+| 4 | Gently Weeps: the air freezes around you, the hole in your neck is covered, and every bullet flies back at whoever fired it. |
+
+## Scary Monsters (Legendary)
+
+You turn into a dinosaur. You run faster than anybody on foot and jump over fences, and people scatter when they see you.
+
+- Your eyes catch anything that moves, even through walls. Somebody who holds perfectly still is hard to make out, and you cannot lock on to them.
+- Your bite infects. People who turn become small dinosaurs and fight in your pack (up to five). If another player goes down infected, they join it too.
+- A friend can hop on your back with E and shoot from up there. Space or E gets them off.
+- You are the dinosaur, so it cannot be piloted.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Claw, claw, bite. |
+| 1 | Pounce: leap on to somebody and tear at them, or leap wherever you look. |
+| 2 | Tail whip: a full turn that throws everybody off you and knocks bullets away. |
+| 3 | Sic 'em: your pack goes after whoever you look at. With no pack, three strays come running. |
+| 4 | Apex roar: everybody near you freezes up, and for ten seconds you are bigger and faster and your bites heal more. |
+
+Sex Pistols, White Album and Scary Monsters are all in the Mysterious Arrow pool.
+
 ## Horrible: a new rarity
 
 A sickly green tier below Common. Every Mysterious Arrow now has a small chance of one (5%, 3% and 2%), and the crew will have opinions about it. There are two Horrible Stands, and neither of them can be piloted.
@@ -478,6 +528,7 @@ A green door in Darby's vault leads to an orchard of Roka trees. These are tall 
 
 - Every Stand except the Part 9 Stands uses the same set of casing moves: Stand Sight, Long Reach, Pebble Flick, Glass Tap, Quiet Step and Camera Snap.
 - Buy them from Charming Man (Casing Moves tab) and put two in your slots. They go on 3 and 4 while you're casing (unmasked, Stand put away).
+- Sex Pistols, White Album and Scary Monsters come with a casing move of their own on 3 (No.1 takes a look, Freeze a camera, Follow the scent) until you put a bought one there.
 
 ## Controls
 
@@ -489,7 +540,7 @@ All keys can be changed: Settings, Controls, Keybinds. Each action can be set to
 | Shift | Run, or swim harder |
 | Space | Jump |
 | C | Crouch (on fire: hold to roll the flames out) |
-| E | Use, talk, get in cars, climb ladders |
+| E | Use, talk, get in cars, climb ladders, ride a friend who is a dinosaur |
 | V | Pick up or set down the thing in front of you (click throws it) |
 | Left mouse | Shoot, punch, Stand attack |
 | Right mouse | Aim down sights (hold or toggle in Settings) |

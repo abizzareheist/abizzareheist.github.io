@@ -7,6 +7,8 @@
    while casing (unmasked, Stand away).
    ===================================================================== */
 const PT9_STANDS = ['nr', 'hustle', 'bigmouth', 'matte', 'smooth'];
+/* these have no body of their own that could step out and do it */
+const CASE_NOGHOST = ['hp', 'as', 'ct', 'sfy', 'sxp', 'wa', 'sm'];
 const CASE_MOVES = {
   sight: { name: 'Stand Sight', price: 2500, cd: 20, desc: 'For 6 seconds your Stand shows you every guard nearby through walls, and marks each live camera.' },
   reach: { name: 'Long Reach', price: 4000, cd: 12, desc: 'Your Stand reaches out and takes one piece of loot within 3.5 m. Nobody really sees how.' },
@@ -40,10 +42,10 @@ const CASE = {
   uses(standId) { return !!standId && !!STANDS[standId] && !PT9_STANDS.includes(standId); },
   ckeys() { const e = this.st().eq; return [['3', e[0] ? CASE_MOVES[e[0]].name : 'Empty slot'], ['4', e[1] ? CASE_MOVES[e[1]].name : 'Empty slot']]; },
   rows(cd) { const e = this.st().eq; return e.map((id, i) => [String(i + 3), id ? CASE_MOVES[id].name : 'Empty (Charming Man sells casing moves)', id ? cd['cs_' + id] : 0, id ? CASE_MOVES[id].cd : 1]); },
-  run() {
+  run(skip) {
     const e = this.st().eq;
     for (const [i, key] of [[0, 'Ability3'], [1, 'Ability4']]) {
-      if (!Input.pressed(key)) continue;
+      if (i === skip || !Input.pressed(key)) continue;
       const id = e[i];
       if (!id) { UI.toast('No casing move in that slot. Charming Man sells them.', '', 1800); Sfx.deny(); continue; }
       const k = 'cs_' + id;
@@ -98,7 +100,7 @@ const CASE = {
   },
   /* the Stand shows itself for a moment beside you, doing the move */
   ghost(act, at) {
-    if (!StandCtl.id) return;
+    if (!StandCtl.id || CASE_NOGHOST.includes(StandCtl.id)) return;
     if (!this.ghostM) { this.ghostM = { m: makeStand(StandCtl.id, StandCtl.skin), t: 0, act, at: null }; this.ghostM.m.root.scale.setScalar(0.01); R.scene.add(this.ghostM.m.root); }
     const G = this.ghostM; G.t = Math.min(G.t, 0.12); G.act = act; G.at = at ? at.clone() : null;
   },
@@ -183,15 +185,18 @@ const CASE = {
     for (const id in STANDS) {
       if (!CASE.uses(id)) continue;
       const K = KITS[STANDS[id].kit]; if (!K || wired.has(K)) continue; wired.add(K);
-      K.casing = function () { CASE.run(); };
-      Object.defineProperty(K, 'ckeys', { get() { return CASE.ckeys(); }, configurable: true });
+      // a Stand with a casing move of its own has it on 3 until you put a bought one there
+      const in0 = K.innate ? K.casing : null, ck0 = K.innate ? K.ckeys : null, mine = () => !!in0 && !CASE.st().eq[0];
+      K.casing = function (dt) { if (mine()) { in0.call(this, dt); CASE.run(0); } else CASE.run(); };
+      Object.defineProperty(K, 'ckeys', { get() { const c = CASE.ckeys(); return mine() ? [ck0[0], c[1]] : c; }, configurable: true });
       const rows0 = K.rows;
-      K.rows = function (cd, mode) { if (mode !== 'battle') return CASE.rows(cd); return rows0.call(this, cd, mode); };
+      K.rows = function (cd, mode) { if (mode !== 'battle') { const c = CASE.rows(cd); return mine() ? [rows0.call(this, cd, 'casing')[0], c[1]] : c; } return rows0.call(this, cd, mode); };
     }
   };
   wire();
   const gf0 = Game.frame;
-  Game.frame = function (dt) { const r = gf0.apply(this, arguments); try { CASE.tick(dt); } catch (e) { console.warn('CASE', e); } return r; };
+  let late = false; // Stands from files that load after this one
+  Game.frame = function (dt) { if (!late) { late = true; wire(); } const r = gf0.apply(this, arguments); try { CASE.tick(dt); } catch (e) { console.warn('CASE', e); } return r; };
   const sw0 = Game.setWorld;
   Game.setWorld = function () { CASE.clear(); return sw0.apply(this, arguments); };
   // Charming Man gets a Casing Moves tab
