@@ -564,6 +564,14 @@ Proximity voice chat: players near you in Oahu and on your heists hear you, loud
 
 With your mic on and your Stand put away, say its name and it comes out. English, Japanese, and English in a Japanese accent all work ("Silver Chariot", "シルバーチャリオッツ", "Silva Charioto"). Only your own Stand's name counts, matched by how it sounds. It uses the browser's speech recognition (claude.ai's dictation on claude.ai).
 
+## Music
+
+Music plays on the loading and title screens and, a little quieter, in the hideout. It loops, fades out when you leave, and picks up where it was when you come back. Browsers keep a page silent until your first click, so it starts with the click on the loading screen.
+
+- The game has a theme of its own, written for it and synthesized in your browser like every other sound here.
+- **Play your own song instead:** Settings, Music, Choose a song. Any mp3, m4a, ogg or wav on your computer works. It stays in your browser, loops the same way, and only you hear it. Nothing is uploaded.
+- Music has its own volume slider.
+
 ## The Roka farm
 
 A green door in Darby's vault leads to an orchard of Roka trees. These are tall trunks wrapped tight like rope, long thorny branches, a green bud closed over the top, and spiky pink rokas hanging off the branches. The farm is a small idle tycoon that earns a little extra money.

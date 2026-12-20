@@ -97,7 +97,11 @@ const AdminFx = {
       const p = list.find(x => x.peer === who.value), id = what.value, it = ITEMS[id]; if (!p || !it) return;
       const n = it.type === 'Consumable' ? clamp(Math.round(+amt.value || 1), 1, it.stack) : 1;
       send.disabled = true;
-      try { await Net.adminEmit({ k: 'gift', to: p.peer, item: id, n, from: Save.data.username || 'An admin' }); UI.toast(`Sent ${n > 1 ? n + '× ' : ''}${it.name} to ${p.n}.`, 'gold'); Sfx.buy(); }
+      try {
+        const r = await Net.adminEmit({ k: 'gift', to: p.peer, item: id, n, from: Save.data.username || 'An admin' }), label = it.name + (n > 1 ? ` (${n})` : '');
+        if (r && r.got === false) { UI.toast(`${p.n}'s game didn't answer, so the ${it.name} may not have arrived. Ask them to reload and try again.`, '', 6000); Sfx.deny(); }
+        else { UI.toast(r && r.got ? `${p.n} got ${label}.` : `Sent ${label} to ${p.n}.`, 'gold'); Sfx.buy(); }
+      }
       catch (e) { UI.toast('Could not send it. Only the owner or editors can give items.'); }
       send.disabled = false;
     };

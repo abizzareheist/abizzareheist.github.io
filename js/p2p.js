@@ -48,7 +48,7 @@ const P2P = {
   }
 };
 
-/* Topics that stay off in P2P play: admin events (bans, gifts, announcements) need
+/* Topics that stay off in P2P play: unsigned admin events (owner.js sends signed ones instead) need
    claude.ai's verified owner and editors, which a peer-to-peer room can't check. */
 const P2P_BLOCKED = new Set(['admin']);
 
