@@ -309,7 +309,7 @@
    its size and shape it fills the frame.
    --------------------------------------------------------------------- */
 {
-  const bx = new THREE.Box3(), b1 = new THREE.Box3(), inv = new THREE.Matrix4(), mm = new THREE.Matrix4(), BLANK = {}, FREEP = new Set(['walker', 'matte', 'vc', 'pj', 'd13', 'as']);
+  const bx = new THREE.Box3(), b1 = new THREE.Box3(), inv = new THREE.Matrix4(), mm = new THREE.Matrix4(), BLANK = {}, FREEP = new Set(['walker', 'matte', 'vc', 'pj', 'd13', 'as', 'ec1']);
   const measure = (H, root) => {
     H.updateMatrixWorld(true); inv.copy(H.matrixWorld).invert(); bx.makeEmpty();
     const go = o => { if (!o.visible) return; if (o.isMesh && o.geometry && !(o.material && o.material.opacity < 0.2)) { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingBox.isEmpty()) bx.union(b1.copy(g.boundingBox).applyMatrix4(mm.multiplyMatrices(inv, o.matrixWorld))); } for (const c of o.children) go(c); };

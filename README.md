@@ -450,6 +450,61 @@ A little electric dinosaur that lives in the wires. It runs on power, and the ba
 
 Wonder of U, King Crimson and Red Hot Chili Pepper are all in the Mysterious Arrow pool.
 
+## Echoes ACT1, ACT2 and ACT3 (Pinnacle, then Beyonder)
+
+A Stand that grows up. You roll ACT1 from the Mysterious Arrow; a Loca grows it into ACT2, and another Loca into ACT3. Once you have a later ACT, **Q** swaps between every ACT you have reached, and the game remembers which one you like to summon.
+
+- **ACT1** is a larva with a shell for a head that writes sounds onto things. Its words tie into voice chat: a player with one of your words on them hears you inside their head from anywhere on the map, with an echo, and you hear them the same way. Say a word into your mic and it booms out of every mark you made.
+- **ACT2** is a sleek, manta-winged fighter whose tail shoots a sound word that does what it says. Only one word at a time, as in the story. Shout BOING, BOOM, SIZZLE or WHOOSH into your mic to fire it where you look.
+- **ACT3** is a polite little fighter that calls you Master and says so in a speech bubble everybody can see. Say "three freeze" into your mic to cast it.
+- Voice commands need the "Call out your Stand" mic setting on. "Act one", "act two" and "act three" swap ACTs out loud.
+
+| Key | ACT1 | ACT2 | ACT3 |
+| --- | --- | --- | --- |
+| Left mouse | Tail whip | Tail stinger | Quick punches |
+| 1 | Write a word on whatever you aim at (up to 50 m, three at once) | BOING: anyone who steps on it is bounced sky high | 3 FREEZE: they get so heavy they sink, barely walk and cannot jump. Breaks past 9 m |
+| 2 | Echo: every word booms out, louder each time | BOOM: throws people across the street | Freeze Rush: a flurry of punches, harder on someone frozen |
+| 3 | Change the word | SIZZLE: it burns | Heavy Guard: shots from the front drop to the ground |
+| 4 | Listen: everyone near your words shows through walls | WHOOSH: a gale blows them away | Full Weight: crush the frozen one |
+| F | Rub the words out | BOING under your own feet for a huge jump | Let go |
+| Q | Swap ACT | Swap ACT | Swap ACT |
+
+## Soft & Wet (Pinnacle) and Soft & Wet: Go Beyond (Beyonder)
+
+A pale sailor robot whose soap bubbles take something away when they pop. A Loca grows it into Go Beyond.
+
+- **Take Sight:** a player's whole screen goes dark for five seconds; an NPC is stunned and lost.
+- **Take Friction:** the slick trips anyone who crosses it and makes cars skid, while you skate over it fast.
+- **Bubble ride:** Space floats you up, you drift down slowly and you never take fall damage.
+- **Go Beyond** is a bubble so thin it does not exist. Nobody sees it, not even you, only a faint ring by your shoulder. Punch it where you aim and it goes through any wall, leaving a solid line behind it, and bursts inside whoever it reaches. It is outside the rules, so Wonder of U's calamity never follows it back to you.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | ORA jabs. With Go Beyond ready: punch the bubble. |
+| 1 | Take Sight |
+| 2 | Take Friction |
+| 3 | Bubble Prison: they float in a bubble while it steals their air |
+| 4 | Explosive Spin: a swarm of bubbles that drift after people and burst. Go Beyond: ready the invisible bubble |
+| F | Bubble ride (F again pops it) |
+
+## Cream (Mythical)
+
+A skull-faced giant under a spiked executioner's cowl. Its mouth opens on a dimension of nothing.
+
+- **Void Mode:** Cream swallows itself and you, and you become a sphere of emptiness for up to ten seconds. Everything you touch is erased, nothing can hurt you, and you go straight through walls. The only sign of you is a trail of bites in the ground. But you are blind: hold F to peek out, and while you peek, people can see and hit you.
+- It is short-ranged: you can only pilot it 5 m away, and the void needs you there.
+
+| Key | Move |
+| --- | --- |
+| Left mouse | Chops |
+| 1 | Void Mode (1 again comes out) |
+| 2 | Devour: it lunges with its jaws open and bites a piece out |
+| 3 | Executioner: one huge chop |
+| 4 | Rampage: the sphere tears through the nearest people and zigzags around you, then lets you out |
+| F | Swallow: its mouth opens in front of you and anything coming from the front disappears. In the void: hold to peek |
+
+Echoes ACT1, Soft & Wet and Cream are all in the Mysterious Arrow pool.
+
 ## Horrible: a new rarity
 
 A sickly green tier below Common. Every Mysterious Arrow now has a small chance of one (5%, 3% and 2%), and the crew will have opinions about it. There are two Horrible Stands, and neither of them can be piloted.
