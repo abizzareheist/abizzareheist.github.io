@@ -225,10 +225,10 @@ const WAW = {
 
 /* ======================= the kit ======================= */
 const WAK = {
-  act: 0, V: V3(), lp: V3(), mode: null, M: null, weep: 0, W: null, rowT: 0, roll: 0, ph: 0, str: 0, onSea: false, trail: V3(), neckT: 0, autoT: 0, fl: 0, sT: 0,
+  act: 0, V: V3(), mode: null, M: null, weep: 0, W: null, rowT: 0, roll: 0, ph: 0, str: 0, onSea: false, trail: V3(), over: false, bmp: 0, neckT: 0, autoT: 0, fl: 0, sT: 0,
   keys: [['M1', 'Frost fists'], ['1', 'Flash freeze'], ['2', 'Skate kick'], ['3', 'Ice wall'], ['4', 'Gently Weeps'], ['R', 'Return']],
   innate: true, ckeys: [['3', 'Freeze a camera']],
-  reset() { this.mode = null; this.M = null; this.act = 0; this.weep = 0; if (this.W) { WAW.off(this.W); this.W = null; } this.V.set(0, 0, 0); if (this.roll) { Player.camFx.roll = 0; this.roll = 0; } this.onSea = false; Fist5.reset(); WAUI.draw(false); },
+  reset() { this.mode = null; this.M = null; this.act = 0; this.weep = 0; if (this.W) { WAW.off(this.W); this.W = null; } this.V.set(0, 0, 0); if (this.roll) { Player.camFx.roll = 0; this.roll = 0; } this.onSea = false; this.over = false; this.bmp = 0; Fist5.reset(); WAUI.draw(false); },
   rows(cd, mode) {
     if (mode === 'casing') return [['3', 'Freeze a camera in sight', cd.wac, 20]]; if (mode !== 'battle') return [];
     return [['M1', 'Frost fists', 0, 1], ['1', this.onSea ? 'Ice road' : 'Flash freeze', cd.wa1, 10], ['2', 'Skate kick', cd.wa2, 6.5], ['3', 'Ice wall', cd.wa3, 14], ['4', this.weep > 0 ? `Gently Weeps · ${this.weep.toFixed(1)}s` : 'Gently Weeps', this.weep > 0 ? 0 : cd.wa4, 38]];
@@ -275,18 +275,27 @@ const WAK = {
   /* ---- everything on skates ---- */
   preMove(dt, fx, fz, control) {
     const P = Player, V = this.V, p = P.pos; if (!StandCtl.summoned || (Game.mode === OpenWorld && OpenWorld.car)) { V.set(0, 0, 0); return; } const sn = Math.sin(P.yaw), cs = Math.cos(P.yaw); let wx = control ? fx * cs - fz * sn : 0, wz = control ? -fx * sn - fz * cs : 0; const wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; }
-    // whatever a wall took off me is gone
-    if (this.lp.lengthSq()) { const rx = (p.x - this.lp.x) / Math.max(dt, 1e-3), rz = (p.z - this.lp.z) / Math.max(dt, 1e-3), rl = Math.hypot(rx, rz), vl = Math.hypot(V.x, V.z); if (vl > 2.5 && rl < vl * 0.6 && rl < 30 && this.ldt > 0) { if (vl > 8 && rl < vl * 0.3) { Sfx.noise({ type: 'lowpass', freq: 300, gain: 0.35, dur: 0.15 }); P.kick -= 0.03; } V.x = rx * 0.9; V.z = rz * 0.9; } }
     if (this.mode === 'kick') { const M = this.M, k = M.t < 0.34 ? 27 : 27 * (1 - (M.t - 0.34) / 0.28 * 0.7); V.set(M.d.x * k, 0, M.d.z * k); if (P.vel.y < 0) P.vel.y *= 0.6; }
     else {
       const sp = Math.hypot(V.x, V.z), run = control && Input.held('ShiftLeft') && wl > 0.1, top = (run ? 15 : 10) * (P.carry ? 0.8 : 1) * (this.weep > 0 ? 0.85 : 1) * (P.speedMul || 1), g = P.onGround || this.onSea;
       if (wl > 0.1) { const dot = sp > 0.1 ? (V.x * wx + V.z * wz) / sp : 1; if (g && dot < -0.35 && sp > 1) { const k = Math.max(0, sp - 22 * dt) / sp; V.x *= k; V.z *= k; if (sp > 5 && (this.brk = (this.brk || 0) - dt) < 0) { this.brk = 0.12; FX.particles(p.clone().add(V3(0, 0.05, 0)), 4, FX.geo.chunk, FX.mat('#eef8ff'), 2.4, 0.4, 5); Sfx.noise({ type: 'highpass', freq: 2600, gain: 0.14, dur: 0.12 }); } } else { const a = (g ? (sp < 5 ? 15 : 7.5) : 3) * dt; V.x += wx * a; V.z += wz * a; const ns = Math.hypot(V.x, V.z), tu = 1 - Math.exp(-(g ? 3.4 : 0.8) * dt), tx = wx * ns, tz = wz * ns; V.x += (tx - V.x) * tu; V.z += (tz - V.z) * tu; const n2 = Math.hypot(V.x, V.z); if (n2 > top) { const k = Math.max(top, n2 - 9 * dt) / n2; V.x *= k; V.z *= k; } } }
       else if (g) { const k = Math.exp(-(control ? 0.75 : 2.5) * dt); V.x *= k; V.z *= k; if (sp < 0.25) V.set(0, 0, 0); }
     }
-    if (!P.canMove || !P.enabled) V.multiplyScalar(Math.exp(-5 * dt)); P.vel.x = V.x; P.vel.z = V.z; if (P.vel.y > 5 && P.vel.y < 5.65 && !this.air) { P.vel.y = 7; this.air = true; Sfx.noise({ type: 'highpass', freq: 3000, gain: 0.12, dur: 0.1 }); } else if (P.onGround || this.onSea) this.air = false;
+    // over a fence you keep your speed. Up onto a ledge you don't
+    const mn = typeof Realism !== 'undefined' && Realism.mant; this.over = !!mn; if (mn && !mn.vault) { const l = Math.hypot(V.x, V.z); if (l > 3) V.multiplyScalar(3 / l); }
+    if (!P.canMove || !P.enabled) V.multiplyScalar(Math.exp(-5 * dt)); P.vel.x = V.x; P.vel.z = V.z; if (P.vel.y > 4.7 && P.vel.y < 5.65 && !this.air) { P.vel.y = 7; this.air = true; Sfx.noise({ type: 'highpass', freq: 3000, gain: 0.12, dur: 0.1 }); } else if (P.onGround || this.onSea) this.air = false;
     // the sea freezes before your blades touch it
     const s = WAI.sea(p.x, p.z); this.onSea = false; if (s != null && p.y <= s + 0.16 && p.y > s - 1.0 && P.vel.y <= 0.6 && !(Sea.climb)) { p.y = s + 0.07; P.vel.y = 0; this.onSea = true; if (Sea.swimming) Sea.setSwim(false); if (Math.hypot(p.x - this.trail.x, p.z - this.trail.z) > 0.85) { this.trail.copy(p); WAI.floe(V3(p.x, s, p.z).addScaledVector(V, 0.05), 1.5); if (!this._ts) { this._ts = 1; UI.toast('The sea freezes under you. Keep going.', 'gold', 2600); } } }
-    this.lp.copy(p); this.ldt = dt;
+  },
+  /* right after the move: whatever a wall took off me is gone, and the rest carries on along it.
+     It has to be measured here, against the same frame that moved me. Frames are never the same length twice */
+  postMove(dt, b) {
+    const P = Player, V = this.V, vl = Math.hypot(V.x, V.z), il = Math.hypot(P.vel.x, P.vel.z); if (!StandCtl.summoned || !(dt > 1e-4) || vl < 0.5 || il < 0.5 || (Game.mode === OpenWorld && OpenWorld.car)) return;
+    if (this.over) { P.vel.x = V.x; P.vel.z = V.z; return; }
+    if (typeof Sea !== 'undefined' && Sea.swimming) { V.x = P.vel.x; V.z = P.vel.z; return; }
+    const ax = (P.pos.x - b.x) / dt, az = (P.pos.z - b.z) / dt, got = (ax * P.vel.x + az * P.vel.z) / il; if (got > il * 0.985) return;
+    if (vl > 8 && got < il * 0.3 && !(this.bmp > StandCtl.t)) { this.bmp = StandCtl.t + 0.35; Sfx.noise({ type: 'lowpass', freq: 300, gain: 0.35, dur: 0.15 }); P.kick -= 0.03; }
+    if (got <= 0) V.set(0, 0, 0); else { const k = Math.min(vl / il, vl / Math.max(0.01, Math.hypot(ax, az))); V.x = ax * k; V.z = az * k; } P.vel.x = V.x; P.vel.z = V.z;
   },
   tick(dt) {
     const P = Player, V = this.V, sp = Math.hypot(V.x, V.z); if (this.mode === 'kick') this.tickKick(dt); else if (this.mode) { if ((this.M.t += dt) > this.M.dur) { this.mode = null; this.M = null; this.act = 0; } } if (this.weep > 0) { this.weep -= dt; this.tickWeep(dt); if (this.weep <= 0) Sfx.tone({ freq: 700, to: 300, type: 'sine', gain: 0.07, dur: 0.5 }); } if (this.W) { WAW.tick(this.W, P.pos, StandCtl.t, this.weep > 0, dt); if (this.weep <= 0 && this.W.k < 0.03) { WAW.off(this.W); this.W = null; } }
@@ -358,7 +367,8 @@ const WAR = {
   const sw0 = Game.setWorld; Game.setWorld = function () { wipe(); return sw0.apply(this, arguments); };
   const clr0 = SK.clear; SK.clear = function () { WAK.reset(); return clr0.apply(this, arguments); };
   const ds0 = StandCtl.desummon; StandCtl.desummon = function () { if (this.id === 'wa' && this.summoned) { const v = WAK.V.clone(); WAK.reset(); Player.vel.x = v.x; Player.vel.z = v.z; } return ds0.apply(this, arguments); };
-  const sm0 = StandCtl.summon; StandCtl.summon = function () { const was = this.summoned, r = sm0.apply(this, arguments); if (!was && this.summoned && this.id === 'wa') { WAK.V.set(Player.vel.x, 0, Player.vel.z); WAK.lp.set(0, 0, 0); WAK.trail.set(0, 0, 0); FX.ring(Player.pos, '#dff3ff', 1.8, 0.5); Sfx.noise({ type: 'highpass', freq: 3200, gain: 0.25, dur: 0.4 }); if (!WAK._t0) { WAK._t0 = 1; UI.toast('You\'re on skates. Keep moving to go faster, and hold Shift to go faster still. Bullets bounce off, but guard your back.', 'gold', 5200); } } return r; };
+  const sm0 = StandCtl.summon; StandCtl.summon = function () { const was = this.summoned, r = sm0.apply(this, arguments); if (!was && this.summoned && this.id === 'wa') { WAK.V.set(Player.vel.x, 0, Player.vel.z); WAK.trail.set(0, 0, 0); FX.ring(Player.pos, '#dff3ff', 1.8, 0.5); Sfx.noise({ type: 'highpass', freq: 3200, gain: 0.25, dur: 0.4 }); if (!WAK._t0) { WAK._t0 = 1; UI.toast('You\'re on skates. Keep moving to go faster, and hold Shift to go faster still. Bullets bounce off, but guard your back.', 'gold', 5200); } } return r; };
+  Player.postMove = function (dt, b) { if (StandCtl.id === 'wa') WAK.postMove(dt, b); };
   // the ice on the water holds anybody up
   const pm0 = SK.preMove; SK.preMove = function (dt) { if (WAI.F.length && !(StandCtl.id === 'wa' && StandCtl.summoned) && Game.mode === OpenWorld && !OpenWorld.car) { const P = Player, p = P.pos, y = WAI.stand(p.x, p.z); if (y != null && p.y <= y + 0.06 && p.y > y - (Sea.swimming ? 1.9 : 0.5) && P.vel.y <= 0.5 && (!Sea.swimming || Input.held('Space'))) { if (Sea.swimming) Sea.setSwim(false); p.y = y + 0.01; P.vel.y = 0; WAI.on = true; } } return pm0.apply(this, arguments); }; Player.preMove = SK.preMove;
   const su0 = StandCtl.update; StandCtl.update = function () { if (WAI.on) { Player.onGround = true; WAI.on = false; } return su0.apply(this, arguments); };

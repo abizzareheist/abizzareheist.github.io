@@ -490,6 +490,7 @@ const Player = {
     if (this.preMove) this.preMove(dt, fx, fz, control);
     const before = this.pos.clone();
     Phys.move(this, dt);
+    if (this.postMove) this.postMove(dt, before);
     const hs = Math.hypot(this.pos.x - before.x, this.pos.z - before.z);
     this.moved += hs;
     const speed = hs / Math.max(dt, 1e-4);
