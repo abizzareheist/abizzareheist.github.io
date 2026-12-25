@@ -455,7 +455,7 @@ Wonder of U, King Crimson and Red Hot Chili Pepper are all in the Mysterious Arr
 A Stand that grows up. You roll ACT1 from the Mysterious Arrow; a Loca grows it into ACT2, and another Loca into ACT3. Once you have a later ACT, **Q** swaps between every ACT you have reached, and the game remembers which one you like to summon.
 
 - **ACT1** is a larva with a shell for a head that writes sounds onto things. Its words tie into voice chat: a player with one of your words on them hears you inside their head from anywhere on the map, with an echo, and you hear them the same way. Say a word into your mic and it booms out of every mark you made.
-- **ACT2** is a sleek, manta-winged fighter whose tail shoots a sound word that does what it says. Only one word at a time, as in the story. Shout BOING, BOOM, SIZZLE or WHOOSH into your mic to fire it where you look.
+- **ACT2** is a child-sized humanoid in a manta-shaped hood whose tail shoots a sound word that does what it says. Only one word at a time, as in the story. Shout BOING, BOOM, SIZZLE or WHOOSH into your mic to fire it where you look.
 - **ACT3** is a polite little fighter that calls you Master and says so in a speech bubble everybody can see. Say "three freeze" into your mic to cast it.
 - Voice commands need the "Call out your Stand" mic setting on. "Act one", "act two" and "act three" swap ACTs out loud.
 
@@ -504,6 +504,10 @@ A skull-faced giant under a spiked executioner's cowl. Its mouth opens on a dime
 | F | Swallow: its mouth opens in front of you and anything coming from the front disappears. In the void: hold to peek |
 
 Echoes ACT1, Soft & Wet and Cream are all in the Mysterious Arrow pool.
+
+## Gifts from the owner
+
+The owner can give any Stand to a player who is online, from the Give items tab of the admin panel. The player gets a card and chooses: take it (it replaces the Stand they have), store it with Darby if one of his tokens is free, leave it for later, or turn it down. A gift that comes in while you are out waits for you at the hideout.
 
 ## Horrible: a new rarity
 
