@@ -148,7 +148,7 @@ const Game = {
     window.__abh = { Game, Player, Save, Heist, Enemies, Net, StandCtl, World };
     TitleScreen.init();
     let last = performance.now();
-    const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; try { this.frame(dt); } catch (e) { console.error(e); } R.render(); Input.endFrame(); };
+    const loop = now => { requestAnimationFrame(loop); const real = (now - last) / 1000, dt = Math.min(0.05, real); last = now; this.rdt = Math.min(0.4, real); try { this.frame(dt); } catch (e) { console.error(e); } R.render(); Input.endFrame(); };
     requestAnimationFrame(loop);
     if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) document.body.append(h('div', { id: 'mobileNote', class: 'box' }, 'A Bizarre Heist is a first-person shooter. It plays best on a computer with a keyboard and mouse.'));
     TitleScreen.status('Connecting…');

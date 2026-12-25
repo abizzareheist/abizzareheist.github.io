@@ -11,7 +11,7 @@ const GFX_PRESETS = {
   high: { name: 'High', pr: 1.25, shadows: true, shadowRes: 2048, post: true, bloom: true, msaa: 4, decor: 95, desc: 'Sharp shadows, bloom on lights, film color grade.' },
   ultra: { name: 'Ultra', pr: 2, shadows: true, shadowRes: 4096, post: true, bloom: true, msaa: 4, decor: 140, desc: 'Everything at full resolution with long draw distance. Needs a strong GPU.' }
 };
-const SETTING_DEFAULTS = { gfx: 'high', dayNight: true, weather: true, showFps: false, shake: true, gore: true };
+const SETTING_DEFAULTS = { gfx: 'high', dayNight: true, weather: true, showFps: false, shake: true, gore: true, smooth: true };
 
 const Gfx = {
   get s() { const d = (typeof Save !== 'undefined' && Save.data) ? (Save.data.settings || (Save.data.settings = {})) : {}; for (const k in SETTING_DEFAULTS) if (d[k] === undefined) d[k] = SETTING_DEFAULTS[k]; return d; },
@@ -19,9 +19,10 @@ const Gfx = {
   _scene: null,
   apply() {
     const P = this.preset(), dpr = window.devicePixelRatio || 1;
-    const pr = P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr);
+    const E = Ease.step(), pr = Math.max(0.5, (P.pr < 1 ? Math.min(dpr, 1) * P.pr : Math.min(dpr, P.pr)) * E.pr);
     if (R.renderer && Math.abs(R.renderer.getPixelRatio() - pr) > 0.01) { R.renderer.setPixelRatio(pr); R.renderer.setSize(innerWidth, innerHeight); }
-    Post.enabled = P.post; Post.bloomOn = P.bloom; Post.samples = P.msaa; Post.resize();
+    const lent = !P.post && typeof TS !== "undefined" && TS.forced; if (P.post) { Post.srgb = false; if (typeof TS !== "undefined") TS.forced = false; }   // a time stop has it on loan
+    Post.enabled = P.post || lent; Post.bloomOn = P.bloom && E.bloom; Post.samples = Math.min(P.msaa, E.ms); Post.resize();
     if (R.scene) this.applyScene(R.scene);
     FpsMeter.show(!!this.s.showFps);
   },
@@ -48,7 +49,7 @@ const Gfx = {
    ACES tone mapping per material (lights marked toneMapped:false stay hot). The composite
    adds bloom, a gentle film grade, vignette and grain, then encodes to sRGB. */
 const Post = {
-  enabled: false, bloomOn: true, samples: 4, ok: true, rt: null, lv: [], w: 0, h: 0, t: 0,
+  enabled: false, srgb: false, bloomOn: true, samples: 4, ok: true, rt: null, lv: [], w: 0, h: 0, t: 0,
   init() {
     if (this.quad) return;
     const r = R.renderer;
@@ -107,14 +108,15 @@ const Post = {
     if (!R.renderer) return;
     this.init();
     const r = R.renderer, v = r.getDrawingBufferSize(new THREE.Vector2()), w = v.x, h = v.y;
-    const sameSize = this.rt && this.w === w && this.h === h && this.rt.samples === (this.ok ? this.samples : 0);
+    const sameSize = this.rt && this.w === w && this.h === h && this.rt.samples === (this.ok ? this.samples : 0) && this.rt.texture.encoding === (this.srgb ? THREE.sRGBEncoding : THREE.LinearEncoding);
     if (!this.enabled || !this.ok) { this.free(); return; }
     if (sameSize) return;
     this.free();
     this.w = w; this.h = h;
     this.rt = this.mk(w, h, { depthBuffer: true, samples: this.samples });
     this.rt.isXRRenderTarget = true;               // keep three's per-material tone mapping
-    this.rt.texture.encoding = THREE.LinearEncoding;
+    // (borrowed by a time stop on Low or Medium: same colour space as the screen, so no shader has to be rebuilt)
+    this.rt.texture.encoding = this.srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
     this.lv = [2, 4, 8].map(k => ({ a: this.mk(Math.ceil(w / k), Math.ceil(h / k)), b: this.mk(Math.ceil(w / k), Math.ceil(h / k)), w: Math.ceil(w / k), h: Math.ceil(h / k) }));
     this.mComp.uniforms.uRes.value.set(w, h);
   },
@@ -207,7 +209,7 @@ body.tSet #menu{z-index:46}
       inp.onchange = () => { Sfx.click(); Gfx.set(key, inp.checked); };
       return h('label', { class: 'setTog' }, h('span', {}, label, sub ? h('div', { class: 'setNote' }, sub) : null), inp);
     };
-    grp.append(tog('Day and night cycle', 'dayNight', 'A full day passes every 24 minutes in the open world.'), tog('Weather', 'weather', 'Passing rain showers over Kalihi.'), tog('Blood and bullet holes', 'gore'), tog('Camera shake', 'shake'), tog('Show FPS', 'showFps'));
+    grp.append(tog('Day and night cycle', 'dayNight', 'A full day passes every 24 minutes in the open world.'), tog('Weather', 'weather', 'Passing rain showers over Kalihi.'), tog('Blood and bullet holes', 'gore'), tog('Camera shake', 'shake'), tog("Keep it smooth", "smooth", "If the frame rate stays low, edges, resolution and glow ease off a little until it recovers."), tog("Show FPS", "showFps"));
     win.append(h('div', { class: 'rule' }), grp);
   };
   // the title screen gets its own Settings entry under Customize

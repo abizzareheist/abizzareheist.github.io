@@ -381,6 +381,7 @@ const Destruct = {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(Na.slice(vo * 3, (vo + vc) * 3), 3));
     g.setAttribute('uv', new THREE.BufferAttribute(Ua.slice(vo * 2, (vo + vc) * 2), 2));
+    const Ca = src.attributes.color; if (Ca) g.setAttribute("color", new THREE.BufferAttribute(Ca.array.slice(vo * 3, (vo + vc) * 3), 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
     return g;
   },

@@ -452,7 +452,7 @@ Object.assign(WEAPON_BUILD, { pistol: buildPistol2, revolver: buildRevolver2, sm
     flash.scale.set(0.12, 0.12, 1); w.muzzle.add(flash); flash.position.z = -0.03;
     const petals = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.03), new THREE.MeshBasicMaterial({ map: g2PetalTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, side: THREE.DoubleSide }));
     petals.rotation.y = Math.PI / 2; petals.position.z = -0.05; w.muzzle.add(petals);
-    const light = new THREE.PointLight('#ffb35c', 0, 0.9, 2); w.muzzle.add(light);
+    const light = GunLight.add(new THREE.PointLight("#ffb35c", 0, 0.9, 2)); w.muzzle.add(light);
     root.traverse(c => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = false; } });
     const base = isSmg ? V3(0.12, -0.115, -0.38) : V3(0.13, -0.105, -0.36);
     holder.position.copy(base);
@@ -479,7 +479,7 @@ function g2LongExtras(vm, wid) {
   const meshes = kids.filter(c => c.isMesh);
   vm.lhParts.push(...meshes.slice(-2));
   vm.lhParts.forEach(o => { o.userData.z0 = o.position.z; });
-  const light = new THREE.PointLight('#ffb35c', 0, 1.2, 2); vm.w.muzzle.add(light); vm.light = light;
+  const light = GunLight.add(new THREE.PointLight("#ffb35c", 0, 1.2, 2)); vm.w.muzzle.add(light); vm.light = light;
 }
 
 /* ---------------- the animation layer ---------------- */

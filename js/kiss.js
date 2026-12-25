@@ -157,7 +157,7 @@ function ksMatAt(p, n) {
   hits.sort((x, y) => x.distance - y.distance);
   for (const h of hits) {
     let m = h.object.material; if (Array.isArray(m)) m = m[(h.face && h.face.materialIndex) || 0];
-    if (m && m.isMaterial && !m.transparent && m.visible !== false && m !== KST._mat) return m;
+    if (m && m.isMaterial && !m.transparent && m.visible !== false && m !== KST._mat) return typeof CityMat !== "undefined" && h.face ? CityMat.at(m, h.object.geometry, h.face.a) : m;
   }
   return null;
 }
@@ -274,7 +274,7 @@ const KS = {
       const P = b.prop, bb = new THREE.Box3(), tmp = V3();
       for (const pc of P.pieces) { const A = pc.mesh.geometry.attributes.position.array; for (let i = pc.vo; i < pc.vo + pc.vc; i++) bb.expandByPoint(tmp.set(A[i * 3], A[i * 3 + 1], A[i * 3 + 2])); }
       const c = bb.getCenter(V3()); g = new THREE.Group(); g.position.copy(c);
-      for (const pc of P.pieces) { const geo = Destruct.slice(pc, c); own.push(geo); const m = new THREE.Mesh(geo, pc.mesh.material); m.castShadow = true; m.userData.ksCopy = true; g.add(m); if (color === '#9a8a78' && pc.mesh.material.color) color = '#' + pc.mesh.material.color.getHexString(); }
+      for (const pc of P.pieces) { const geo = Destruct.slice(pc, c); own.push(geo); const m = new THREE.Mesh(geo, pc.mesh.material); m.castShadow = true; m.userData.ksCopy = true; g.add(m); if (color === "#9a8a78" && pc.mesh.material.color) color = "#" + CityMat.at(pc.mesh.material, pc.mesh.geometry, pc.vo).color.getHexString(); }
       half = bb.getSize(V3()).multiplyScalar(0.5); from = c.clone();
       off = n.clone().multiplyScalar(half[ax] * 2 + gap); face = c.clone().addScaledVector(n, half[ax]);
     } else {

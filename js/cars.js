@@ -487,6 +487,8 @@ function buildCar(type, color) {
     const hg = K.geo('dhead', () => new THREE.SphereGeometry(0.12, 10, 8)), tg = K.geo('dtorso', () => roundedBox(0.38, 0.5, 0.24, 0.08));
     mesh(tg, sh, dummy, 0, 0.25, 0); mesh(hg, sk, dummy, 0, 0.66, 0.02);
   }
+  // its shadow comes from the body, the windows and the wheels: the trim and lamps inside that outline cost twice as much and add nothing
+  if (!T.bike) { root.traverse(o => { if (o.isMesh) o.castShadow = false; }); for (const o of [mPaint, mGlass]) if (o) o.castShadow = true; for (const w of wheels) w.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
   return { root, tilt, base, susp, wheels, steer, bar, dummy, meshes: { paint: mPaint, trim: mTrim, glass: mGlass, lamps: mLamps, plates: mPlates }, own: [paintG, trimG, glassG].filter(Boolean), tp };
 }
 

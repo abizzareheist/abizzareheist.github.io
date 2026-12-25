@@ -15,25 +15,33 @@ const TSZ = {
   meIn() { return this.inside(typeof OpenWorld !== 'undefined' && OpenWorld.pos ? OpenWorld.pos() : Player.pos); },
   /* run fn as if time were running (for things outside the zone) */
   thaw(fn) { const f = TS.frozen; TS.frozen = false; try { return fn(); } finally { TS.frozen = f; } },
-  /* run a list-driven update with only the members outside the zone */
-  outside(obj, key, fn, posOf) {
-    const all = obj[key], keep = all.filter(x => !this.inside(posOf(x)));
-    obj[key] = keep; const before = new Set(keep);
+  /* run a list-driven update with only the members outside the zone. At most `cap` of them hang there: past that the oldest run on */
+  part: false,
+  outside(obj, key, fn, posOf, cap) {
+    const all = obj[key], keep = [], held = []; let over = 0;
+    for (const x of all) (this.inside(posOf(x)) ? held : keep).push(x);
+    if (cap && held.length > cap) { over = held.length - cap; for (let i = 0; i < over; i++) keep.push(held[i]); held.splice(0, over); }
+    obj[key] = keep; const was = this.part; this.part = true;
     try { return this.thaw(fn); }
     finally {
-      const after = obj[key], gone = new Set([...before].filter(x => !after.includes(x)));
-      obj[key] = all.filter(x => !gone.has(x)).concat(after.filter(x => !before.has(x) && !all.includes(x)));
+      this.part = was; const left = new Set(obj[key]), had = new Set(all), still = new Set(held);
+      const out = all.filter(x => still.has(x) || left.has(x)); for (const x of left) if (!had.has(x)) out.push(x);
+      obj[key] = out;
     }
   },
   dome: null,
+  makeDome() {
+    const g = new THREE.Group(), U = this._geo || (this._geo = { s: Perf.shared(new THREE.SphereGeometry(1, 48, 24)), r: Perf.shared(new THREE.TorusGeometry(1, 0.004, 6, 96).rotateX(Math.PI / 2)) });
+    const s = new THREE.Mesh(U.s, new THREE.MeshBasicMaterial({ color: '#c8c2d8', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    const rim = new THREE.Mesh(U.r, new THREE.MeshBasicMaterial({ color: '#f0eaff', transparent: true, opacity: 0.6, fog: false }));
+    g.add(s, rim); g.userData.s = s; return g;
+  },
+  domeWarm(to) { const g = this.makeDome(); g.position.copy(to.children[0].position); to.add(g); },
   domeTick() {
     const on = TS.on && TS.frozen && TS.center;
     if (!on) { if (this.dome) { if (this.dome.parent) this.dome.parent.remove(this.dome); this.dome = null; } return; }
     if (!this.dome || this.dome.parent !== R.scene) {
-      const g = new THREE.Group();
-      const s = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ color: '#c8c2d8', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.004, 6, 96).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f0eaff', transparent: true, opacity: 0.6, fog: false }));
-      g.add(s, rim); g.userData.s = s; R.scene.add(g); this.dome = g;
+      this.dome = this.makeDome(); R.scene.add(this.dome);
     }
     this.dome.position.copy(TS.center); this.dome.scale.setScalar(this.R);
     // from inside it only shows as a faint edge
@@ -45,7 +53,7 @@ const TSZ = {
   // people and cars inside the zone stand still; the rest keep going
   if (isFn(Enemies, 'update')) { const u = Enemies.update; Enemies.update = function () { const a = arguments; if (!TS.frozen) return u.apply(this, a); return TSZ.outside(this, 'list', () => u.apply(this, a), e => e.pos); }; }
   if (typeof Traffic !== 'undefined' && isFn(Traffic, 'update')) { const u = Traffic.update; Traffic.update = function () { const a = arguments; if (!TS.frozen) return u.apply(this, a); return TSZ.outside(this, 'cars', () => u.apply(this, a), c => c.pos || (c.root && c.root.position)); }; }
-  if (isFn(FX, 'update')) { const u = FX.update; FX.update = function () { const a = arguments; if (!TS.frozen) return u.apply(this, a); return TSZ.outside(this, 'list', () => u.apply(this, a), e => e.obj && e.obj.getWorldPosition ? e.obj.getWorldPosition(V3()) : null); }; }
+  if (isFn(FX, 'update')) { const u = FX.update; FX.update = function () { const a = arguments; if (!TS.frozen) return u.apply(this, a); return TSZ.outside(this, 'list', () => u.apply(this, a), e => e.obj ? (e.obj.parent === R.scene ? e.obj.position : e.obj.getWorldPosition(TSZ._v || (TSZ._v = V3()))) : null, 90); }; }
   // the rest of the world's systems run as usual
   const thawAll = (o, n) => { if (!isFn(o, n)) return; const u = o[n]; o[n] = function () { const a = arguments; if (!TS.frozen) return u.apply(this, a); return TSZ.thaw(() => u.apply(this, a)); }; };
   if (typeof StreetLife !== 'undefined') thawAll(StreetLife, 'update');

@@ -46,12 +46,47 @@ function uvWorld(g, su, sv, oy = 0, ox = 0, oz = 0) {
   uv.needsUpdate = true;
   return g;
 }
+/* Painted walls, poles and kerbs that differ only in colour (and how rough or metallic they are) share one material: those
+   ride along in the geometry, so a street is a few draws instead of a thousand. */
+const CityMat = {
+  c: new Map(), one: new Map(),
+  /* the materials that can share, or null: anything lit, see-through, or changed while you play keeps its own */
+  key(W, m) {
+    const L = W.M ? (W._live || (W._live = new Set(['asph', 'side', 'lot', 'tarmac', 'conc', 'concD', 'water'].map(k => W.M[k])))) : null;
+    if (!m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || (L && L.has(m)) || m.transparent || m.vertexColors || m.normalMap || m.bumpMap || m.roughnessMap || m.metalnessMap || m.emissiveMap || m.alphaMap || m.aoMap || m.envMap || m.emissive.getHex() || (m.userData && m.userData.dt != null) || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) return null;
+    const a = [m.side, m.flatShading, m.polygonOffset ? m.polygonOffsetFactor + '/' + m.polygonOffsetUnits : '', m.alphaTest, m.toneMapped, m.fog, m.envMapIntensity, m.depthWrite].join();
+    return m.map ? [m.map.uuid, m.roughness, m.metalness, a].join() : 'plain,' + a;
+  },
+  get(k, m) {
+    let c = this.c.get(k); if (c) return c;
+    c = m.clone(); c.color.set('#ffffff'); c.vertexColors = true; c._city = true;
+    if (!m.map) { c.roughness = c.metalness = 1; c._plain = true; c.onBeforeCompile = this.compile; }
+    this.c.set(k, c); return c;
+  },
+  compile(sh) {
+    THREE.MeshStandardMaterial.prototype.onBeforeCompile.call(this, sh);
+    sh.vertexShader = sh.vertexShader.replace('varying vec3 vDtP;', 'varying vec3 vDtP;\nvarying vec2 vRM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRM = uv;');
+    sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vDtP;', 'varying vec3 vDtP;\nvarying vec2 vRM;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vRM.y;');
+  },
+  paint(g, list) {
+    const C = new Float32Array(g.attributes.position.count * 3), U = g.attributes.uv.array;
+    for (const p of list) { const m = p._m, c = m.color; for (let i = p._vo, n = p._vo + p._vc; i < n; i++) { C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; if (!m.map) { U[i * 2] = m.roughness; U[i * 2 + 1] = m.metalness; } } }
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  },
+  /* the material a spot on a city mesh would have on its own (for things built out of what they touch) */
+  at(m, g, i) {
+    if (!m || !m._city || !g.attributes.color) return m;
+    const c = g.attributes.color, u = g.attributes.uv, r = m._plain ? u.getX(i) : m.roughness, q = m._plain ? u.getY(i) : m.metalness, col = new THREE.Color(c.getX(i), c.getY(i), c.getZ(i)), k = [col.getHex(), r.toFixed(2), q.toFixed(2), m.map ? m.map.uuid : ''].join();
+    let o = this.one.get(k); if (!o) { o = MAT.std('#ffffff', r, q, m.map ? { map: m.map } : null); o.color.copy(col); this.one.set(k, o); } return o;
+  }
+};
 class Batch {
-  constructor(W, chunk = 96) { this.W = W; this.chunk = chunk; this.m = new Map(); }
+  constructor(W, chunk = 144) { this.W = W; this.chunk = chunk; this.m = new Map(); }
   put(mat, g, o = {}) {
     g.computeBoundingBox(); const bb = g.boundingBox;
     const big = o.big || bb.max.x - bb.min.x > this.chunk * 1.5 || bb.max.z - bb.min.z > this.chunk * 1.5;
     const cx = Math.floor((bb.min.x + bb.max.x) / 2 / this.chunk), cz = Math.floor((bb.min.z + bb.max.z) / 2 / this.chunk);
+    const ck = CityMat.key(this.W, mat); if (ck) { g._m = mat; mat = CityMat.get(ck, mat); }
     const k = mat.uuid + (o.cast === false ? '|n' : '|c') + (big ? '|big' : `|${cx},${cz}`);
     let e = this.m.get(k); if (!e) this.m.set(k, e = { mat, cast: o.cast !== false, list: [] });
     if (o.part) g._part = o.part;
@@ -81,7 +116,7 @@ class Batch {
   }
   flush() {
     for (const e of this.m.values()) {
-      const g = mergeGeos(e.list); const ms = new THREE.Mesh(g, e.mat);
+      const g = mergeGeos(e.list); if (e.mat._city) CityMat.paint(g, e.list); const ms = new THREE.Mesh(g, e.mat);
       ms.castShadow = e.cast; ms.receiveShadow = true; ms.matrixAutoUpdate = false; ms.updateMatrix();
       this.W.scene.add(ms);
       for (const pg of e.list) if (pg._part) pg._part.pieces.push({ mesh: ms, vo: pg._vo, vc: pg._vc, io: pg._io, ic: pg._ic });
@@ -100,10 +135,10 @@ function buildBoxGrid(boxes, cell = 16) {
   return {
     dyn: [],
     near(x, z, r = 2) {
-      const out = []; stamp++;
+      const out = [], x0 = x - r - 1.5, x1 = x + r + 1.5, z0 = z - r - 1.5, z1 = z + r + 1.5; stamp++;
       const i0 = Math.floor((x - r) / cell), i1 = Math.floor((x + r) / cell), k0 = Math.floor((z - r) / cell), k1 = Math.floor((z + r) / cell);
-      for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const a = map.get(key(i, k)); if (a) for (const b of a) if (b._st !== stamp) { b._st = stamp; out.push(b); } }
-      for (const b of this.dyn) out.push(b);
+      for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const a = map.get(key(i, k)); if (a) for (const b of a) if (b._st !== stamp) { b._st = stamp; if (b.max.x > x0 && b.min.x < x1 && b.max.z > z0 && b.min.z < z1) out.push(b); } }
+      for (const b of this.dyn) if (b.max.x > x0 && b.min.x < x1 && b.max.z > z0 && b.min.z < z1) out.push(b);
       return out;
     }
   };
@@ -325,7 +360,7 @@ function buildOahu() {
   const S = W.scene;
   S.fog = new THREE.Fog('#c4d8e4', 180, 1700);
   W.bounds = { minX: -600, maxX: 476, minZ: -158, maxZ: 123.4 };
-  const B = new Batch(W);
+  CityMat.c.clear(); CityMat.one.clear(); const B = new Batch(W);
   const rr = mulberry32(20261204);
   const rf = (a, b) => a + rr() * (b - a), ri = (a, b) => a + Math.floor(rr() * (b - a + 1)), rp = a => a[Math.floor(rr() * a.length)];
   const { HW, SWB, SLAB } = OAHU;

@@ -165,10 +165,10 @@ const TS = {
     if (on) {
       if (typeof Post === 'undefined' || !Post.ok || !R.renderer.capabilities.isWebGL2) { this.css = true; return; }
       Post.init(); tsPatchComp();
-      if (!Post.enabled) { Post.enabled = true; this.forced = true; Post.resize(); }
+      if (!Post.enabled) { Post.enabled = true; this.forced = true; Post.srgb = true; Post.resize(); }
     } else {
       if (this.css) { R.renderer.domElement.style.filter = ''; this.css = false; }
-      if (this.forced && !this.on) { this.forced = false; Post.enabled = false; Post.resize(); }
+      if (this.forced && !this.on) { this.forced = false; Post.enabled = false; Post.srgb = false; Post.resize(); }
     }
   },
   needPost() { return this.on || this.gray > 0 || !!(this.fx && this.fx.ring); },
@@ -199,14 +199,17 @@ const TS = {
       if (o.isMesh) { sw.push([o, o.material]); o.material = mat; }
       else if (o.isSprite || o.isPoints || o.isLine) { sw.push([o, null]); o.visible = false; }
     });
-    try { for (const root of roots) if (root && root.visible && root.parent) r.render(root, cam); }
-    finally { for (const [o, m] of sw) { if (m) o.material = m; else o.visible = true; } }
+    try { Lod.raw = true; for (const root of roots) if (root && root.visible && root.parent) r.render(root, cam); }
+    finally { Lod.raw = false; for (const [o, m] of sw) { if (m) o.material = m; else o.visible = true; } }
   },
   postRender(dt) {
     const P = Post, r = R.renderer, U = P.mComp.uniforms, M = this.mats();
     P.t += dt || 0.016;
+    // inside the white dome none of the world shows, so none of it is drawn (its lights stay, or every shader would be rebuilt)
+    const F = this.fx, hid = [], blank = F && F.back.visible && F.g.parent === R.scene && Lamps.scene === R.scene;
+    if (blank) { for (const c of R.scene.children) if (c.visible && c !== F.g && !c.isLight) { c.visible = false; hid.push(c); } Lite.skip = true; }
     r.setRenderTarget(P.rt); r.clear();
-    r.render(R.scene, R.camera);
+    try { r.render(R.scene, R.camera); } finally { if (blank) { for (const c of hid) c.visible = true; Lite.skip = false; } }
     if (this.gray > 0) this.redraw(r, this.exempt(), R.camera, M.mask);
     // inside the dome the stopper and their Stand are dark shapes in the white
     if (this.fx && this.fx.sil) this.redraw(r, this.stopperRoots(), R.camera, M.sil);
@@ -224,11 +227,29 @@ const TS = {
       }
       U.tB0.value = P.lv[0].a.texture; U.tB1.value = P.lv[1].a.texture; U.tB2.value = P.lv[2].a.texture; U.uOnB.value = 1;
     } else U.uOnB.value = 0;
-    U.tSrc.value = P.rt.texture; U.uTime.value = P.t; U.uGray.value = this.gray;
+    U.tSrc.value = P.rt.texture; U.uTime.value = P.t; U.uGray.value = this.gray; U.uEnc.value = P.srgb ? 1 : 0;
     const hurt = Game.fps && Player.enabled ? clamp(1 - Player.hp / Math.max(1, Player.maxHp), 0, 1) : 0;
     U.uHurt.value = damp(U.uHurt.value, hurt > 0.55 ? (hurt - 0.55) * 1.4 : 0, 4, dt || 0.016);
     P.pass(P.mComp, null);
-    U.uGray.value = 0;
+    U.uGray.value = 0; U.uEnc.value = 0;
+  },
+  /* one dry run while a world loads: every shader a time stop needs, so nobody's game stops with it */
+  warm() {
+    if (this.on || typeof Post === 'undefined' || !R.renderer) return;
+    const g = new THREE.Group(), k = { ex: this.exempt, st: this.stopperRoots, gray: this.gray, vm: R.vmOn, by: this.by, am: this.amMover };
+    g.position.copy(R.camera.position).addScaledVector(R.camera.getWorldDirection(V3()), 3); g.add(new THREE.Mesh(Perf.unit.sphere, FX.mat('#777777'))); R.scene.add(g);
+    try {
+      this.by = 'me'; this.ensurePost(true); if (this.css) return;
+      this.buildFx(); const F = this.fx; F.front.visible = F.back.visible = F.glow.visible = F.sil = true; F.shards[0].m.visible = true;
+      for (const o of [F.front, F.back, F.glow, F.shards[0].m]) o.position.copy(g.position);
+      if (typeof TSZ !== 'undefined') TSZ.domeWarm(F.g);
+      this.gray = 1; this.exempt = this.stopperRoots = () => [g]; this.amMover = () => true; R.vmOn = true;
+      this.postRender(0.016);
+    } catch (e) { console.warn('TS warm', e); }
+    finally {
+      this.exempt = k.ex; this.stopperRoots = k.st; this.amMover = k.am; this.gray = k.gray; this.by = k.by; R.vmOn = k.vm;
+      R.scene.remove(g); this.clearFx(); this.ensurePost(false); R.renderer.setRenderTarget(null); R.renderer.clear();
+    }
   },
   /* ---- the burst and the dome ---- */
   buildFx() {
@@ -358,8 +379,8 @@ function tsBrace(h, t) {
 /* the composite learns grey: alpha 0 in the frame means "this one keeps its colour" */
 function tsPatchComp() {
   const m = Post.mComp; if (!m || m._ts) return; m._ts = true;
-  m.uniforms.uGray = { value: 0 };
-  m.fragmentShader = m.fragmentShader.replace('uniform float uBloom,', 'uniform float uGray, uBloom,').replace('vec3 o = toSRGB(c);',
+  m.uniforms.uGray = { value: 0 }; m.uniforms.uEnc = { value: 0 };
+  m.fragmentShader = m.fragmentShader.replace("uniform float uBloom,", "uniform float uGray, uEnc, uBloom,").replace("if (uOnB > 0.5)", "if (uEnc > 0.5) c = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThanEqual(c, vec3(0.04045))));\n          if (uOnB > 0.5)").replace('vec3 o = toSRGB(c);',
     `float gk = uGray * clamp(texture2D(tSrc, vUv).a, 0.0, 1.0);
           if (gk > 0.0) { float gy = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 gc = vec3(gy) * vec3(0.98, 0.99, 1.02); gc = (gc - 0.18) * 1.12 + 0.18; c = mix(c, gc, gk); }
           vec3 o = toSRGB(c);`);
@@ -540,13 +561,15 @@ const TSC = {
   // the timeline runs first each frame; the scenery's own clocks stop
   const gf0 = Game.frame;
   Game.frame = function (dt) {
-    try { TS.update(dt); } catch (e) { console.warn('TS', e); }
+    // by the clock on the wall: on a slow computer the five seconds used to stretch, and everyone else stood frozen for it
+    const rd = Math.max(dt, Game.rdt || 0); Game.rdt = 0;
+    try { TS.update(rd); } catch (e) { console.warn('TS', e); }
     const Wd = World.cur; let u0 = null;
     if (TS.frozen && Wd && Wd.updaters) { u0 = Wd.updaters; Wd.updaters = []; }
     try { return gf0.apply(this, arguments); }
     finally {
       if (u0) { Wd.updaters = u0; Wd.t -= dt; }
-      try { TSC.tick(dt); TS.post(dt); } catch (e) { console.warn('TS', e); }
+      try { TSC.tick(dt); TS.post(TS.on ? rd : dt); } catch (e) { console.warn('TS', e); }
     }
   };
   const sw0 = Game.setWorld;
